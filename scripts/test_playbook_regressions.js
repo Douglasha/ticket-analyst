@@ -420,6 +420,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19", "PB-UNI-78"],
     },
+    {
+      id: "TEST-27-PB-UNI-80",
+      name: "Alteração de Corpo Clínico e Ordem em Contrato de Prestador via Banco (IDE Engine — contrato)",
+      ticket: {
+        id: 44831,
+        title: "Banco de Dados e Análise de Dados > Administração de Banco de Dados > Alteração via banco HRP Unimed",
+        content: "▸ Primeira seção\n\n1) Tipo de Solicitação: Administração de Banco de Dados\n2) Setor Solicitante: Faturamento\n3) Observador: \n\n▸ Administração de Banco de Dados\n\n1) Título: Alteração via banco HRP Unimed\n2) Localização: Faturamento\n3) Descrição:\n\nBom dia!\n\nCaminho:\n\n \n\nEm contratos:\n\nAlterar a ordem \"99\" para \"10\".\n\nEm corpo clínico: Mudar de \"aberto\" para \"fechado\"",
+        category: "T.I > BD > Administração de Banco de Dados",
+        urgency: 4,
+        urgency_label: "Alta",
+        requester: "Frederico Roosevelt",
+        requester_department: "Unimed > Faturamento",
+      },
+      expectedPlaybook: "PB-UNI-80",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19", "PB-UNI-78", "PB-UNI-79"],
+    },
   ];
 
   const results = [];

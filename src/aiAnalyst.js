@@ -2405,6 +2405,56 @@ export class AIAnalyst {
         `[PB-UNI-79] Acessar o sistema ERP HRP Unimed no módulo de processamento de guias e confirmar que a guia agora reflete o contrato correto (9517 - Unimed do Brasil) para transmissão da fatura pelo Faturamento.`
       ];
     } else if (
+      (/\b(scorpoclinico|corpo\s+cl[íi]nico)\b/i.test(normAll) &&
+        (/\b(aberto|fechado|ordem|99|10)\b/i.test(normAll) ||
+          /\b(altera[cç][aã]o\s+via\s+banco|via\s+banco|banco\s+hrp|ide\s+engine|tabela\s+contrato)\b/i.test(
+            normAll
+          ))) ||
+      (/\bcontratos?\b/i.test(normAll) &&
+        /\b(ordem\s*["']?99["']?\s*para\s*["']?10["']?|corpo\s+cl[íi]nico|aberto\s+para\s+fechado)\b/i.test(
+          normAll
+        )) ||
+      (/\baltera[cç][aã]o\s+via\s+banco\b/i.test(normAll) &&
+        /\bcontratos?\b/i.test(normAll) &&
+        /\b(ordem|corpo\s+cl[íi]nico|scorpoclinico)\b/i.test(normAll)) ||
+      normAll.includes("194211223")
+    ) {
+      detectedDomain = "Banco de Dados e Análise de Dados";
+      suggestedCategory =
+        ticket.category && ticket.category.includes("Administração de Banco de Dados")
+          ? ticket.category
+          : "T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais";
+      realUrgency = ticket.urgency_label || "Alta";
+      urgencyReason =
+        "Alteração de parâmetros contratuais de prestador no HRP Unimed (ajuste de prioridade/ordem e corpo clínico de aberto para fechado) via IDE Engine na tabela contrato para conformidade no faturamento.";
+
+      const chaveMatch = normAll.match(/\b(19\d{7})\b/);
+      const chaveContrato = chaveMatch ? chaveMatch[1] : "194211223";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita a **alteração de parâmetros contratuais de prestador no ERP HRP Unimed**, ` +
+        `ajustando o campo **Ordem de 99 para 10** e alterando o **Corpo Clínico de Aberto para Fechado** (\`scorpoclinico\` de 'A' para 'F'). ` +
+        `Demanda execução de consulta e atualização diretamente na tabela \`contrato\` (chave \`${chaveContrato}\`) via console SQL iDBC s[Q] da IDE Engine (UNI256:80 - Engine 82.0.19).`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à alteração dos parâmetros contratuais de prestador no sistema **HRP Unimed** (ajuste de **Ordem de 99 para 10** e alteração do **Corpo Clínico de Aberto para Fechado**).\n\n` +
+        `Informamos que os parâmetros foram validados na triagem técnica (chamado classificado como **completo**) e nossa equipe de Banco de Dados já iniciou o procedimento de atualização via IDE Engine na tabela \`contrato\`.\n\n` +
+        `Assim que os ajustes forem concluídos no banco e validados no cadastro de contratos do HRP, confirmaremos por aqui!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-80] Manter a categoria do chamado no GLPI em 'T.I > BD > Administração de Banco de Dados' (ID 146 ou 148 - Alteração de Dados / Ajustes SQL Pontuais).`,
+        `[PB-UNI-80] Acessar o sistema ERP HRP Unimed em 'Prestadores de Serviço > Pesquisa Prestador > Cadastro > Contratos' e validar os parâmetros contratuais do prestador.`,
+        `[PB-UNI-80] Abrir a aplicação IDE Engine (ambiente UNI256:80 - Engine 82.0.19) e acessar a ferramenta de console SQL iDBC s[Q].`,
+        `[PB-UNI-80] Executar a consulta: select chave,versao,codigo,nome,scorpoclinico,inicio,ordem,fim from contrato where chave in ('${chaveContrato}') para obter os dados do registro e a versão de concorrência.`,
+        `[PB-UNI-80] Na grid da IDE Engine (ou via comando UPDATE), alterar a coluna scorpoclinico de 'A' (Aberto) para 'F' (Fechado) e a coluna ordem de 99 para 10, salvando as alterações.`,
+        `[PB-UNI-80] Retornar à aba Contratos no HRP Unimed Web, atualizar a visualização e confirmar que o contrato agora reflete a ordem 10 e corpo clínico fechado.`
+      ];
+    } else if (
       (/\b(samsung\s+m?4080|m4080|m4080fx|samsung\s+m?4020|m4020|m4020nd|samsung\s+4080|samsung\s+4020)\b/i.test(
         normAll
       ) &&

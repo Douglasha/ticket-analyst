@@ -3010,5 +3010,40 @@
       "[PB-UNI-79] Acessar o sistema ERP HRP Unimed no módulo de processamento de guias e confirmar que a guia agora reflete o contrato correto para transmissão da fatura pelo Faturamento."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à alteração do contrato da **guia de prestador {guia}** no sistema **HRP Unimed** (retificação para o contrato **{contrato}**).\n\nInformamos que os parâmetros foram validados na triagem técnica (chamado classificado como **completo**) e a categoria no GLPI foi direcionada para a equipe de Banco de Dados (**T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais** — ID 148).\n\nNossa equipe de Banco de Dados já iniciou o procedimento de ajuste via IDE Engine na tabela `sguia` para viabilizar o envio da fatura dentro do prazo da competência!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-80",
+    "domain": "Banco de Dados e Análise de Dados",
+    "title": "Alteração de Corpo Clínico e Ordem em Contrato de Prestador no HRP Unimed via Banco de Dados (IDE Engine — Tabela contrato)",
+    "keywords": [
+      "contrato",
+      "contratos",
+      "corpo clinico",
+      "corpo clínico",
+      "scorpoclinico",
+      "ordem",
+      "aberto",
+      "fechado",
+      "prestador",
+      "prestadores",
+      "pesquisa prestador",
+      "194211223",
+      "alteracao via banco",
+      "alterar via banco",
+      "hrp",
+      "ide engine",
+      "faturamento"
+    ],
+    "symptoms": "Solicitação do setor de Faturamento (ex.: Frederico Roosevelt no chamado #44831) para alteração pontual de parâmetros contratuais de prestadores de serviço no ERP HRP Unimed (em Contratos: alterar ordem de 99 para 10; em Corpo Clínico: mudar de aberto para fechado). Demanda consulta e atualização na tabela 'contrato' via console SQL iDBC s[Q] da IDE Engine (UNI256:80 - Engine 82.0.19) com filtro por chave primária (chave in ('194211223')), conferência das colunas e alteração dos campos scorpoclinico ('A' para 'F') e ordem (99 para 10).",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-80] Manter a categoria do chamado no GLPI em 'T.I > BD > Administração de Banco de Dados' (ID 146 ou 148 - Alteração de Dados / Ajustes SQL Pontuais).",
+      "[PB-UNI-80] Acessar o sistema ERP HRP Unimed em 'Prestadores de Serviço > Pesquisa Prestador > Cadastro > Contratos' e localizar o prestador e o contrato para validar os parâmetros atuais.",
+      "[PB-UNI-80] Abrir a aplicação IDE Engine (ambiente UNI256:80 - Engine 82.0.19) e acessar a ferramenta de console SQL iDBC s[Q].",
+      "[PB-UNI-80] Executar a consulta: select chave,versao,codigo,nome,scorpoclinico,inicio,ordem,fim from contrato where chave in ('<CHAVE_CONTRATO>') para obter os identificadores e a versão atual de concorrência.",
+      "[PB-UNI-80] Atualizar a coluna scorpoclinico de 'A' (Aberto) para 'F' (Fechado) e a coluna ordem de 99 para 10 diretamente na grid editável da IDE Engine ou via comando UPDATE com controle transacional e commit.",
+      "[PB-UNI-80] Retornar à tela de Contratos do Prestador no HRP Unimed Web, atualizar a visualização e confirmar a nova ordem e status do corpo clínico, notificando o solicitante no GLPI."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à alteração dos parâmetros contratuais de prestador no sistema **HRP Unimed** (ajuste de ordem de **99** para **10** e alteração do Corpo Clínico de **Aberto** para **Fechado**).\n\nInformamos que os parâmetros foram validados na triagem técnica (chamado classificado como **completo**) e nossa equipe de Banco de Dados já iniciou o procedimento de atualização via IDE Engine na tabela `contrato`.\n\nAssim que os ajustes forem concluídos no banco e validados no cadastro de contratos do HRP, confirmaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

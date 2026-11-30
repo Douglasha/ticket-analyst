@@ -596,7 +596,7 @@ export class KnowledgeEngine {
       /\bslote\b/i.test(normTicket);
 
     const isHrpGuiaContratoBeneficiarioAdjustment =
-      /\b(contratodebeneficiario|contrato\s+de\s+benefici[aá]rio)\b/i.test(
+      (/\b(contratodebeneficiario|contrato\s+de\s+benefici[aá]rio)\b/i.test(
         normTicket
       ) ||
       /\bsguia\b/i.test(normTicket) ||
@@ -604,7 +604,19 @@ export class KnowledgeEngine {
         /\b(brasil|unimed\s+do\s+brasil|9517|9972)\b/i.test(normTicket)) ||
       (/\baltera[cç][aã]o\s+via\s+banco\b/i.test(normTicket) &&
         /\b(contrato|guia|guias|prestador)\b/i.test(normTicket) &&
-        /\b(9517|brasil|ferj|unimed)\b/i.test(normTicket));
+        /\b(9517|brasil|ferj|unimed)\b/i.test(normTicket))) &&
+      !/\b(scorpoclinico|corpo\s+cl[íi]nico|aberto\s+para\s+fechado|ordem\s*["']?99["']?\s*para\s*["']?10["']?)\b/i.test(
+        normTicket
+      );
+
+    const isHrpContratoCorpoClinicoAdjustment =
+      /\b(scorpoclinico|corpo\s+cl[íi]nico)\b/i.test(normTicket) ||
+      (/\bcontrato\b/i.test(normTicket) &&
+        /\b(ordem|corpo\s+cl[íi]nico|scorpoclinico|aberto|fechado)\b/i.test(normTicket) &&
+        (/\b(altera[cç][aã]o\s+via\s+banco|via\s+banco|banco\s+hrp|ide\s+engine|hrp)\b/i.test(normTicket) ||
+          /\b(99\s+para\s+10|aberto\s+para\s+fechado)\b/i.test(normTicket))) ||
+      (/\b(194211223|salubela)\b/i.test(normTicket) &&
+        /\b(contrato|ordem|corpo\s+cl[íi]nico|banco)\b/i.test(normTicket));
 
     // 3ª Camada: Playbooks Locais da Equipe de TI
     let bestPlaybookScore = 0;
@@ -1204,7 +1216,14 @@ export class KnowledgeEngine {
         // Evita parear PB-UNI-79 (Alteração de Contrato de Beneficiário em Guia) quando o chamado não trata de contrato de guia
         if (
           pb.id === "PB-UNI-79" &&
-          !isHrpGuiaContratoBeneficiarioAdjustment
+          (!isHrpGuiaContratoBeneficiarioAdjustment || isHrpContratoCorpoClinicoAdjustment)
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-80 (Alteração de Corpo Clínico e Ordem em Contrato) quando não trata de contrato/corpo clínico no HRP
+        if (
+          pb.id === "PB-UNI-80" &&
+          !isHrpContratoCorpoClinicoAdjustment
         ) {
           continue;
         }
@@ -1500,7 +1519,14 @@ export class KnowledgeEngine {
         }
         if (
           pb.id === "PB-UNI-79" &&
-          isHrpGuiaContratoBeneficiarioAdjustment
+          isHrpGuiaContratoBeneficiarioAdjustment &&
+          !isHrpContratoCorpoClinicoAdjustment
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-80" &&
+          isHrpContratoCorpoClinicoAdjustment
         ) {
           score = Math.max(score, 0.99);
         }
