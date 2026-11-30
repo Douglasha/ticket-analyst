@@ -2351,6 +2351,60 @@ export class AIAnalyst {
         `[PB-UNI-78] Retornar ao HRP Unimed em 'Lotes de credenciados', recarregar a pesquisa do lote e confirmar que o status foi atualizado para liberação das rotinas do setor de Faturamento.`
       ];
     } else if (
+      /\b(contratodebeneficiario|contrato\s+de\s+benefici[aá]rio)\b/i.test(
+        normAll
+      ) ||
+      /\b(sguia)\b/i.test(normAll) ||
+      (/\b(unimed\s+ferj|ferj)\b/i.test(normAll) &&
+        /\b(brasil|unimed\s+do\s+brasil|9517|9972)\b/i.test(normAll)) ||
+      (/\baltera[cç][aã]o\s+via\s+banco\b/i.test(normAll) &&
+        /\b(contrato|guia|guias|prestador)\b/i.test(normAll) &&
+        /\b(9517|brasil|ferj|unimed)\b/i.test(normAll))
+    ) {
+      detectedDomain = "Banco de Dados e Análise de Dados";
+      suggestedCategory =
+        "T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais";
+      realUrgency = ticket.urgency_label || "Alta";
+      urgencyReason =
+        "Alteração pontual de contrato de beneficiário na guia via banco de dados do HRP Unimed para possibilitar a transmissão do faturamento de intercâmbio dentro da competência.";
+
+      const numMatch =
+        normAll.match(/\b(21\d{6,8})\b/) ||
+        normAll.match(/\bguia[s:\s]+([0-9]{6,10})\b/i);
+      const guiaNum = numMatch
+        ? numMatch[1]
+        : (formFields.descricao.match(/\b\d{6,10}\b/) || [])[0] || "";
+      const guiaLabel = guiaNum ? `nº **${guiaNum}**` : "do prestador";
+
+      const reclassNote =
+        ticket.category &&
+        !ticket.category.includes("Administração de Banco de Dados")
+          ? ` A categoria do chamado no GLPI foi reclassificada de **'${ticket.category}'** para a categoria oficial de precisão **'${suggestedCategory}'** (ID 148).`
+          : "";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita a **alteração de contrato de beneficiário na guia ${guiaLabel}** no sistema **HRP Unimed** para viabilizar a transmissão do faturamento dentro da competência, ` +
+        `retificando a operadora de **9972 (Unimed FERJ)** para **9517 (Unimed do Brasil)**. ` +
+        `Demanda execução de consulta e atualização do campo \`CONTRATODEBENEFICIARIO\` (chave \`193568141\`) diretamente na tabela \`sguia\` via console SQL iDBC s[Q] da IDE Engine (UNI256:80 - Engine 82.0.19).${reclassNote}`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à alteração do contrato da **guia de prestador ${guiaLabel}** no sistema **HRP Unimed** (retificação para o contrato **9517 - Unimed do Brasil**).\n\n` +
+        `Informamos que os parâmetros informados foram validados na triagem técnica (chamado classificado como **completo**) e a categoria no GLPI foi direcionada para a equipe de Banco de Dados (**T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais** — ID 148).\n\n` +
+        `Nossa equipe de Banco de Dados já iniciou o procedimento de ajuste do campo \`CONTRATODEBENEFICIARIO\` via IDE Engine na tabela \`sguia\` para liberação do envio da fatura dentro da competência!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-79] Reclassificar a categoria do chamado no GLPI para 'T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais' (ID 148), corrigindo o enquadramento de 'Erros de Sistema'.`,
+        `[PB-UNI-79] Abrir a aplicação IDE Engine (ambiente UNI256:80 - Engine 82.0.19) e acessar a ferramenta de console SQL iDBC s[Q].`,
+        `[PB-UNI-79] Executar a consulta: select chave, versao, classe, CONTRATODEBENEFICIARIO from sguia where NUMEROGUIAPRESTADOR in ('${guiaNum || "<NUMERO_GUIA_PRESTADOR>"}') para obter a chave única, classe e versão de concorrência.`,
+        `[PB-UNI-79] Realizar a atualização do campo CONTRATODEBENEFICIARIO informando a chave correta da cooperativa de destino (chave 193568141 para Unimed do Brasil - Código 9517) na grid da IDE Engine ou via comando UPDATE com commit.`,
+        `[PB-UNI-79] Acessar o sistema ERP HRP Unimed no módulo de processamento de guias e confirmar que a guia agora reflete o contrato correto (9517 - Unimed do Brasil) para transmissão da fatura pelo Faturamento.`
+      ];
+    } else if (
       (/\b(samsung\s+m?4080|m4080|m4080fx|samsung\s+m?4020|m4020|m4020nd|samsung\s+4080|samsung\s+4020)\b/i.test(
         normAll
       ) &&

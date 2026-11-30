@@ -2976,5 +2976,39 @@
       "[PB-UNI-78] Retornar à tela de Lotes de Credenciados no HRP Unimed, recarregar a pesquisa do lote e certificar-se de que o status foi atualizado para liberação do faturamento pelo setor."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à alteração de status do **lote de credenciado {lote}** no sistema **HRP Unimed**.\n\nInformamos que os parâmetros foram validados na triagem técnica (chamado classificado como **completo**) e nossa equipe de Banco de Dados já iniciou o procedimento de ajuste de status via IDE Engine na tabela `slote`, em conformidade com as diretrizes da FederaçãoMG.\n\nAssim que a atualização for concluída no banco e o lote liberado para movimentação no HRP, confirmaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-79",
+    "domain": "Banco de Dados e Análise de Dados",
+    "title": "Alteração de Contrato de Beneficiário em Guia no HRP Unimed via Banco de Dados (IDE Engine — Tabela sguia)",
+    "keywords": [
+      "guia",
+      "guias",
+      "contrato",
+      "contratodebeneficiario",
+      "contrato de beneficiario",
+      "unimed ferj",
+      "unimed do brasil",
+      "9517",
+      "9972",
+      "193568141",
+      "alteracao via banco",
+      "alterar via banco",
+      "sguia",
+      "numeroguiaprestador",
+      "hrp",
+      "ide engine",
+      "faturamento"
+    ],
+    "symptoms": "Solicitação do setor de Faturamento (ex.: Ana Paula Silva Braga no chamado #44827 / Frederico Roosevelt) para alteração pontual do contrato/operadora de beneficiário em guias de prestadores no ERP HRP Unimed (ex.: retificação de 9972 - Unimed FERJ para 9517 - Unimed do Brasil, chave 193568141), necessária para envio da fatura dentro do prazo da competência. Demanda consulta e atualização na tabela 'sguia' via console SQL iDBC s[Q] da IDE Engine (UNI256:80 - Engine 82.0.19) com filtro por NUMEROGUIAPRESTADOR, conferência da chave, versão e alteração do campo CONTRATODEBENEFICIARIO.",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-79] Reclassificar a categoria do chamado no GLPI para 'T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais' (ID 148), corrigindo o enquadramento de 'Erros de Sistema'.",
+      "[PB-UNI-79] Abrir a aplicação IDE Engine (ambiente UNI256:80 - Engine 82.0.19) e acessar a ferramenta de console SQL iDBC s[Q].",
+      "[PB-UNI-79] Executar a consulta: select chave, versao, classe, CONTRATODEBENEFICIARIO from sguia where NUMEROGUIAPRESTADOR in ('<NUMERO_GUIA_PRESTADOR>') para obter a chave única, classe e versão de concorrência.",
+      "[PB-UNI-79] Realizar a atualização do campo CONTRATODEBENEFICIARIO informando a chave correta da cooperativa de destino (ex.: chave 193568141 para Unimed do Brasil - Código 9517) na grid da IDE Engine ou via comando UPDATE com commit.",
+      "[PB-UNI-79] Acessar o sistema ERP HRP Unimed no módulo de processamento de guias e confirmar que a guia agora reflete o contrato correto para transmissão da fatura pelo Faturamento."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à alteração do contrato da **guia de prestador {guia}** no sistema **HRP Unimed** (retificação para o contrato **{contrato}**).\n\nInformamos que os parâmetros foram validados na triagem técnica (chamado classificado como **completo**) e a categoria no GLPI foi direcionada para a equipe de Banco de Dados (**T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais** — ID 148).\n\nNossa equipe de Banco de Dados já iniciou o procedimento de ajuste via IDE Engine na tabela `sguia` para viabilizar o envio da fatura dentro do prazo da competência!\n\nPermanecemos à disposição!"
   }
 ]

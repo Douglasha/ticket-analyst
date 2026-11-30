@@ -588,6 +588,24 @@ export class KnowledgeEngine {
         /\bteclado de computador\b/i.test(normTicket)) &&
       !/\b(impressora|spooler|toner|scanner)\b/i.test(normTicket);
 
+    const isHrpLoteStatusAdjustment =
+      (/\b(lote|lotes)\b/i.test(normTicket) &&
+        /\b(status|slote|alterar status|em faturamento|pronto para faturamento)\b/i.test(
+          normTicket
+        )) ||
+      /\bslote\b/i.test(normTicket);
+
+    const isHrpGuiaContratoBeneficiarioAdjustment =
+      /\b(contratodebeneficiario|contrato\s+de\s+benefici[aá]rio)\b/i.test(
+        normTicket
+      ) ||
+      /\bsguia\b/i.test(normTicket) ||
+      (/\b(unimed\s+ferj|ferj)\b/i.test(normTicket) &&
+        /\b(brasil|unimed\s+do\s+brasil|9517|9972)\b/i.test(normTicket)) ||
+      (/\baltera[cç][aã]o\s+via\s+banco\b/i.test(normTicket) &&
+        /\b(contrato|guia|guias|prestador)\b/i.test(normTicket) &&
+        /\b(9517|brasil|ferj|unimed)\b/i.test(normTicket));
+
     // 3ª Camada: Playbooks Locais da Equipe de TI
     let bestPlaybookScore = 0;
     if (!isRoutine) {
@@ -1176,6 +1194,20 @@ export class KnowledgeEngine {
         if (pb.id === "PB-UNI-77" && !isKeyboardOrMouseHardwareFailure) {
           continue;
         }
+        // Evita parear PB-UNI-78 (Alteração de Status de Lote) quando o chamado não cita lote/slote ou quando é de alteração de contrato de guia (PB-UNI-79)
+        if (
+          pb.id === "PB-UNI-78" &&
+          (!isHrpLoteStatusAdjustment || isHrpGuiaContratoBeneficiarioAdjustment)
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-79 (Alteração de Contrato de Beneficiário em Guia) quando o chamado não trata de contrato de guia
+        if (
+          pb.id === "PB-UNI-79" &&
+          !isHrpGuiaContratoBeneficiarioAdjustment
+        ) {
+          continue;
+        }
         let score = computeRelevance(
           fullTicketText,
           ticketTokens,
@@ -1456,6 +1488,19 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-77" &&
           isKeyboardOrMouseHardwareFailure
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-78" &&
+          isHrpLoteStatusAdjustment &&
+          !isHrpGuiaContratoBeneficiarioAdjustment
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-79" &&
+          isHrpGuiaContratoBeneficiarioAdjustment
         ) {
           score = Math.max(score, 0.99);
         }

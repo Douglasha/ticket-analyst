@@ -403,6 +403,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19"],
     },
+    {
+      id: "TEST-26-PB-UNI-79",
+      name: "Alteração de Contrato de Beneficiário em Guia no HRP via Banco (IDE Engine — sguia)",
+      ticket: {
+        id: 44827,
+        title: "Suporte Técnico e Service Desk > Erros de Sistema > Sistemas Operacionais Alteração via Banco ( contrato) Unimed FERJ para Brasil",
+        content: "▸ Solicitação\n1) Tipo de Solicitação: Erros de Sistema\n2) Setor Solicitante: Faturamento\n3) Observador: Frederico Roosevelt\n\n▸ Resolução de Problemas\n1) Problema: Sistemas Operacionais Alteração via Banco ( contrato) Unimed FERJ para Brasil \n2) Aplicação: HRP Unimed\n3) Descrição: Bom dia!\n\nAlterar via Banco o campo contrato* Unimed FERJ para Brasil\nObs.: Preciso que seja realizado hoje para o envio dentro da competência. \n\nSobre as guias prestador:\n\n210929509\n\nAlterar no campo \"Contrato*\" para \"9517\".\n\nCaminho:",
+        category: "T.I > ST > Resolução de Problemas > Erros de Sistema",
+        urgency: 4,
+        urgency_label: "Alta",
+        requester: "Ana Paula Silva Braga",
+        requester_department: "Faturamento",
+      },
+      expectedPlaybook: "PB-UNI-79",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19", "PB-UNI-78"],
+    },
   ];
 
   const results = [];
