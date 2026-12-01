@@ -437,6 +437,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19", "PB-UNI-78", "PB-UNI-79"],
     },
+    {
+      id: "TEST-28-PB-UNI-81",
+      name: "Alteração de CBO do Prestador Executante em Guias de Lote via Banco (IDE Engine — sguia / scbos)",
+      ticket: {
+        id: 44870,
+        title: "Banco de Dados e Análise de Dados > Administração de Banco de Dados > Trocar CBO do lote 211589943_trocar CBO",
+        content: "▸ Primeira seção\n1) Tipo de Solicitação: Administração de Banco de Dados\n2) Setor Solicitante: Nucleo Passos\n3) Observador: Gabriela Silva Reis\n\n▸ Administração de Banco de Dados\n1) Título: Trocar CBO do lote 211589943_trocar CBO\n2) Localização: Núcleo Passos\n3) Descrição: Por favor trocar o CBO do lote acima mencionado para 225170 generalista.",
+        category: "T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais",
+        urgency: 3,
+        urgency_label: "Média",
+        requester: "Viviane Souza",
+        requester_department: "Núcleo Passos",
+      },
+      expectedPlaybook: "PB-UNI-81",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19", "PB-UNI-78", "PB-UNI-79", "PB-UNI-80"],
+    },
   ];
 
   const results = [];

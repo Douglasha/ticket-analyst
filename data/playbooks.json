@@ -3045,5 +3045,40 @@
       "[PB-UNI-80] Retornar à tela de Contratos do Prestador no HRP Unimed Web, atualizar a visualização e confirmar a nova ordem e status do corpo clínico, notificando o solicitante no GLPI."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à alteração dos parâmetros contratuais de prestador no sistema **HRP Unimed** (ajuste de ordem de **99** para **10** e alteração do Corpo Clínico de **Aberto** para **Fechado**).\n\nInformamos que os parâmetros foram validados na triagem técnica (chamado classificado como **completo**) e nossa equipe de Banco de Dados já iniciou o procedimento de atualização via IDE Engine na tabela `contrato`.\n\nAssim que os ajustes forem concluídos no banco e validados no cadastro de contratos do HRP, confirmaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-81",
+    "domain": "Banco de Dados e Análise de Dados",
+    "title": "Alteração de CBO do Prestador Executante em Guias de Lote no HRP Unimed via Banco de Dados (IDE Engine — Tabela sguia / scbos)",
+    "keywords": [
+      "cbo",
+      "scbos",
+      "trocar cbo",
+      "alterar cbo",
+      "225170",
+      "2251.70",
+      "225125",
+      "2251.25",
+      "generalista",
+      "medico generalista",
+      "prestador executante",
+      "numerolote",
+      "sguia",
+      "-1895913772",
+      "lote",
+      "alteracao via banco",
+      "ide engine",
+      "hrp"
+    ],
+    "symptoms": "Solicitação de setor assistencial ou faturamento (ex.: Viviane Souza — Núcleo Passos no chamado #44870) para trocar ou preencher em lote o CBO (Classificação Brasileira de Ocupações) do prestador executante nas guias de um determinado lote no ERP HRP Unimed (ex.: lote 211589943, alterando para CBO 225170 / 2251.70 - Médico generalista, chave -1895913772). Demanda consulta e atualização em massa do campo scbos diretamente na tabela sguia via console SQL iDBC s[Q] da IDE Engine (UNI256:80 - Engine 82.0.19) com filtro por numerolote e scbos diferente da chave alvo.",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-81] Manter a categoria do chamado no GLPI em 'T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais' (ID 148).",
+      "[PB-UNI-81] Abrir a aplicação IDE Engine (ambiente UNI256:80 - Engine 82.0.19) e acessar a ferramenta de console SQL iDBC s[Q].",
+      "[PB-UNI-81] Executar a consulta filtrada para localizar todas as guias do lote cujo CBO ainda difere da chave de destino: select chave,versao,scbos,numerolote from sguia where numerolote =('<NUMERO_LOTE>') and scbos <> -1895913772.",
+      "[PB-UNI-81] Atualizar a coluna scbos para a chave do CBO solicitado (ex.: -1895913772 para 2251.70 - Médico generalista) na grid da IDE Engine ou via comando UPDATE com incremento de versao e commit.",
+      "[PB-UNI-81] Reexecutar o SELECT inicial para confirmar retorno vazio (0 linhas pendentes), validar por amostragem no HRP Unimed e notificar a solicitante no GLPI."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à troca do **CBO** das guias do **lote {lote}** para **225170 — Médico generalista** no sistema **HRP Unimed**.\n\nInformamos que os dados foram validados na triagem técnica (chamado classificado como **completo**) e nossa equipe de Banco de Dados já iniciou o procedimento de atualização do campo CBO do prestador executante nas guias do lote.\n\nAssim que a atualização for concluída e conferida no sistema, confirmaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

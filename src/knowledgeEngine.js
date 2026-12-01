@@ -588,14 +588,25 @@ export class KnowledgeEngine {
         /\bteclado de computador\b/i.test(normTicket)) &&
       !/\b(impressora|spooler|toner|scanner)\b/i.test(normTicket);
 
+    const isHrpGuiaCboLoteAdjustment =
+      /\b(scbos|trocar\s+cbo|alterar\s+cbo|altera[cç][aã]o\s+de\s+cbo|cbo\s+do\s+lote|225170|2251\.70|-1895913772)\b/i.test(
+        normTicket
+      ) ||
+      (/\bcbo\b/i.test(normTicket) &&
+        /\b(lote|lotes|guia|guias|sguia|numerolote|generalista|prestador\s+executante|banco)\b/i.test(
+          normTicket
+        ));
+
     const isHrpLoteStatusAdjustment =
-      (/\b(lote|lotes)\b/i.test(normTicket) &&
+      !isHrpGuiaCboLoteAdjustment &&
+      ((/\b(lote|lotes)\b/i.test(normTicket) &&
         /\b(status|slote|alterar status|em faturamento|pronto para faturamento)\b/i.test(
           normTicket
         )) ||
-      /\bslote\b/i.test(normTicket);
+      /\bslote\b/i.test(normTicket));
 
     const isHrpGuiaContratoBeneficiarioAdjustment =
+      !isHrpGuiaCboLoteAdjustment &&
       (/\b(contratodebeneficiario|contrato\s+de\s+benefici[aá]rio)\b/i.test(
         normTicket
       ) ||
@@ -1030,12 +1041,19 @@ export class KnowledgeEngine {
           continue;
         }
         const isRelocationOrPhoneInstall =
-          /\b(ponto de telefone|linha e aparelho|remanejar|remanejamento|mudar de lugar|mudanca de local|novo ponto de rede)\b/i.test(
+          !isHrpGuiaCboLoteAdjustment &&
+          !isHrpLoteStatusAdjustment &&
+          !isHrpGuiaContratoBeneficiarioAdjustment &&
+          !isHrpContratoCorpoClinicoAdjustment &&
+          (/\b(ponto de telefone|linha e aparelho|remanejar|remanejamento|mudar de lugar|mudanca de local|novo ponto de rede)\b/i.test(
             normTicket
           ) ||
-          /\b(trocar|mudar|transferir|levar|passar|colocar)\b[\s\S]{0,60}\b(do|da)\b[\s\S]{0,50}\bpara\b/i.test(
+          (/\b(trocar|mudar|transferir|levar|passar|colocar)\b[\s\S]{0,60}\b(do|da)\b[\s\S]{0,50}\bpara\b/i.test(
             normTicket
-          );
+          ) &&
+            /\b(impressora|zebra|computador|pc|cpu|monitor|mesa|balcao|almoxarifado|sala|posto|telefone|ramal|aparelho|equipamento|cabo|ponto|nobreak|estacao)\b/i.test(
+              normTicket
+            )));
         const isScanToEmail =
           !isScannerDeviceInstall &&
           (/\b(scan\s+to\s+e-?mail|cat[aá]logo\s+de\s+endere[cç]os|cadastr(ar|o)\s+(?:de\s+|o\s+|meu\s+)?e-?mail)\b/i.test(normTicket) ||
@@ -1223,7 +1241,14 @@ export class KnowledgeEngine {
         // Evita parear PB-UNI-80 (Alteração de Corpo Clínico e Ordem em Contrato) quando não trata de contrato/corpo clínico no HRP
         if (
           pb.id === "PB-UNI-80" &&
-          !isHrpContratoCorpoClinicoAdjustment
+          (!isHrpContratoCorpoClinicoAdjustment || isHrpGuiaCboLoteAdjustment)
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-81 (Alteração de CBO em Guias de Lote) quando o chamado não trata de CBO/scbos
+        if (
+          pb.id === "PB-UNI-81" &&
+          !isHrpGuiaCboLoteAdjustment
         ) {
           continue;
         }
@@ -1526,7 +1551,14 @@ export class KnowledgeEngine {
         }
         if (
           pb.id === "PB-UNI-80" &&
-          isHrpContratoCorpoClinicoAdjustment
+          isHrpContratoCorpoClinicoAdjustment &&
+          !isHrpGuiaCboLoteAdjustment
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-81" &&
+          isHrpGuiaCboLoteAdjustment
         ) {
           score = Math.max(score, 0.99);
         }

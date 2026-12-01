@@ -1369,13 +1369,19 @@ export class AIAnalyst {
         `Assim que nos confirmar o cronograma da troca por aqui, nosso técnico comparecerá à ${targetLocation} para desconectar e resguardar os equipamentos e, tão logo o móvel novo esteja pronto, finalizar a remontagem e testes!\n\n` +
         `Permanecemos à disposição!`;
     } else if (
-      /\b(ponto de telefone|linha e aparelho|remanejar|remanejamento|mudar de lugar|mudanca de local|novo ponto de rede|trocar o ramal de mesa|mudar o ramal de mesa|trocar ramal|mudanca de local do telefone|trocar telefone de mesa)\b/i.test(
+      !/\b(cbo|scbos|lote|slote|sguia|banco de dados|via banco|scorpoclinico|corpo clinico|225170|2251\.70)\b/i.test(
+        normAll
+      ) &&
+      (/\b(ponto de telefone|linha e aparelho|remanejar|remanejamento|mudar de lugar|mudanca de local|novo ponto de rede|trocar o ramal de mesa|mudar o ramal de mesa|trocar ramal|mudanca de local do telefone|trocar telefone de mesa)\b/i.test(
         normAll
       ) ||
-      /\b(trocar|mudar|transferir|levar|passar|colocar)\b[\s\S]{0,60}\b(do|da)\b[\s\S]{0,50}\bpara\b/i.test(
+      (/\b(trocar|mudar|transferir|levar|passar|colocar)\b[\s\S]{0,60}\b(do|da)\b[\s\S]{0,50}\bpara\b/i.test(
         normAll
-      ) ||
-      (/\b(telefone|ramal)\b/i.test(normAll) && /\b(trocar|mudar|transferir|remanejar|mesa|local)\b/i.test(normAll))
+      ) &&
+        /\b(impressora|zebra|computador|pc|cpu|monitor|mesa|balcao|almoxarifado|sala|posto|telefone|ramal|aparelho|equipamento|cabo|ponto|nobreak|estacao)\b/i.test(
+          normAll
+        )) ||
+      (/\b(telefone|ramal)\b/i.test(normAll) && /\b(trocar|mudar|transferir|remanejar|mesa|local)\b/i.test(normAll)))
     ) {
       const descOnly = formFields.descricao || "";
       const isMale = /^(diego|frederico|rafael|humberto|walisson|douglas|lucas|joao|pedro|bruno|gabriel|felipe|rodrigo|marcos|tiago|thiago|gustavo|matheus|leonardo|andre|vitor|victor|tarcisio|juliano)\b/i.test(
@@ -2301,6 +2307,56 @@ export class AIAnalyst {
         `[PB-UNI-77] Realizar o teste físico do periférico no computador: conectar em outra porta USB traseira da CPU para descartar mau contato de porta USB ou conector frouxo.`,
         `[PB-UNI-77] Confirmada a falha de membrana/switches/sensor ótico, efetuar a substituição imediata pelo periférico reserva homologado e recolher o componente avariado para descarte ou sucateamento.`,
         `[PB-UNI-77] Validar junto à equipe do posto de trabalho a normalização da digitação e funcionamento no sistema e concluir o chamado no GLPI.`
+      ];
+    } else if (
+      /\b(scbos|trocar\s+cbo|alterar\s+cbo|altera[cç][aã]o\s+de\s+cbo|cbo\s+do\s+lote|225170|2251\.70|-1895913772)\b/i.test(
+        normAll
+      ) ||
+      (/\bcbo\b/i.test(normAll) &&
+        /\b(lote|lotes|guia|guias|sguia|numerolote|generalista|prestador\s+executante|banco)\b/i.test(
+          normAll
+        ))
+    ) {
+      detectedDomain = "Banco de Dados e Análise de Dados";
+      suggestedCategory =
+        "T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Alteração em lote do CBO do prestador executante (campo scbos) nas guias da tabela sguia via IDE Engine do HRP Unimed para conformidade de faturamento.";
+
+      const loteMatch =
+        normAll.match(/\blote[s:\s]+([0-9]{6,10})\b/i) ||
+        normAll.match(/\b(21\d{6,8})\b/) ||
+        normAll.match(/\b(20\d{6,8})\b/);
+      const loteNum = loteMatch ? loteMatch[1] : "";
+      const loteLabel = loteNum ? `nº **${loteNum}**` : "informado";
+
+      const isGeneralista = /\b(225170|2251\.70|generalista|-1895913772)\b/i.test(normAll);
+      const cboDesc = isGeneralista
+        ? "**2251.70 — Médico generalista** (chave `-1895913772`)"
+        : "informado na solicitação";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita a **troca/preenchimento em lote do CBO do prestador executante** nas guias do **lote ${loteLabel}** no sistema **HRP Unimed** ` +
+        `para ${cboDesc}. ` +
+        `Demanda execução de consulta filtrada e atualização do campo \`scbos\` diretamente na tabela \`sguia\` via console SQL iDBC s[Q] da IDE Engine (UNI256:80 - Engine 82.0.19).`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à troca do **CBO** das guias do **lote ${loteLabel}** no sistema **HRP Unimed**${isGeneralista ? " para **225170 — Médico generalista**" : ""}.\n\n` +
+        `Informamos que os dados foram validados e nossa equipe já iniciou o procedimento de atualização do CBO nas guias do lote.\n\n` +
+        `Assim que a atualização for concluída e conferida no sistema, confirmaremos por aqui!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-81] Manter a categoria do chamado no GLPI em 'T.I > BD > Administração de Banco de Dados > Alteração de Dados / Ajustes SQL Pontuais' (ID 148).`,
+        `[PB-UNI-81] Abrir a aplicação IDE Engine (ambiente UNI256:80 - Engine 82.0.19) e acessar a ferramenta de console SQL iDBC s[Q].`,
+        `[PB-UNI-81] Executar a consulta filtrada: select chave,versao,scbos,numerolote from sguia where numerolote =('${loteNum || "<NUMERO_LOTE>"}') and scbos <> -1895913772 para listar as guias do lote pendentes de atualização.`,
+        `[PB-UNI-81] Atualizar o campo scbos para a chave do CBO solicitado (ex.: -1895913772 para 2251.70 - Médico generalista) na grid da IDE Engine ou via UPDATE com incremento de versao e commit.`,
+        `[PB-UNI-81] Reexecutar o SELECT inicial para validar retorno vazio (0 linhas pendentes), conferir por amostragem no HRP Unimed e notificar a solicitante no GLPI.`
       ];
     } else if (
       (/\b(lote|lotes)\b/i.test(normAll) &&
