@@ -588,6 +588,13 @@ export class KnowledgeEngine {
         /\bteclado de computador\b/i.test(normTicket)) &&
       !/\b(impressora|spooler|toner|scanner)\b/i.test(normTicket);
 
+    const isAutentiqueDocumentTemplate =
+      /\bautentique\b/i.test(normTicket) &&
+      (/\b(modelo|modelos|tcle|termo|termos|consentimento|inclus[aã]o|incluir|criar|editar|documento|documentos)\b/i.test(
+        normTicket
+      ) ||
+        /\bpainel\.autentique\.com\.br\b/i.test(normTicket));
+
     const isHrpGuiaCboLoteAdjustment =
       /\b(scbos|trocar\s+cbo|alterar\s+cbo|altera[cç][aã]o\s+de\s+cbo|cbo\s+do\s+lote|225170|2251\.70|-1895913772)\b/i.test(
         normTicket
@@ -1191,8 +1198,8 @@ export class KnowledgeEngine {
           /\b(d[uú]vidas?|orienta[cç][aã]o|orienta[cç][õo]es|como fazer|onde fica|onde encontro|n[aã]o encontrei|n[aã]o achei|como preencher|onde anexar|instru[cç][aã]o de uso|passo a passo|desapercebid[ao])\b/i.test(
             normTicket
           );
-        // Evita parear PB-UNI-37 (Dúvidas e Orientações) quando o chamado não trata de dúvidas ou orientações ou quando se trata de autorização/senha/guia no HRP
-        if (pb.id === "PB-UNI-37" && (!isDoubtOrOrientation || isHrpAuthorizationOrIntercambio || isHrpIntercambioGuiaStatusChange)) {
+        // Evita parear PB-UNI-37 (Dúvidas e Orientações) quando o chamado não trata de dúvidas ou orientações ou quando se trata de autorização/senha/guia no HRP ou modelos no Autentique
+        if (pb.id === "PB-UNI-37" && (!isDoubtOrOrientation || isHrpAuthorizationOrIntercambio || isHrpIntercambioGuiaStatusChange || isAutentiqueDocumentTemplate)) {
           continue;
         }
         // Evita parear PB-UNI-71 (Evidências de Segurança/AutoLac para PALC) quando se trata de pesquisa de satisfação/totem
@@ -1249,6 +1256,13 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-81" &&
           !isHrpGuiaCboLoteAdjustment
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-82 (Modelos Dinâmicos / TCLE no Autentique) quando não trata de Autentique
+        if (
+          pb.id === "PB-UNI-82" &&
+          !isAutentiqueDocumentTemplate
         ) {
           continue;
         }
@@ -1559,6 +1573,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-81" &&
           isHrpGuiaCboLoteAdjustment
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-82" &&
+          isAutentiqueDocumentTemplate
         ) {
           score = Math.max(score, 0.99);
         }

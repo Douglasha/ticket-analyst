@@ -454,6 +454,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-53", "PB-SD-02", "PB-UNI-12", "PB-UNI-19", "PB-UNI-78", "PB-UNI-79", "PB-UNI-80"],
     },
+    {
+      id: "TEST-29-PB-UNI-82",
+      name: "Criação e Edição de Modelos Dinâmicos / TCLE no Sistema Autentique (KB #102)",
+      ticket: {
+        id: 44694,
+        title: "Suporte Técnico e Service Desk > Aplicativos > Novos Termos de Consentimento (TCLE)",
+        content: "▸ Solicitação\n1) Tipo de Solicitação: Aplicativos\n2) Setor Solicitante: Laboratório\n3) Observador: \n\n▸ Instalação/Configuração\n1) Título: Novos Termos de Consentimento (TCLE)\n2) Ativos: \n3) Descrição: Bom dia, prezados.\n\nEstamos com a solicitação de Novos TCLEs Específicos para alguns exames.\n\nSeria apenas inclusão no Autentique?\n\nSeguem os Novos Modelos:",
+        category: "T.I > ST > Instalação/Configuração > Aplicativos",
+        urgency: 2,
+        urgency_label: "Baixa",
+        requester: "Rosy Ellen Freire Viana",
+        requester_department: "Laboratório",
+      },
+      expectedPlaybook: "PB-UNI-82",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-53", "PB-UNI-37", "PB-UNI-48", "PB-UNI-71", "PB-UNI-75"],
+    },
   ];
 
   const results = [];

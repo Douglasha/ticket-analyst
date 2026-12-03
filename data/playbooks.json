@@ -3080,5 +3080,33 @@
       "[PB-UNI-81] Reexecutar o SELECT inicial para confirmar retorno vazio (0 linhas pendentes), validar por amostragem no HRP Unimed e notificar a solicitante no GLPI."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à troca do **CBO** das guias do **lote {lote}** para **225170 — Médico generalista** no sistema **HRP Unimed**.\n\nInformamos que os dados foram validados na triagem técnica (chamado classificado como **completo**) e nossa equipe de Banco de Dados já iniciou o procedimento de atualização do campo CBO do prestador executante nas guias do lote.\n\nAssim que a atualização for concluída e conferida no sistema, confirmaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-82",
+    "domain": "Suporte Técnico e Service Desk (Dúvidas e Orientações — Apps Externos / Autentique)",
+    "title": "Criação e Edição de Modelos Dinâmicos de Documentos / TCLE no Sistema Autentique",
+    "keywords": [
+      "autentique",
+      "tcle",
+      "termo de consentimento",
+      "termos de consentimento",
+      "modelos de documento",
+      "modelo de documento",
+      "modelos dinamicos",
+      "modelo dinamico",
+      "assinatura digital",
+      "inclusao no autentique",
+      "incluir no autentique",
+      "novo modelo"
+    ],
+    "symptoms": "Solicitação de setor assistencial ou administrativo (ex.: Rosy Ellen Freire Viana — Laboratório Unimed no chamado #44694) enviando arquivos Word de novos Termos de Consentimento Livre e Esclarecido (TCLE), termos ou contratos e questionando como incluí-los ou criar/editar modelos reutilizáveis na plataforma de assinatura digital Autentique. Demanda orientação operacional referenciando o Artigo KB #102 do GLPI (Apps Externos > Autentique) para autonomia da equipe na criação de Modelos Dinâmicos.",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-82] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Dúvidas e Orientações' (ID 160), corrigindo eventuais aberturas em 'Instalação/Configuração > Aplicativos'.",
+      "[PB-UNI-82] Compartilhar com o solicitante o guia oficial da Base de Conhecimento do GLPI (Artigo KB #102 — 'Apps Externos > Autentique': Como Criar e Editar Modelos Dinâmicos de Documentos no Autentique).",
+      "[PB-UNI-82] Orientar os 6 passos essenciais no painel (https://painel.autentique.com.br/documentos/novo): (1) selecionar a Organização do setor em Documentos > Novo documento; (2) aba Modelos de documento > Novo modelo; (3) copiar o texto aprovado do Word; (4) colar no editor de Modelos dinâmicos e revisar cabeçalho/logo/tabelas; (5) arrastar/criar Campos de texto e configurar Preenchido por, Nome, Tipo e Obrigatório; (6) revisar e clicar em Salvar.",
+      "[PB-UNI-82] Confirmar se o usuário já possui acesso à organização do setor no Autentique; caso não visualize a aba de modelos ou a organização, direcionar ajuste de permissão de acesso."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à inclusão/criação de modelos de documentos (como TCLEs) na plataforma **Autentique**.\n\nInformamos que os próprios setores com acesso à sua organização no Autentique possuem autonomia para criar e editar **Modelos Dinâmicos** diretamente pela interface web, seguindo o passo a passo resumido abaixo (também disponível com capturas de tela no **Artigo #102** da Base de Conhecimento do GLPI):\n\n1. Acesse o painel do Autentique (**Documentos**), selecione o grupo do seu setor em **Organização** e clique em **Novo documento**;\n2. Clique na aba **Modelos de documento** e depois em **Novo modelo**;\n3. Abra o arquivo aprovado no Word, selecione todo o texto e copie (**Ctrl + C**);\n4. Cole (**Ctrl + V**) na área central do editor de **Modelos dinâmicos** e ajuste eventuais detalhes de cabeçalho, logo ou tabela;\n5. Em **Campos de texto**, arraste os campos necessários (ou clique em **Criar campo**), clique em cada campo para configurar **Preenchido por**, **Nome**, **Tipo** e **Obrigatório**;\n6. Revise o documento, clique em **Salvar** (canto superior esquerdo) e valide o modelo listado em **Modelos de documento**.\n\nCaso encontre alguma dificuldade de permissão ou não visualize a organização do seu setor no Autentique, nos avise por aqui para auxiliarmos!\n\nPermanecemos à disposição!"
   }
 ]

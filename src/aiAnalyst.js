@@ -2309,6 +2309,51 @@ export class AIAnalyst {
         `[PB-UNI-77] Validar junto à equipe do posto de trabalho a normalização da digitação e funcionamento no sistema e concluir o chamado no GLPI.`
       ];
     } else if (
+      /\bautentique\b/i.test(normAll) &&
+      (/\b(modelo|modelos|tcle|termo|termos|consentimento|inclus[aã]o|incluir|criar|editar|documento|documentos)\b/i.test(
+        normAll
+      ) ||
+        /\bpainel\.autentique\.com\.br\b/i.test(normAll))
+    ) {
+      detectedDomain =
+        "Suporte Técnico e Service Desk (Dúvidas e Orientações — Apps Externos / Autentique)";
+      suggestedCategory = "T.I > ST > Dúvidas e Orientações";
+      realUrgency = ticket.urgency_label || "Baixa";
+      urgencyReason =
+        "Orientação operacional para criação e edição de Modelos Dinâmicos de documentos (TCLEs, termos e contratos) na plataforma de assinatura digital Autentique, garantindo autonomia ao setor.";
+
+      const isTcle = /\b(tcle|termo[s]?\s+de\s+consentimento)\b/i.test(normAll);
+      const docLabel = isTcle
+        ? "novos Termos de Consentimento Livre e Esclarecido (**TCLEs**)"
+        : "modelos de documentos";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita orientação / inclusão de ${docLabel} na plataforma de assinatura digital **Autentique**. ` +
+        `Conforme procedimento padronizado no **Artigo KB #102** do GLPI (\`Apps Externos > Autentique\`), os setores com acesso à sua organização possuem autonomia para criar e editar **Modelos Dinâmicos** diretamente pela interface web.`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à inclusão/criação de ${docLabel} na plataforma **Autentique**.\n\n` +
+        `Informamos que os setores com acesso à sua organização no Autentique podem criar e editar **Modelos Dinâmicos** de forma autônoma, seguindo o passo a passo abaixo (também disponível com capturas de tela na Base de Conhecimento do GLPI — **Artigo #102**):\n\n` +
+        `1. Acesse o painel do Autentique (**Documentos**), selecione o grupo do seu setor em **Organização** e clique em **Novo documento**;\n` +
+        `2. Clique na aba **Modelos de documento** e depois em **Novo modelo**;\n` +
+        `3. Abra o arquivo aprovado no Word, selecione todo o texto e copie (**Ctrl + C**);\n` +
+        `4. Cole (**Ctrl + V**) na área central do editor de **Modelos dinâmicos** e ajuste eventuais detalhes de cabeçalho, logo ou tabela;\n` +
+        `5. Em **Campos de texto**, arraste os campos desejados (ou clique em **Criar campo**), clique sobre cada campo inserido e configure **Preenchido por**, **Nome**, **Tipo** e **Obrigatório**;\n` +
+        `6. Revise todo o conteúdo, clique em **Salvar** (canto superior esquerdo) e confirme que o modelo aparece listado em **Modelos de documento**.\n\n` +
+        `Caso encontre alguma dificuldade de permissão ou não visualize a organização do seu setor no Autentique, nos avise por aqui para auxiliarmos!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-82] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Dúvidas e Orientações' (ID 160), caso aberto em 'Aplicativos'.`,
+        `[PB-UNI-82] Encaminhar ao solicitante o passo a passo oficial da Base de Conhecimento (Artigo KB #102 — 'Apps Externos > Autentique': Como Criar e Editar Modelos Dinâmicos de Documentos no Autentique).`,
+        `[PB-UNI-82] Confirmar se o usuário possui acesso à organização do setor no painel do Autentique (https://painel.autentique.com.br/documentos/novo); caso não visualize a aba 'Modelos de documento' ou o grupo da organização, ajustar permissões de acesso.`,
+        `[PB-UNI-82] Validar com o setor se os modelos foram salvos corretamente em 'Modelos de documento' e encerrar o chamado.`
+      ];
+    } else if (
       /\b(scbos|trocar\s+cbo|alterar\s+cbo|altera[cç][aã]o\s+de\s+cbo|cbo\s+do\s+lote|225170|2251\.70|-1895913772)\b/i.test(
         normAll
       ) ||
