@@ -38,23 +38,27 @@
       "nextcloud",
       "nextclaud",
       "pasta do nextcloud",
+      "pasta compartilhada",
       "nuvem",
       "sincronização",
+      "provedor do arquivo de nuvem",
+      "o local não está disponível",
       "auditoria",
       "compartilhamento"
     ],
-    "symptoms": "Usuário relata que não consegue acessar a pasta do Nextcloud (via navegador ou cliente de sincronização Desktop).",
+    "symptoms": "Usuário relata que não consegue acessar ou abrir a pasta compartilhada do Nextcloud no computador (ex.: erro 'O local não está disponível — O provedor do arquivo de nuvem não está em execução', comum quando o aplicativo local do Nextcloud está fechado — Chamado #45024 / KB #103, ou falha de sessão/permissão).",
     "required_info": [
+      "Verificar se o aplicativo Nextcloud está aberto na bandeja do sistema (próximo ao relógio)",
       "Nome exato da pasta compartilhada que está tentando acessar",
-      "Se o acesso é pelo navegador web ou pelo ícone/pasta sincronizada no Windows",
-      "Mensagem de erro exibida (ex: 'Acesso negado', 'Usuário/senha inválidos' ou 'Servidor indisponível') e ID do HopToDesk para acesso remoto"
+      "Mensagem de erro exibida (ex: 'O provedor do arquivo de nuvem não está em execução', 'Acesso negado' ou 'Servidor indisponível') e ID do HopToDesk caso reabrir o aplicativo não resolva"
     ],
     "resolution_steps": [
-      "Verificar no painel administrativo do Nextcloud se a conta do usuário está ativa ou bloqueada por tentativas de login.",
-      "Checar as permissões do grupo/setor (ex: H Auditoria) sobre a pasta compartilhada no Nextcloud.",
-      "Se o usuário utiliza o Nextcloud Desktop Client no Windows, conectar remotamente na estação via HopToDesk e validar se a sessão do cliente desconectou ou se o mapeamento local quebrou."
+      "[PB-UNI-02 / KB #103] 1ª Verificação Imediata (Virtual Files / VFS): Caso o erro seja 'O local não está disponível — O provedor do arquivo de nuvem não está em execução' ou a pasta sincronizada no Windows Explorer não abra, orientar ou verificar se o aplicativo local Nextcloud Desktop Client está fechado na bandeja do sistema; abrir pelo Menu Iniciar > digitar 'Nextcloud' > executar e aguardar o selo verde de sincronização.",
+      "[PB-UNI-02 / KB #103] Prevenção: Em Configurações > Geral do Nextcloud Desktop, ativar 'Iniciar ao inicializar o sistema' e validar no Gerenciador de Tarefas (Aplicativos de inicialização) se o Nextcloud está Habilitado.",
+      "Caso o aplicativo esteja aberto e o problema persista, verificar no painel administrativo do Nextcloud se a conta está ativa, se há bloqueio de IP por força bruta (KB #84) ou revisar as permissões do grupo/setor (ex: H Auditoria) sobre a pasta compartilhada.",
+      "Se necessário, conectar remotamente na estação via HopToDesk para reconectar a sessão expirada ou reinstalar o cliente desktop do Nextcloud."
     ],
-    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nPara verificarmos o seu acesso ao **Nextcloud** rapidamente, você poderia nos confirmar:\n1. Qual é o **nome da pasta** específica que você não está conseguindo abrir?\n2. Você está tentando acessar pelo **navegador** ou pelo **atalho no computador**?\n3. Qual mensagem de erro aparece na tela e qual o seu **ID do HopToDesk** para acessarmos remotamente?\n\nFicamos no aguardo para regularizar seu acesso!"
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nQuando a pasta compartilhada do **Nextcloud** não abre no computador (especialmente com o alerta *\"O provedor do arquivo de nuvem não está em execução\"*), na maioria das vezes o aplicativo local do Nextcloud está fechado.\n\nPor gentileza, faça este teste rápido (também disponível no **Artigo #103** da Base de Conhecimento do GLPI):\n1. Pressione a tecla **Windows** (Menu Iniciar), digite **Nextcloud** e clique no aplicativo para abri-lo;\n2. Aguarde alguns segundos até o ícone azul/verde do Nextcloud aparecer ao lado do relógio (canto inferior direito);\n3. Tente abrir a pasta novamente.\n\nCaso o erro persista após abrir o Nextcloud, nos informe a mensagem exibida na tela e o seu **ID do HopToDesk** para acessarmos remotamente!\n\nPermanecemos à disposição!"
   },
   {
     "id": "PB-UNI-03",
