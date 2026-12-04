@@ -3112,5 +3112,39 @@
       "[PB-UNI-82] Confirmar se o usuário já possui acesso à organização do setor no Autentique; caso não visualize a aba de modelos ou a organização, direcionar ajuste de permissão de acesso."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à inclusão/criação de modelos de documentos (como TCLEs) na plataforma **Autentique**.\n\nInformamos que os próprios setores com acesso à sua organização no Autentique possuem autonomia para criar e editar **Modelos Dinâmicos** diretamente pela interface web, seguindo o passo a passo resumido abaixo (também disponível com capturas de tela no **Artigo #102** da Base de Conhecimento do GLPI):\n\n1. Acesse o painel do Autentique (**Documentos**), selecione o grupo do seu setor em **Organização** e clique em **Novo documento**;\n2. Clique na aba **Modelos de documento** e depois em **Novo modelo**;\n3. Abra o arquivo aprovado no Word, selecione todo o texto e copie (**Ctrl + C**);\n4. Cole (**Ctrl + V**) na área central do editor de **Modelos dinâmicos** e ajuste eventuais detalhes de cabeçalho, logo ou tabela;\n5. Em **Campos de texto**, arraste os campos necessários (ou clique em **Criar campo**), clique em cada campo para configurar **Preenchido por**, **Nome**, **Tipo** e **Obrigatório**;\n6. Revise o documento, clique em **Salvar** (canto superior esquerdo) e valide o modelo listado em **Modelos de documento**.\n\nCaso encontre alguma dificuldade de permissão ou não visualize a organização do seu setor no Autentique, nos avise por aqui para auxiliarmos!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-83",
+    "domain": "Infraestrutura e Redes (Firewall FortiGate / VPN / EverSafe)",
+    "title": "Falha de Conexão de VPN Externa na Rede Corporativa — Firewall FortiGate / EverSafe",
+    "keywords": [
+      "vpn",
+      "vpn de piumhi",
+      "vpn piumhi",
+      "nao conecta",
+      "não conecta",
+      "firewall",
+      "fortigate",
+      "eversafe",
+      "forticlient",
+      "openvpn",
+      "ipsec",
+      "ssl-vpn",
+      "tunel"
+    ],
+    "symptoms": "Usuário de setor interno (ex.: Tatiane Marisa de Carvalho — Auditoria no chamado #45095) relata que uma VPN externa (ex.: VPN de Piumhi / prestador / terceiro) não conecta a partir da rede corporativa da Unimed mesmo após a T.I. do destino atualizar o perfil ou credenciais. Demanda análise de bloqueio em políticas de saída NGFW (IPS, Application Control, SSL Inspection, Dual-WAN/PBR ou EDR/XDR) no Firewall FortiGate pela equipe de Infraestrutura e eventual acionamento do suporte contratado EverSafe (Artigos KB #104 e KB #47).",
+    "required_info": [
+      "ID do HopToDesk (ou IP da estação) e nome do cliente VPN utilizado (ex.: FortiClient, OpenVPN, VPN nativa Windows)",
+      "Print da mensagem de erro exibida ao tentar conectar e horário aproximado de uma tentativa",
+      "Endereço IP/host e porta da VPN de destino (ou confirmação se a T.I. de destino exige whitelist de IP público fixo)"
+    ],
+    "resolution_steps": [
+      "[PB-UNI-83 / KB #104] Reclassificar a categoria do chamado no GLPI para 'T.I > IR > Administração de Redes > VPN e Acesso Remoto' (ID 87).",
+      "[PB-UNI-83 / KB #104] Coletar com o solicitante o cliente VPN utilizado, endereço/IP/porta de destino, print do erro, ID do HopToDesk / IP interno da estação e horário exato de um teste de conexão.",
+      "[PB-UNI-83 / KB #104] Inspecionar os logs do Firewall FortiGate (Forward Traffic, Application Control e IPS) filtrando pelo IP da estação e destino da VPN para identificar bloqueio de porta, categoria Proxy/VPN, SSL Inspection ou alternância de IP público (Dual-WAN 177.43.124.18 / 138.59.236.187).",
+      "[PB-UNI-83 / KB #104 / KB #47] Acionar a equipe de segurança EverSafe com IP/VLAN de origem, IP/FQDN e portas de destino, logs do bloqueio e justificativa de negócio para criação de regra/exceção restrita (ou regra PBR/SD-WAN de IP fixo, se exigido pelo destino), bem como validar ausência de bloqueio no EDR/XDR local.",
+      "[PB-UNI-83 / KB #104] Validar a conexão VPN junto ao solicitante, confirmar o acesso aos recursos remotos e concluir o chamado no GLPI."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à falha de conexão da **VPN** na nossa rede corporativa. Como nossa infraestrutura opera com camadas avançadas de segurança de borda (Firewall FortiGate / EverSafe), nossa equipe de **Infraestrutura e Redes** já foi direcionada para verificar possíveis bloqueios de porta, política de firewall ou rota de saída.\n\nPara agilizarmos a análise nos logs do firewall (e eventual liberação junto à nossa equipe de segurança), você poderia nos informar:\n1. Qual o **ID do HopToDesk** do computador utilizado (ou nome da máquina) e qual **aplicativo de VPN** está usando?\n2. Um **print da tela de erro** ao tentar conectar (e, se possível, realizar uma nova tentativa nos informando o horário aproximado)?\n3. A T.I. de destino informou se exige liberação prévia (*whitelist*) do nosso IP fixo ou alguma porta específica?\n\nAssim que recebermos esses dados, prosseguiremos imediatamente com a verificação e liberação!\n\nPermanecemos à disposição!"
   }
 ]

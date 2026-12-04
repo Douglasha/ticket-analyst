@@ -2309,6 +2309,61 @@ export class AIAnalyst {
         `[PB-UNI-77] Validar junto à equipe do posto de trabalho a normalização da digitação e funcionamento no sistema e concluir o chamado no GLPI.`
       ];
     } else if (
+      /\b(vpn|forticlient|openvpn|ipsec|ssl-?vpn)\b/i.test(normAll) &&
+      (/\b(n[aã]o conecta|nao conecta|falha|bloqueio|bloquead|rede|firewall|fortigate|piumhi|acesso remoto|libera[cç][aã]o|eversafe|erro)\b/i.test(
+        normAll
+      ) ||
+        /\bvpn\b/i.test(normAll))
+    ) {
+      detectedDomain = "Infraestrutura e Redes (Firewall FortiGate / VPN / EverSafe)";
+      suggestedCategory = "T.I > IR > Administração de Redes > VPN e Acesso Remoto";
+      realUrgency = ticket.urgency_label || "Alta";
+      urgencyReason =
+        "Indisponibilidade de conexão VPN externa na rede corporativa impactando as atividades do setor, requerendo análise de logs no Firewall FortiGate (IPS, Application Control, Dual-WAN) e eventual liberação em conjunto com a equipe de segurança EverSafe.";
+
+      const isPiumhi = /\bpiumhi\b/i.test(normAll);
+      const vpnTarget = isPiumhi ? "**VPN de Piumhi**" : "**VPN externa**";
+      const hasTechDetails =
+        /\b(\d{1,3}(?:\.\d{1,3}){3}|hoptodesk|forticlient|openvpn|anyconnect|porta\s*\d+)\b/i.test(
+          normAll
+        ) && (ticket.has_attachments || (ticket.documents && ticket.documents.length > 0));
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) relata falha de conexão da ${vpnTarget} a partir da rede corporativa da Unimed (mesmo após atualização pela T.I. de destino). ` +
+        `Conforme **Artigo KB #104** e **KB #47**, o cenário aponta para possível bloqueio em políticas de saída NGFW do **Firewall FortiGate** (portas VPN, Application Control, IPS, SSL Inspection), alternância de IP público (Dual-WAN) ou restrição no EDR/XDR, demandando análise de Infraestrutura (\`T.I > IR\`) e acionamento da equipe contratada **EverSafe**.`;
+
+      sufficiencyStatus = hasTechDetails ? "completo" : "parcial";
+      missingInfo = hasTechDetails
+        ? []
+        : [
+            "ID do HopToDesk (ou IP da estação) e nome do cliente VPN utilizado",
+            "Print da mensagem de erro e horário aproximado de uma tentativa de conexão",
+            "IP/host e porta de destino da VPN (ou confirmação se o destino exige whitelist de IP fixo)"
+          ];
+
+      customPublicReply = hasTechDetails
+        ? `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente à falha de conexão da ${vpnTarget} em nossa rede corporativa.\n\n` +
+          `Informamos que o chamado foi direcionado à equipe de **Infraestrutura e Redes** para análise dos logs do Firewall FortiGate e eventual liberação controlada em conjunto com a equipe de segurança **EverSafe**.\n\n` +
+          `Assim que concluirmos a verificação e liberação para novo teste, retornaremos por aqui!\n\n` +
+          `Permanecemos à disposição!`
+        : `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente à falha de conexão da ${vpnTarget} na nossa rede corporativa. Como nossa infraestrutura opera com camadas avançadas de segurança de borda (Firewall FortiGate / EverSafe), nossa equipe de **Infraestrutura e Redes** já foi direcionada para verificar possíveis bloqueios de porta, política de firewall ou rota de saída.\n\n` +
+          `Para agilizarmos a análise nos logs do firewall (e eventual liberação junto à nossa equipe de segurança), você poderia nos informar:\n` +
+          `1. Qual o **ID do HopToDesk** do computador utilizado e qual **aplicativo de VPN** está usando?\n` +
+          `2. Um **print da tela de erro** ao tentar conectar (e, se possível, realizar uma nova tentativa nos informando o horário aproximado)?\n` +
+          `3. A T.I. de destino informou se exige liberação prévia (*whitelist*) do nosso IP fixo ou alguma porta específica?\n\n` +
+          `Assim que recebermos esses dados, prosseguiremos imediatamente com a verificação e liberação!\n\n` +
+          `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-83 / KB #104] Reclassificar a categoria do chamado no GLPI para 'T.I > IR > Administração de Redes > VPN e Acesso Remoto' (ID 87).`,
+        `[PB-UNI-83 / KB #104] Coletar cliente VPN utilizado, IP/FQDN e portas de destino, IP interno da estação (via HopToDesk), print do erro e horário exato de um teste.`,
+        `[PB-UNI-83 / KB #104] Consultar logs do Firewall FortiGate (Forward Traffic, Application Control e IPS) filtrando pelo IP da estação e destino da VPN para checar Deny, categoria Proxy/VPN, SSL Inspection ou alternância de link Dual-WAN (177.43.124.18 / 138.59.236.187).`,
+        `[PB-UNI-83 / KB #104 / KB #47] Acionar o suporte da EverSafe com IP/VLAN de origem, destino/portas, logs e justificativa para criação de regra/exceção controlada (ou PBR de IP fixo) e validar ausência de bloqueio no EDR/XDR local.`,
+        `[PB-UNI-83 / KB #104] Validar a conexão VPN junto ao solicitante (${formattedRequester}) e concluir o chamado no GLPI.`
+      ];
+    } else if (
       /\bautentique\b/i.test(normAll) &&
       (/\b(modelo|modelos|tcle|termo|termos|consentimento|inclus[aã]o|incluir|criar|editar|documento|documentos)\b/i.test(
         normAll

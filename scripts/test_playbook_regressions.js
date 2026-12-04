@@ -471,6 +471,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-53", "PB-UNI-37", "PB-UNI-48", "PB-UNI-71", "PB-UNI-75"],
     },
+    {
+      id: "TEST-30-PB-UNI-83",
+      name: "Falha de Conexão de VPN Externa na Rede Corporativa — Firewall FortiGate / EverSafe (KB #104)",
+      ticket: {
+        id: 45095,
+        title: "Suporte Técnico e Service Desk > Resolução de Problemas > VPN de Piumhi não conecta",
+        content: "▸ Solicitação\n1) Tipo de Solicitação: Resolução de Problemas\n2) Setor Solicitante: Auditoria\n3) Observador: Priscila Campolina Santos, Ludmila Andrade Silveira Acorinti\n\n▸ Resolução de Problemas\n1) Problema: VPN de Piumhi não conecta\n2) Aplicação: Outros (Descrever em observações\n3) Descrição: Bom dia!!\n\nA VPN de Piumhi não conecta em nossa rede. Já falei com a TI de lá eles atualizaram porém não conecta.\n\nPodem verificar por gentileza?",
+        category: "T.I > ST > Resolução de Problemas",
+        urgency: 4,
+        urgency_label: "Alta",
+        requester: "Tatiane Marisa de Carvalho",
+        requester_department: "Auditoria",
+      },
+      expectedPlaybook: "PB-UNI-83",
+      expectedSufficiency: "parcial",
+      preventedPlaybooks: ["PB-UNI-53", "PB-UNI-15", "PB-UNI-21", "PB-UNI-37"],
+    },
   ];
 
   const results = [];

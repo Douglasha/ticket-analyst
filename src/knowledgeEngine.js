@@ -588,6 +588,13 @@ export class KnowledgeEngine {
         /\bteclado de computador\b/i.test(normTicket)) &&
       !/\b(impressora|spooler|toner|scanner)\b/i.test(normTicket);
 
+    const isExternalVpnFirewallEverSafe =
+      /\b(vpn|forticlient|openvpn|ipsec|ssl-?vpn|eversafe)\b/i.test(normTicket) &&
+      (/\b(n[aã]o conecta|nao conecta|falha|bloqueio|bloquead|rede|firewall|fortigate|piumhi|acesso remoto|libera[cç][aã]o|eversafe)\b/i.test(
+        normTicket
+      ) ||
+        /\bvpn\b/i.test(normTicket));
+
     const isAutentiqueDocumentTemplate =
       /\bautentique\b/i.test(normTicket) &&
       (/\b(modelo|modelos|tcle|termo|termos|consentimento|inclus[aã]o|incluir|criar|editar|documento|documentos)\b/i.test(
@@ -1266,6 +1273,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-83 (VPN Externa / Firewall FortiGate / EverSafe) quando não trata de VPN/EverSafe
+        if (
+          pb.id === "PB-UNI-83" &&
+          !isExternalVpnFirewallEverSafe
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-15 (Vinculação de Unidade em Sistema Interno, ex.: Piumhi) quando o chamado trata de VPN externa (PB-UNI-83)
+        if (
+          pb.id === "PB-UNI-15" &&
+          isExternalVpnFirewallEverSafe
+        ) {
+          continue;
+        }
         let score = computeRelevance(
           fullTicketText,
           ticketTokens,
@@ -1579,6 +1600,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-82" &&
           isAutentiqueDocumentTemplate
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-83" &&
+          isExternalVpnFirewallEverSafe
         ) {
           score = Math.max(score, 0.99);
         }
