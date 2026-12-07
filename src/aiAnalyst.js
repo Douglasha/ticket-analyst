@@ -2309,6 +2309,54 @@ export class AIAnalyst {
         `[PB-UNI-77] Validar junto à equipe do posto de trabalho a normalização da digitação e funcionamento no sistema e concluir o chamado no GLPI.`
       ];
     } else if (
+      (/\b(eventos\s+e\s+presen[çc]as|controle\s+de\s+treinamentos?|painel\s+de\s+treinamentos?|dashboard\s+(?:de\s+)?treinamentos?|horas\s+de\s+treinamento)\b/i.test(
+        normAll
+      ) ||
+        (/\bintranet\b/i.test(normAll) &&
+          /\b(dashboard|painel|treinamento|treinamentos|presen[çc]a|presen[çc]as|horas\s+por\s+colaborador|carga\s+hor[aá]ria)\b/i.test(
+            normAll
+          ))) &&
+      !/\b(chat|destinat[aá]rio\s+errado)\b/i.test(normAll)
+    ) {
+      detectedDomain =
+        "Desenvolvimento e Qualidade (Intranet Corporativa — Módulo Eventos e Presenças)";
+      suggestedCategory =
+        ticket.category && ticket.category.includes("Desenvolvimento")
+          ? ticket.category
+          : "T.I > DV > Desenvolvimento > Novas aplicações";
+      realUrgency = ticket.urgency_label || "Baixa";
+      urgencyReason =
+        "Demanda evolutiva de desenvolvimento para criação de Painel/Dashboard de Treinamentos integrado ao módulo 'Eventos e Presenças' da Intranet, contabilizando horas de participação por colaborador a partir da lista de presença.";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita melhoria evolutiva no módulo **Eventos e Presenças** da Intranet (\`Aplicações > Apps Unimed > Eventos e Presenças\`) para criação de um **Painel / Dashboard de Treinamentos** ` +
+        `capaz de contabilizar e consolidar as **horas de participação em treinamentos por colaborador**, utilizando os registros da lista de presença de cada evento. ` +
+        `Requer alinhamento prévio de 3 regras de negócio com o RH (regra de cálculo das horas, chave única do colaborador para evitar duplicidade por e-mail pessoal vs. corporativo, e filtros/classificação dos eventos) antes do desenvolvimento.`;
+
+      sufficiencyStatus = "parcial";
+      missingInfo = [
+        "Regra de cálculo das horas: duração total do evento (Período do evento: fim menos início) ou campo próprio de carga horária / entrada e saída",
+        "Chave única para unificar horas por colaborador (ex.: CPF, Matrícula ou vínculo ao usuário da Intranet) e se haverá classificação por tipo de evento (Treinamento vs. Reunião)",
+        "Filtros, indicadores e formatos de exportação desejados no Dashboard (ex.: período/ano, setor, evento, ranking por colaborador e Excel/PDF)"
+      ];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação de melhoria para a criação do **Painel / Dashboard de Treinamentos** integrado ao módulo **Eventos e Presenças** da Intranet, visando contabilizar as horas de participação em treinamentos por colaborador a partir da lista de presença.\n\n` +
+        `Nossa equipe já iniciou a análise da demanda. Para desenharmos o painel exatamente conforme a necessidade do setor e evitarmos divergências nos cálculos, você poderia nos confirmar:\n` +
+        `1. **Cálculo das horas:** A carga horária contabilizada por participante deve considerar automaticamente a **duração total do evento** (*Período do evento*: horário de fim menos início) para quem confirmar presença na lista, ou será necessário informar uma carga horária específica / registrar entrada e saída?\n` +
+        `2. **Identificação do colaborador e tipo de evento:** Como hoje o registro de presença aceita e-mails variados (inclusive pessoais), qual identificador devemos utilizar para consolidar as horas sem duplicar o mesmo colaborador (ex.: **CPF**, **Matrícula** ou vínculo ao cadastro da Intranet)? Além disso, todos os eventos cadastrados devem somar horas ou devemos diferenciá-los por categoria (ex.: *Treinamento* vs. *Reunião/Evento*)?\n` +
+        `3. **Filtros e exportação:** Quais filtros e relatórios são essenciais no dashboard (ex.: filtro por período/ano, por setor, por evento, total acumulado por colaborador e exportação em Excel/PDF)?\n\n` +
+        `Assim que nos retornar esses pontos, daremos sequência ao detalhamento e desenvolvimento da melhoria!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-84] Manter a categoria do chamado no GLPI em 'T.I > DV > Desenvolvimento > Novas aplicações' (ID 120) e direcionar para a equipe de Desenvolvimento (Moisés Conte).`,
+        `[PB-UNI-84] Aguardar o alinhamento com ${formattedRequester} (${sectorName}) sobre: (a) fórmula de horas (Período do evento fim - início vs. carga horária informada / check-in+check-out); (b) chave única do colaborador (CPF/matrícula/ID Intranet) para resolver fragmentação de e-mails pessoais (@gmail.com) vs. corporativos (@unimedsudoestemg.coop.br) visível na Lista de participantes; (c) flag de tipo de evento (Treinamento vs. Reunião/Alinhamento).`,
+        `[PB-UNI-84] Modelar e implementar a nova visão 'Dashboard de Treinamentos' no módulo 'Aplicações > Apps Unimed > Eventos e Presenças' da Intranet com consolidação de horas por colaborador, filtros (período, setor, evento) e exportação Excel/PDF.`,
+        `[PB-UNI-84] Validar os totalizadores com eventos já encerrados no módulo junto ao RH e concluir o chamado no GLPI.`
+      ];
+    } else if (
       /\b(vpn|forticlient|openvpn|ipsec|ssl-?vpn)\b/i.test(normAll) &&
       (/\b(n[aã]o conecta|nao conecta|falha|bloqueio|bloquead|rede|firewall|fortigate|piumhi|acesso remoto|libera[cç][aã]o|eversafe|erro)\b/i.test(
         normAll

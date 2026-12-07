@@ -3146,5 +3146,39 @@
       "[PB-UNI-83 / KB #104] Validar a conexão VPN junto ao solicitante, confirmar o acesso aos recursos remotos e concluir o chamado no GLPI."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à falha de conexão da **VPN** na nossa rede corporativa. Como nossa infraestrutura opera com camadas avançadas de segurança de borda (Firewall FortiGate / EverSafe), nossa equipe de **Infraestrutura e Redes** já foi direcionada para verificar possíveis bloqueios de porta, política de firewall ou rota de saída.\n\nPara agilizarmos a análise nos logs do firewall (e eventual liberação junto à nossa equipe de segurança), você poderia nos informar:\n1. Qual o **ID do HopToDesk** do computador utilizado (ou nome da máquina) e qual **aplicativo de VPN** está usando?\n2. Um **print da tela de erro** ao tentar conectar (e, se possível, realizar uma nova tentativa nos informando o horário aproximado)?\n3. A T.I. de destino informou se exige liberação prévia (*whitelist*) do nosso IP fixo ou alguma porta específica?\n\nAssim que recebermos esses dados, prosseguiremos imediatamente com a verificação e liberação!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-84",
+    "domain": "Desenvolvimento e Qualidade (Intranet Corporativa — Módulo Eventos e Presenças)",
+    "title": "Melhoria / Dashboard no Módulo 'Eventos e Presenças' da Intranet — Contabilização de Horas de Treinamento por Colaborador",
+    "keywords": [
+      "eventos e presencas",
+      "eventos e presenças",
+      "dashboard treinamentos",
+      "painel de treinamentos",
+      "controle de treinamentos",
+      "horas de treinamento",
+      "lista de treinamento",
+      "lista de presenca",
+      "lista de presença",
+      "tempo de participacao",
+      "carga horaria",
+      "intranet",
+      "treinamento por colaborador",
+      "horas por colaborador"
+    ],
+    "symptoms": "Solicitação do setor de Recursos Humanos (ex.: Dener Leite no chamado #45140) para desenvolvimento de melhoria / Dashboard de Treinamentos integrado ao módulo interno 'Eventos e Presenças' da Intranet (Aplicações > Apps Unimed > Eventos e Presenças), com o objetivo de contabilizar e consolidar as horas de participação/treinamento por colaborador a partir da lista de presença dos eventos.",
+    "required_info": [
+      "Regra de cálculo das horas: considerar a duração total do evento (Período do evento: fim - início) para quem confirmar presença na lista, ou exigir registro de entrada/saída ou campo próprio de carga horária",
+      "Chave única para consolidação por colaborador (ex.: CPF, matrícula ou vínculo ao cadastro da Intranet), evitando duplicidade por e-mails pessoais vs. corporativos, e definição se todos os eventos entram na conta ou apenas os classificados como Treinamento",
+      "Filtros, indicadores e formatos de exportação desejados no Dashboard (ex.: período/ano, setor, evento/treinamento, ranking por colaborador e exportação em Excel/PDF)"
+    ],
+    "resolution_steps": [
+      "[PB-UNI-84] Manter a categoria do chamado no GLPI em 'T.I > DV > Desenvolvimento > Novas aplicações' (ID 120) e direcionar para a equipe de Desenvolvimento (Moisés Conte).",
+      "[PB-UNI-84] Alinhar com o RH (Dener Leite) as regras de negócio antes da codificação: (a) cálculo das horas via duração do evento (data_fim - data_inicio do Período do evento) ou carga horária informada no cadastro do evento; (b) chave única do participante (CPF/matrícula/usuário Intranet) para evitar fragmentação de registros com e-mails pessoais (@gmail.com) vs. corporativos (@unimedsudoestemg.coop.br); (c) distinção de tipo/categoria do evento (Treinamento vs. Reunião/Alinhamento).",
+      "[PB-UNI-84] Evoluir o módulo 'Aplicações > Apps Unimed > Eventos e Presenças' da Intranet adicionando a visão/aba 'Painel / Dashboard de Treinamentos' com consolidação de horas por colaborador, filtros por período, setor e evento, além de exportação em Excel e PDF.",
+      "[PB-UNI-84] Homologar os cálculos com eventos já encerrados na Intranet junto ao RH e concluir o chamado no GLPI."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação de melhoria para a criação do **Painel / Dashboard de Treinamentos** integrado ao módulo **Eventos e Presenças** da Intranet, visando contabilizar as horas de participação em treinamentos por colaborador a partir da lista de presença.\n\nNossa equipe já iniciou a análise técnica da demanda. Para desenharmos o painel exatamente conforme a necessidade do RH e evitarmos divergências nos cálculos, você poderia nos confirmar:\n1. **Cálculo das horas:** A carga horária contabilizada por participante deve considerar automaticamente a **duração total do evento** (*Período do evento*: horário de fim menos início) para quem confirmar presença na lista, ou haverá necessidade de um campo específico de carga horária / registro de entrada e saída?\n2. **Identificação do colaborador e tipo de evento:** Como hoje o check-in aceita e-mails variados (incluindo e-mails pessoais), qual identificador devemos utilizar para unificar as horas de cada colaborador sem duplicidade (ex.: **CPF**, **Matrícula** ou seleção do cadastro da Intranet)? Além disso, todos os eventos cadastrados devem somar horas ou devemos incluir um tipo/categoria (ex.: *Treinamento* vs. *Reunião/Evento*)?\n3. **Filtros e exportação:** Quais filtros e relatórios são essenciais no dashboard (ex.: período/ano, setor, evento específico, total acumulado por colaborador e exportação em Excel/PDF)?\n\nAssim que nos retornar esses alinhamentos, seguiremos com a especificação e o desenvolvimento da melhoria!\n\nPermanecemos à disposição!"
   }
 ]

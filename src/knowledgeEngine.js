@@ -588,6 +588,16 @@ export class KnowledgeEngine {
         /\bteclado de computador\b/i.test(normTicket)) &&
       !/\b(impressora|spooler|toner|scanner)\b/i.test(normTicket);
 
+    const isIntranetEventosPresencasDashboard =
+      (/\b(eventos\s+e\s+presen[çc]as|controle\s+de\s+treinamentos?|painel\s+de\s+treinamentos?|dashboard\s+(?:de\s+)?treinamentos?|horas\s+de\s+treinamento)\b/i.test(
+        normTicket
+      ) ||
+        (/\bintranet\b/i.test(normTicket) &&
+          /\b(dashboard|painel|treinamento|treinamentos|presen[çc]a|presen[çc]as|horas\s+por\s+colaborador|carga\s+hor[aá]ria)\b/i.test(
+            normTicket
+          ))) &&
+      !/\b(chat|destinat[aá]rio\s+errado)\b/i.test(normTicket);
+
     const isExternalVpnFirewallEverSafe =
       /\b(vpn|forticlient|openvpn|ipsec|ssl-?vpn|eversafe)\b/i.test(normTicket) &&
       (/\b(n[aã]o conecta|nao conecta|falha|bloqueio|bloquead|rede|firewall|fortigate|piumhi|acesso remoto|libera[cç][aã]o|eversafe)\b/i.test(
@@ -1197,8 +1207,8 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear Playbook de Intranet (PB-UNI-22) quando o chamado não cita Intranet ou quando trata de bug no chat / falha na Intranet (PB-UNI-59)
-        if (pb.id === "PB-UNI-22" && (!/\bintranet\b/i.test(normTicket) || isIntranetChatOrSystemBug)) {
+        // Evita parear Playbook de Intranet (PB-UNI-22) quando o chamado não cita Intranet ou quando trata de bug no chat / falha na Intranet (PB-UNI-59) ou melhoria/dashboard de Eventos e Presenças (PB-UNI-84)
+        if (pb.id === "PB-UNI-22" && (!/\bintranet\b/i.test(normTicket) || isIntranetChatOrSystemBug || isIntranetEventosPresencasDashboard)) {
           continue;
         }
         const isDoubtOrOrientation =
@@ -1284,6 +1294,20 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-15" &&
           isExternalVpnFirewallEverSafe
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-84 (Dashboard / Eventos e Presenças na Intranet) quando o chamado não trata disso
+        if (
+          pb.id === "PB-UNI-84" &&
+          !isIntranetEventosPresencasDashboard
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-06 (Apoio a Eventos), PB-UNI-16 (Relatórios BI) e PB-UNI-59 (Bug Chat Intranet) quando o chamado trata de PB-UNI-84
+        if (
+          (pb.id === "PB-UNI-06" || pb.id === "PB-UNI-16" || pb.id === "PB-UNI-59") &&
+          isIntranetEventosPresencasDashboard
         ) {
           continue;
         }
@@ -1606,6 +1630,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-83" &&
           isExternalVpnFirewallEverSafe
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-84" &&
+          isIntranetEventosPresencasDashboard
         ) {
           score = Math.max(score, 0.99);
         }

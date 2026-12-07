@@ -488,6 +488,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "parcial",
       preventedPlaybooks: ["PB-UNI-53", "PB-UNI-15", "PB-UNI-21", "PB-UNI-37"],
     },
+    {
+      id: "TEST-31-PB-UNI-84",
+      name: "Melhoria / Dashboard de Treinamentos no Módulo Eventos e Presenças da Intranet (Horas por Colaborador)",
+      ticket: {
+        id: 45140,
+        title: "Desenvolvimento e Qualidade > Novas aplicações > Dashboard treinamentos na aplicação da intranet",
+        content: "1) Tipo de Solicitação: Novas aplicações\n2) Setor Solicitante: Recursos Humanos\n3) Observador: \n4) Título: Dashboard treinamentos na aplicação da intranet\n5) Localização: Recursos Humanos\n6) Sistema: Controle de Treinamentos\n7) Descrição: Painel de Treinamentos\n\n1. Horas de treinamento por colaborador; ( Utilizar a lista de treinamento)",
+        category: "T.I > DV > Desenvolvimento > Novas aplicações",
+        urgency: 1,
+        urgency_label: "Muito baixa",
+        requester: "Dener Leite",
+        requester_department: "Unimed > Recursos Humanos",
+      },
+      expectedPlaybook: "PB-UNI-84",
+      expectedSufficiency: "parcial",
+      preventedPlaybooks: ["PB-UNI-22", "PB-UNI-59", "PB-UNI-16", "PB-UNI-06", "PB-UNI-53"],
+    },
   ];
 
   const results = [];
