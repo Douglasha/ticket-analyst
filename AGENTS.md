@@ -379,6 +379,9 @@ Este arquivo garante que qualquer sessão do **Antigravity** (seja no Desktop ou
 61. **Plugin GLPI `smartfilters` — "Filtros por Formulário" (`KB #108` / Chamado `#45365`):**
     - Plugin interno desenvolvido pela T.I. (`smartfilters` v1.2.0, menu `Aplicações Unimed > Filtros por Formulário`) para atender à solicitação de organização visual dos chamados por classe/formulário (Frederico Roosevelt — Faturamento no chamado `#45365`).
     - **Documentação Oficial no GLPI (`KB #108` — Categoria `GLPI`, ID 21):** Guia ilustrado com 3 capturas de tela ensinando colaboradores a utilizarem os modos *Cards Home* e *Catálogo*, o modal ampliado com busca interna, as 6 abas de fila, o card dedicado *Chamados Observados* (v1.2.0), busca/ordenação instantânea, toggle *Incluir "Geral"*, tema claro/escuro, alternador híbrido `Formulário | Categoria` e troca rápida de categoria (`⇄`) controlada por perfil em *Administração > Perfis > Filtros por Formulário*.
+62. **Plugin GLPI `tecmonitor` — "Monitor dos Técnicos" (`KB #109`):**
+    - Plugin interno de Gestão à Vista desenvolvido pela T.I. (`tecmonitor` v1.0.4, menu `Aplicações Unimed > Monitor dos Técnicos`) voltado para acompanhamento operacional em tempo real e exibição em televisores (**Modo TV**).
+    - **Documentação Oficial no GLPI (`KB #109` — Categoria `GLPI`, ID 21):** Manual ilustrado com 5 capturas de tela cobrindo KPIs do topo, leitura de WIP (`N`/`A`/`P`), badges clicáveis de SLA vencido/crítico com modal de chamados, alternância **Gamificação ON/OFF**, visão **Cards vs. Tabela** por período (*Hoje*, *Esta Semana*, *Este Mês*), **Modo TV + Dark Mode**, auto-refresh AJAX e tela de Configurações (`⚙`, incluindo pausa de SLA em pendentes e exclusão de contas robô como `Agente de TI (@TI-agent)`).
 
 ## 3. Arquitetura de Observabilidade MLOps, Detecção de Incidentes e CI/CD de Playbooks
 1. **Telemetria de Hardware e MLOps em Tempo Real (`src/aiAnalyst.js` & `GET /api/system/telemetry`):**
