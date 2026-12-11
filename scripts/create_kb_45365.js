@@ -29,7 +29,7 @@ async function createKb() {
 
   const artDir = "C:/Users/damaral/.gemini/antigravity/brain/442a766a-3276-4a4b-a8c8-d25f63c276ea";
   const img1 = loadDataUri(path.join(artDir, "smartfilters_tela_1.png"), "image/png");
-  const img2 = loadDataUri(path.join(artDir, "smartfilters_tela_2.png"), "image/png");
+  const img2 = loadDataUri(path.join(artDir, "smartfilters_tela_2_v120.jpg"), "image/jpeg");
   const img3 = loadDataUri(path.join(artDir, "smartfilters_tela_3.png"), "image/png");
 
   try {
@@ -62,7 +62,7 @@ async function createKb() {
 <ul>
   <li>Os formulários passam a ser exibidos em uma <strong>grade compacta de cards resumidos</strong>, destacando em vermelho os cards que possuem chamados com SLA vencida e exibindo badges coloridos (<code>atend.</code>, <code>pend.</code>, <code>s/ téc.</code>, <code>venc.</code>).</li>
 </ul>
-<p><img style="max-width: 100%; height: auto; border: 1px solid #d2e3dc; border-radius: 4px;" src="${img2}" alt="Modo Catálogo do Filtros por Formulário com grade resumida de cards" width="820"></p>
+<p><img style="max-width: 100%; height: auto; border: 1px solid #d2e3dc; border-radius: 4px;" src="${img2}" alt="Modo Catálogo v1.2.0 exibindo o card dedicado Chamados Observados (destaque roxo) e o alternador Formulário | Categoria" width="820"></p>
 <p><strong>Para expandir todos os chamados de um card:</strong> clique sobre o card desejado (ou em <strong>Abrir &gt;</strong> / <strong>Ver todos</strong>). Uma janela ampliada será aberta contendo:</p>
 <ul>
   <li>Todos os chamados daquele formulário com <strong>ID, Requerente, Descrição/Título, Status, Técnico, Abertura e SLA</strong>;</li>
