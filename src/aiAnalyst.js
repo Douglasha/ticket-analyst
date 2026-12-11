@@ -2357,6 +2357,57 @@ export class AIAnalyst {
         `[PB-UNI-84] Validar os totalizadores com eventos já encerrados no módulo junto ao RH e concluir o chamado no GLPI.`
       ];
     } else if (
+      /\b(vpn|scpiumhi)\b/i.test(normAll) &&
+      /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
+      /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(
+        normAll
+      ) &&
+      !/\b(n[aã]o conecta|nao conecta|falha de conex[aã]o|bloqueio|bloquead)\b/i.test(normAll)
+    ) {
+      detectedDomain = "Infraestrutura e Redes (Configuração de VPN Externa — Santa Casa de Piumhi)";
+      suggestedCategory = "T.I > IR > Administração de Redes > VPN e Acesso Remoto";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Solicitação de configuração/reinstalação da VPN nativa do Windows (SCPIUMHI — Santa Casa de Piumhi) para auditoria remota no novo perfil/domínio da estação.";
+
+      const hasHopToDesk = /\b(hoptodesk|anydesk|\d{9,10})\b/i.test(normAll);
+      const loginHint = /priscila/i.test(formattedRequester)
+        ? "priscila.unimed"
+        : /tatiane/i.test(formattedRequester)
+        ? "tatiane.unimed"
+        : /gabriel/i.test(formattedRequester)
+        ? "gabriel.unimed"
+        : "login individual da Auditoria";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita a **instalação/reinstalação da VPN da Santa Casa de Piumhi (\`SCPIUMHI\`)** no computador (especialmente devido à migração para o novo domínio \`unimed256\`). ` +
+        `Procedimento documentado no **Artigo KB #107** do GLPI: VPN nativa do Windows (servidor \`187.94.253.247\`, protocolo **PPTP**, usuário \`${loginHint}\`) com acesso ao sistema interno em \`http://192.168.1.242:7051\`.`;
+
+      sufficiencyStatus = hasHopToDesk ? "completo" : "parcial";
+      missingInfo = hasHopToDesk
+        ? []
+        : [
+            "ID do HopToDesk do computador para acesso remoto e configuração da VPN SCPIUMHI (e senha individual da Santa Casa de Piumhi em mãos para o teste)"
+          ];
+
+      customPublicReply = hasHopToDesk
+        ? `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação para configuração da **VPN da Santa Casa de Piumhi (\`SCPIUMHI\`)** no seu computador.\n\n` +
+          `Nossa equipe já iniciou o atendimento para configurar o perfil VPN no Windows e validar o acesso ao sistema da Santa Casa de Piumhi (\`192.168.1.242:7051\`). Pedimos apenas que mantenha a sua senha individual da VPN em mãos para o teste de conexão!\n\n` +
+          `Permanecemos à disposição!`
+        : `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação para configuração/reinstalação da **VPN da Santa Casa de Piumhi (\`SCPIUMHI\`)** no seu computador.\n\n` +
+          `Para acessarmos sua estação e configurarmos o perfil da VPN no novo domínio (validando o acesso ao sistema em \`192.168.1.242:7051\`), você poderia nos informar o **ID do HopToDesk** do computador e manter a sua senha individual da VPN em mãos para o teste?\n\n` +
+          `Assim que nos enviar o ID, realizaremos a configuração imediatamente!\n\n` +
+          `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-85 / KB #107] Reclassificar a categoria do chamado no GLPI para 'T.I > IR > Administração de Redes > VPN e Acesso Remoto' (ID 87).`,
+        `[PB-UNI-85 / KB #107] Acessar a estação via HopToDesk e abrir Configurações de VPN do Windows > Adicionar VPN (seguindo o Artigo KB #107).`,
+        `[PB-UNI-85 / KB #107] Preencher: Provedor = Windows (interno), Nome = SCPIUMHI, Servidor = 187.94.253.247, Tipo = Protocolo PPTP, Informações de entrada = Nome de usuário e senha (login: ${loginHint} + senha individual do colaborador).`,
+        `[PB-UNI-85 / KB #107] Conectar na VPN SCPIUMHI, validar o acesso ao sistema em http://192.168.1.242:7051 (salvar nos favoritos) e orientar a desconectar a VPN após o término da auditoria.`
+      ];
+    } else if (
       /\b(vpn|forticlient|openvpn|ipsec|ssl-?vpn)\b/i.test(normAll) &&
       (/\b(n[aã]o conecta|nao conecta|falha|bloqueio|bloquead|rede|firewall|fortigate|piumhi|acesso remoto|libera[cç][aã]o|eversafe|erro)\b/i.test(
         normAll

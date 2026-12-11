@@ -3180,5 +3180,36 @@
       "[PB-UNI-84] Homologar os cálculos com eventos já encerrados na Intranet junto ao RH e concluir o chamado no GLPI."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação de melhoria para a criação do **Painel / Dashboard de Treinamentos** integrado ao módulo **Eventos e Presenças** da Intranet, visando contabilizar as horas de participação em treinamentos por colaborador a partir da lista de presença.\n\nNossa equipe já iniciou a análise técnica da demanda. Para desenharmos o painel exatamente conforme a necessidade do RH e evitarmos divergências nos cálculos, você poderia nos confirmar:\n1. **Cálculo das horas:** A carga horária contabilizada por participante deve considerar automaticamente a **duração total do evento** (*Período do evento*: horário de fim menos início) para quem confirmar presença na lista, ou haverá necessidade de um campo específico de carga horária / registro de entrada e saída?\n2. **Identificação do colaborador e tipo de evento:** Como hoje o check-in aceita e-mails variados (incluindo e-mails pessoais), qual identificador devemos utilizar para unificar as horas de cada colaborador sem duplicidade (ex.: **CPF**, **Matrícula** ou seleção do cadastro da Intranet)? Além disso, todos os eventos cadastrados devem somar horas ou devemos incluir um tipo/categoria (ex.: *Treinamento* vs. *Reunião/Evento*)?\n3. **Filtros e exportação:** Quais filtros e relatórios são essenciais no dashboard (ex.: período/ano, setor, evento específico, total acumulado por colaborador e exportação em Excel/PDF)?\n\nAssim que nos retornar esses alinhamentos, seguiremos com a especificação e o desenvolvimento da melhoria!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-85",
+    "domain": "Infraestrutura e Redes (Configuração de VPN Externa — Santa Casa de Piumhi)",
+    "title": "Configuração / Reinstalação da VPN da Santa Casa de Piumhi (SCPIUMHI) no Windows (Auditoria Remota)",
+    "keywords": [
+      "reinstalacao de vpn",
+      "reinstalação de vpn",
+      "reinstalar vpn",
+      "instalar vpn",
+      "configurar vpn",
+      "scpiumhi",
+      "santa casa de piumhi",
+      "vpn piumhi",
+      "vpn (piumhi)",
+      "auditoria remota de piumhi",
+      "187.94.253.247",
+      "192.168.1.242:7051",
+      "pptp"
+    ],
+    "symptoms": "Solicitação da equipe de Auditoria (ex.: Priscila Campolina Santos no chamado #45375) para instalar, reinstalar ou configurar a VPN nativa do Windows utilizada para auditoria remota na rede interna da Santa Casa de Piumhi (SCPIUMHI, servidor 187.94.253.247, protocolo PPTP, acesso ao sistema http://192.168.1.242:7051), frequentemente demandada após formatação ou migração da estação para o novo domínio unimed256 (KB #107).",
+    "required_info": [
+      "ID do HopToDesk do computador (caso precise de apoio remoto da T.I. para criar o perfil) ou confirmação de que a senha individual da Santa Casa de Piumhi está em mãos para o teste de conexão"
+    ],
+    "resolution_steps": [
+      "[PB-UNI-85 / KB #107] Reclassificar a categoria do chamado no GLPI para 'T.I > IR > Administração de Redes > VPN e Acesso Remoto' (ID 87).",
+      "[PB-UNI-85 / KB #107] Seguir o guia ilustrado da Base de Conhecimento Artigo KB #107 (Configuração da VPN SCPIUMHI no Windows): Menu Iniciar > Configurações de VPN > Adicionar VPN.",
+      "[PB-UNI-85 / KB #107] Configurar os parâmetros oficiais: Provedor = Windows (interno), Nome = SCPIUMHI, Servidor = 187.94.253.247, Tipo de VPN = Protocolo PPTP, Informações de entrada = Nome de usuário e senha (logins autorizados: tatiane.unimed, priscila.unimed, gabriel.unimed + senha individual do colaborador).",
+      "[PB-UNI-85 / KB #107] Validar a conexão da VPN SCPIUMHI e o acesso pelo navegador ao sistema interno da Santa Casa de Piumhi em http://192.168.1.242:7051 (criando favorito e orientando a desconectar a VPN após o uso). Caso ocorra bloqueio na conexão, acionar o roteiro FortiGate/EverSafe da KB #104 (PPTP TCP 1723 + GRE 47)."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação para configuração/reinstalação da **VPN da Santa Casa de Piumhi (`SCPIUMHI`)** no seu computador.\n\nNossa equipe já está preparando o atendimento (procedimento padronizado na Base de Conhecimento do GLPI — **Artigo #107**). Para realizarmos a configuração e validarmos o acesso ao sistema (`192.168.1.242:7051`) rapidamente, você poderia nos informar o **ID do HopToDesk** do seu computador (e manter sua senha individual da Santa Casa de Piumhi em mãos para o teste)?\n\nAssim que recebermos o ID, conectaremos imediatamente para configurar e testar!\n\nPermanecemos à disposição!"
   }
 ]

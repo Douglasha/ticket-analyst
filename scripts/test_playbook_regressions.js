@@ -505,6 +505,23 @@ export async function runRegressionTests() {
       expectedSufficiency: "parcial",
       preventedPlaybooks: ["PB-UNI-22", "PB-UNI-59", "PB-UNI-16", "PB-UNI-06", "PB-UNI-53"],
     },
+    {
+      id: "TEST-32-PB-UNI-85",
+      name: "Configuração / Reinstalação da VPN da Santa Casa de Piumhi (SCPIUMHI — KB #107)",
+      ticket: {
+        id: 45375,
+        title: "Suporte Técnico e Service Desk > Instalação/Configuração > Reinstalação de VPN (Piumhi)",
+        content: "▸ Solicitação\n1) Tipo de Solicitação: Instalação/Configuração\n2) Setor Solicitante: Auditoria\n3) Observador: \n\n▸ Instalação/Configuração\n1) Título: Reinstalação de VPN (Piumhi)\n2) Ativos: \n3) Descrição: Por gentileza, reinstalar VPN utilizada para auditoria remota de Piumhi no meu computador no novo domínio. \n\nDesde já agradeço",
+        category: "T.I > ST > Instalação/Configuração",
+        urgency: 3,
+        urgency_label: "Média",
+        requester: "Priscila Campolina Santos",
+        requester_department: "Auditoria",
+      },
+      expectedPlaybook: "PB-UNI-85",
+      expectedSufficiency: "parcial",
+      preventedPlaybooks: ["PB-UNI-83", "PB-UNI-15", "PB-UNI-53", "PB-UNI-57"],
+    },
   ];
 
   const results = [];

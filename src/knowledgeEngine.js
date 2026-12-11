@@ -598,7 +598,16 @@ export class KnowledgeEngine {
           ))) &&
       !/\b(chat|destinat[aá]rio\s+errado)\b/i.test(normTicket);
 
+    const isVpnScPiumhiInstallConfig =
+      /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
+      /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
+      /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(
+        normTicket
+      ) &&
+      !/\b(n[aã]o conecta|nao conecta|falha de conex[aã]o|bloqueio|bloquead)\b/i.test(normTicket);
+
     const isExternalVpnFirewallEverSafe =
+      !isVpnScPiumhiInstallConfig &&
       /\b(vpn|forticlient|openvpn|ipsec|ssl-?vpn|eversafe)\b/i.test(normTicket) &&
       (/\b(n[aã]o conecta|nao conecta|falha|bloqueio|bloquead|rede|firewall|fortigate|piumhi|acesso remoto|libera[cç][aã]o|eversafe)\b/i.test(
         normTicket
@@ -1290,10 +1299,17 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear PB-UNI-15 (Vinculação de Unidade em Sistema Interno, ex.: Piumhi) quando o chamado trata de VPN externa (PB-UNI-83)
+        // Evita parear PB-UNI-15 (Vinculação de Unidade em Sistema Interno, ex.: Piumhi) quando o chamado trata de VPN externa (PB-UNI-83 / PB-UNI-85)
         if (
           pb.id === "PB-UNI-15" &&
-          isExternalVpnFirewallEverSafe
+          (isExternalVpnFirewallEverSafe || isVpnScPiumhiInstallConfig)
+        ) {
+          continue;
+        }
+        // Evita parear PB-UNI-85 (Configuração/Reinstalação VPN SCPIUMHI) quando não trata disso
+        if (
+          pb.id === "PB-UNI-85" &&
+          !isVpnScPiumhiInstallConfig
         ) {
           continue;
         }
@@ -1636,6 +1652,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-84" &&
           isIntranetEventosPresencasDashboard
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-85" &&
+          isVpnScPiumhiInstallConfig
         ) {
           score = Math.max(score, 0.99);
         }
