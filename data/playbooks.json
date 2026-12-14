@@ -3211,5 +3211,33 @@
       "[PB-UNI-85 / KB #107] Validar a conexão da VPN SCPIUMHI e o acesso pelo navegador ao sistema interno da Santa Casa de Piumhi em http://192.168.1.242:7051 (criando favorito e orientando a desconectar a VPN após o uso). Caso ocorra bloqueio na conexão, acionar o roteiro FortiGate/EverSafe da KB #104 (PPTP TCP 1723 + GRE 47)."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação para configuração/reinstalação da **VPN da Santa Casa de Piumhi (`SCPIUMHI`)** no seu computador.\n\nNossa equipe já está preparando o atendimento (procedimento padronizado na Base de Conhecimento do GLPI — **Artigo #107**). Para realizarmos a configuração e validarmos o acesso ao sistema (`192.168.1.242:7051`) rapidamente, você poderia nos informar o **ID do HopToDesk** do seu computador (e manter sua senha individual da Santa Casa de Piumhi em mãos para o teste)?\n\nAssim que recebermos o ID, conectaremos imediatamente para configurar e testar!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-86",
+    "domain": "Acessos, Permissões e Contas (ERP HRP Unimed — Menus, Processos e Baixas)",
+    "title": "Permissão de Acesso a Menus, Telas, Processos e Baixas no ERP HRP Unimed",
+    "keywords": [
+      "permissao de acesso ao hrp",
+      "permissão de acesso ao hrp",
+      "permissoes no hrp",
+      "permissões no hrp",
+      "acesso ao hrp",
+      "pedido de entrada",
+      "aquisicoes de bens",
+      "visualizar e criar baixas",
+      "revise suas permissoes",
+      "sergio elcio",
+      "hrp",
+      "contabilidade"
+    ],
+    "symptoms": "Colaborador de setor interno (ex.: Christian Dominiquini Deleposte — Contabilidade no chamado #45488) solicita verificação ou liberação de permissões de acesso a menus, processos ou rotinas no ERP HRP Unimed (ex.: Compra > Pedido > Pedido de Entrada, Relatório de Aquisições de Bens ou erro de permissão 'revise suas permissões para visualizar e criar baixas'), frequentemente após validação bem-sucedida com outro usuário de referência (ex.: Moisés) ou parecer do fornecedor.",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-86] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões' (ID 75), corrigindo eventual abertura em 'Administração de Banco de Dados > Criação e Configuração'.",
+      "[PB-UNI-86] Consultar o cadastro do usuário solicitante no ERP HRP Unimed (Administração do sistema > Usuários / Grupos / Permissões) e comparar suas permissões com o usuário de referência que obteve êxito nos testes (ex.: Moisés Conte).",
+      "[PB-UNI-86] Validar não apenas a liberação do menu/tela (ex.: Compra > Pedido > Pedido de Entrada), mas também os escopos/classes de dados e permissões de operação vinculados ao processo (ex.: visualizar e criar baixas, centro de custo, estabelecimento e vigência).",
+      "[PB-UNI-86] Caso persista erro técnico ou bloqueio interno (ex.: ticket de erro wfd_ no HRP) após as liberações de menu/escopo, registrar o stack trace junto ao fornecedor/suporte HRP e manter o chamado em acompanhamento até o retorno definitivo."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à verificação e liberação de **permissões de acesso no sistema HRP Unimed**.\n\nNossa equipe já está realizando a conferência do seu perfil de acesso no HRP (comparando as permissões de menu, processos e operações com o usuário de referência utilizado nos testes) e acompanhando o retorno técnico junto ao fornecedor para normalizar a visualização e execução da rotina.\n\nAssim que a liberação for concluída e validada para novo teste, retornaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

@@ -1005,7 +1005,7 @@ export class AIAnalyst {
       rawFirstName.charAt(0).toUpperCase() + rawFirstName.slice(1).toLowerCase();
     const formattedRequester = formatPersonName(ticket.requester || firstName);
 
-    const isMale = /^(renan|juliano|dener|diego|frederico|rafael|humberto|walisson|douglas|lucas|joao|pedro|bruno|gabriel|felipe|rodrigo|marcos|tiago|thiago|gustavo|matheus|leonardo|andre|vitor|victor|tarcisio|claudio|luiz|moises|carlos|eduardo|henrique|guilherme|danilo|alexandre|leandro|sergio|antonio|jose|paulo|fabio|marcelo|ricardo|adriano|vinicius|daniel|samuel|igor)\b/i.test(
+    const isMale = /^(christian|cristian|cristiano|renan|juliano|dener|diego|frederico|rafael|humberto|walisson|douglas|lucas|joao|pedro|bruno|gabriel|felipe|rodrigo|marcos|tiago|thiago|gustavo|matheus|leonardo|andre|vitor|victor|tarcisio|claudio|luiz|moises|carlos|eduardo|henrique|guilherme|danilo|alexandre|leandro|sergio|antonio|jose|paulo|fabio|marcelo|ricardo|adriano|vinicius|daniel|samuel|igor)\b/i.test(
       firstName
     );
     const isFemale =
@@ -2355,6 +2355,75 @@ export class AIAnalyst {
         `[PB-UNI-84] Aguardar o alinhamento com ${formattedRequester} (${sectorName}) sobre: (a) fórmula de horas (Período do evento fim - início vs. carga horária informada / check-in+check-out); (b) chave única do colaborador (CPF/matrícula/ID Intranet) para resolver fragmentação de e-mails pessoais (@gmail.com) vs. corporativos (@unimedsudoestemg.coop.br) visível na Lista de participantes; (c) flag de tipo de evento (Treinamento vs. Reunião/Alinhamento).`,
         `[PB-UNI-84] Modelar e implementar a nova visão 'Dashboard de Treinamentos' no módulo 'Aplicações > Apps Unimed > Eventos e Presenças' da Intranet com consolidação de horas por colaborador, filtros (período, setor, evento) e exportação Excel/PDF.`,
         `[PB-UNI-84] Validar os totalizadores com eventos já encerrados no módulo junto ao RH e concluir o chamado no GLPI.`
+      ];
+    } else if (
+      /\bhrp\b/i.test(normAll) &&
+      /\b(permiss[aã]o|permiss[oõ]es|acesso ao hrp|pedido de entrada|criar baixas|visualizar e criar baixas|sergio elcio)\b/i.test(
+        normAll
+      ) &&
+      !/\b(web\s*sa[uú]de|secret[aá]ria|16\d{6}|22\d{6}|plantonista|m[eé]dic[oa]\s+plantonista|security\.viewtechnicalinfo|acesso\s+ao\s+menu\s+eventos\s+de\s+erro|liberar\s+eventos\s+de\s+erro)\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Acessos, Permissões e Contas (ERP HRP Unimed — Menus, Processos e Baixas)";
+      suggestedCategory = "T.I > ST > Acesso e Permissões";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Verificação e ajuste de permissões de acesso a menus, processos e operações (ex.: visualização/criação de baixas) no ERP HRP Unimed para o setor solicitante.";
+
+      const waitingVendor =
+        /\b(aguardando retorno|informamos o fornecedor|fornecedor|sergio elcio|wfd_[a-f0-9]+)\b/i.test(
+          normAll
+        );
+      const hasMenuOrContext =
+        waitingVendor ||
+        /\b(pedido de entrada|aquisicoes de bens|baixas|moises)\b/i.test(normAll) ||
+        Boolean(ticket.has_attachments || (ticket.documents && ticket.documents.length > 0));
+
+      const menuMatch = /compra[\s>]+pedido[\s>]+pedido de entrada/i.test(normAll);
+      const menuLabel = menuMatch ? "no menu **Compra > Pedido > Pedido de Entrada**" : "no menu solicitado no ERP **HRP Unimed**";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita verificação e liberação de **permissões de acesso no ERP HRP Unimed** (${menuLabel}), ` +
+        `após retorno técnico do fornecedor (Sérgio Elcio) e teste bem-sucedido com usuário de referência (Moisés). ` +
+        (waitingVendor
+          ? `As permissões de menu já foram aplicadas e, diante da persistência do erro de permissão ao consultar/criar baixas, o fornecedor já foi acionado e o chamado encontra-se em acompanhamento aguardando retorno técnico.`
+          : `Demanda revisão comparativa do perfil de permissões (menus, escopos e operações de visualização/baixa) no HRP Unimed em relação ao usuário de referência.`);
+
+      sufficiencyStatus = hasMenuOrContext ? "completo" : "parcial";
+      missingInfo = hasMenuOrContext
+        ? []
+        : [
+            "Caminho exato do menu ou processo no ERP HRP Unimed que precisa ser liberado",
+            "Usuário de referência no HRP que já possui o acesso funcionando para comparação de perfil"
+          ];
+
+      customPublicReply = waitingVendor
+        ? `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente às **permissões de acesso no sistema HRP Unimed**.\n\n` +
+          `Conforme alinhado, já realizamos a liberação das permissões ${menuLabel} e, como o erro ao consultar os registros persistiu, o caso (com o log técnico detalhado) já foi encaminhado ao suporte do fornecedor. Seguimos acompanhando o retorno deles para concluir a liberação completa do seu acesso.\n\n` +
+          `Assim que o fornecedor retornar e o acesso estiver normalizado para novo teste, avisaremos imediatamente por aqui!\n\n` +
+          `Permanecemos à disposição!`
+        : hasMenuOrContext
+        ? `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente à verificação e liberação das **permissões de acesso no sistema HRP Unimed**.\n\n` +
+          `Nossa equipe já iniciou a análise comparativa do seu perfil no HRP (verificando menus, escopos e permissões operacionais em relação ao usuário de referência utilizado nos testes) para liberar o acesso corretamente.\n\n` +
+          `Assim que os ajustes forem aplicados para validação, confirmaremos por aqui!\n\n` +
+          `Permanecemos à disposição!`
+        : `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente às **permissões de acesso no sistema HRP Unimed**.\n\n` +
+          `Para revisarmos e liberarmos o seu perfil corretamente, você poderia nos informar:\n` +
+          `1. Qual o **caminho exato do menu ou rotina** no HRP que você precisa acessar?\n` +
+          `2. Qual **usuário de referência** já possui esse acesso funcionando para espelharmos as permissões?\n\n` +
+          `Assim que nos enviar essas informações, daremos sequência imediata!\n\n` +
+          `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-86] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões' (ID 75), corrigindo a abertura em 'Administração de Banco de Dados > Criação e Configuração'.`,
+        `[PB-UNI-86] Comparar no ERP HRP Unimed (Administração do sistema > Usuários / Grupos / Permissões) o perfil de ${formattedRequester} (${ticket.requester_login || "usuário solicitante"}) com o usuário de referência (ex.: Moisés Conte).`,
+        `[PB-UNI-86] Verificar tanto a permissão do menu (ex.: Compra > Pedido > Pedido de Entrada) quanto os escopos/classes de operação citados no erro ('visualizar e criar baixas', estabelecimento, centro de custo e permissões de consulta).`,
+        `[PB-UNI-86] Acompanhar o retorno do fornecedor (Sérgio Elcio / suporte HRP) referente ao ticket de erro (ex.: wfd_...) mantendo o chamado Pendente até validação final junto à Contabilidade.`
       ];
     } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&

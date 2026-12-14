@@ -522,6 +522,25 @@ export async function runRegressionTests() {
       expectedSufficiency: "parcial",
       preventedPlaybooks: ["PB-UNI-83", "PB-UNI-15", "PB-UNI-53", "PB-UNI-57"],
     },
+    {
+      id: "TEST-33-PB-UNI-86",
+      name: "Permissão de Acesso a Menus, Processos e Baixas no ERP HRP Unimed (Contabilidade — Chamado #45488)",
+      ticket: {
+        id: 45488,
+        title: "Banco de Dados e Análise de Dados > Criação e Configuração > PERMISSÃO DE ACESSO AO HRP",
+        content: "▸ Primeira seção\n1) Tipo de Solicitação: Criação e Configuração\n2) Setor Solicitante: Contabilidade\n3) Observador: Moises Conte, Raphael Campos\n\n▸ Administração de Banco de Dados\n1) Título: PERMISSÃO DE ACESSO AO HRP\n2) Localização: Contabilidade\n3) Descrição: Bom dia, tudo bem ?!\n\nEstamos com um chamado em aberto com o Sérgio Elcio, onde o mesmo sugeriu que verificássemos com o suporte de TI sobre as nossas permissões.\n\nO Moisés realizou um teste com o usuário dele e deu certo.\n\nObrigado !!",
+        category: "T.I > BD > Administração de Banco de Dados > Criação e Configuração",
+        urgency: 1,
+        urgency_label: "Muito baixa",
+        requester: "Christian Dominiquini Deleposte",
+        requester_login: "cdeleposte",
+        requester_department: "Unimed > Contabilidade",
+        has_attachments: true,
+      },
+      expectedPlaybook: "PB-UNI-86",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-43", "PB-UNI-12", "PB-UNI-25", "PB-UNI-27", "PB-UNI-51", "PB-UNI-53"],
+    },
   ];
 
   const results = [];

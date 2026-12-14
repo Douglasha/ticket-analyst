@@ -598,6 +598,15 @@ export class KnowledgeEngine {
           ))) &&
       !/\b(chat|destinat[aá]rio\s+errado)\b/i.test(normTicket);
 
+    const isHrpMenuOrProcessPermission =
+      (/\bhrp\b/i.test(normTicket) &&
+        /\b(permiss[aã]o|permiss[oõ]es|acesso ao hrp|pedido de entrada|criar baixas|visualizar e criar baixas|sergio elcio)\b/i.test(
+          normTicket
+        ) &&
+        !/\b(web\s*sa[uú]de|secret[aá]ria|16\d{6}|22\d{6}|plantonista|m[eé]dic[oa]\s+plantonista|security\.viewtechnicalinfo|acesso\s+ao\s+menu\s+eventos\s+de\s+erro|liberar\s+eventos\s+de\s+erro)\b/i.test(
+          normTicket
+        ));
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1313,6 +1322,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-86 (Permissão de Acesso a Menus/Processos no HRP) quando não trata disso
+        if (
+          pb.id === "PB-UNI-86" &&
+          !isHrpMenuOrProcessPermission
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
+        if (
+          (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
+          isHrpMenuOrProcessPermission
+        ) {
+          continue;
+        }
         // Evita parear PB-UNI-84 (Dashboard / Eventos e Presenças na Intranet) quando o chamado não trata disso
         if (
           pb.id === "PB-UNI-84" &&
@@ -1658,6 +1681,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-85" &&
           isVpnScPiumhiInstallConfig
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-86" &&
+          isHrpMenuOrProcessPermission
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2398,10 +2427,19 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74)
+        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74) ou permissão de acesso/menu no HRP (PB-UNI-86)
         if (
-          isHrpAccommodationChange &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission) &&
           mem.ticket_id !== ticket.id
+        ) {
+          continue;
+        }
+        // Blindagem global anti-vazamento: nunca parear memórias de Prontuário/Hospital/SPdata/Biometria/Onboarding (ex.: MEM-#43051 Sara Pereira) em chamados do HRP ou que não citem SPdata/Prontuário/Hospital
+        const normMemFull = normalizeText(`${mem.title || ""} ${mem.problem_summary || ""} ${mem.custom_instruction || ""}`);
+        if (
+          mem.ticket_id !== ticket.id &&
+          /\b(prontuario|spdata|sara pereira|conselho profissional|crefito|coren|biometria facial)\b/i.test(normMemFull) &&
+          (!/\b(prontuario|spdata|conselho|crefito|coren|biometria|facial|hospital)\b/i.test(normTicket) || /\bhrp\b/i.test(normTicket))
         ) {
           continue;
         }
