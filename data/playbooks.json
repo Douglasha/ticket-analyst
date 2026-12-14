@@ -3214,30 +3214,38 @@
   },
   {
     "id": "PB-UNI-86",
-    "domain": "Acessos, Permissões e Contas (ERP HRP Unimed — Menus, Processos e Baixas)",
-    "title": "Permissão de Acesso a Menus, Telas, Processos e Baixas no ERP HRP Unimed",
+    "domain": "Acessos, Permissões e Contas (ERP HRP Unimed — Módulos, Menus e Operações)",
+    "title": "Permissão de Acesso a Módulos, Menus, Telas e Operações no ERP HRP Unimed",
     "keywords": [
       "permissao de acesso ao hrp",
       "permissão de acesso ao hrp",
       "permissoes no hrp",
       "permissões no hrp",
+      "permissao no hrp",
+      "permissão no hrp",
       "acesso ao hrp",
-      "pedido de entrada",
-      "aquisicoes de bens",
-      "visualizar e criar baixas",
+      "acesso no hrp",
+      "liberar menu hrp",
+      "liberar tela hrp",
+      "liberar modulo hrp",
+      "liberar acesso hrp",
+      "espelhar perfil hrp",
       "revise suas permissoes",
-      "sergio elcio",
-      "hrp",
-      "contabilidade"
+      "sem permissao hrp",
+      "hrp unimed"
     ],
-    "symptoms": "Colaborador de setor interno (ex.: Christian Dominiquini Deleposte — Contabilidade no chamado #45488) solicita verificação ou liberação de permissões de acesso a menus, processos ou rotinas no ERP HRP Unimed (ex.: Compra > Pedido > Pedido de Entrada, Relatório de Aquisições de Bens ou erro de permissão 'revise suas permissões para visualizar e criar baixas'), frequentemente após validação bem-sucedida com outro usuário de referência (ex.: Moisés) ou parecer do fornecedor.",
-    "required_info": [],
+    "symptoms": "Colaborador de qualquer setor interno solicita criação, revisão, espelhamento ou liberação de permissões de acesso a módulos, menus, telas, relatórios ou operações no ERP HRP Unimed (que abrange 25 módulos: Beneficiários, Processamento de Guias, Prestadores, Web Saúde, Administração do sistema, ANS, Atendimento, Atividades, Central de Atendimento, Compra, Contabilidade, Controle de portaria, Customizações - Federação Minas, Desenvolvimento, Estoque, Exportação, Faturamentos, Financeiro, Fiscal e Regulamentação, Importação, Patrimônio, Questionários, Relatórios Gerenciais, Tarefa e Venda).",
+    "required_info": [
+      "Módulo e caminho exato do menu, tela ou rotina no ERP HRP Unimed que precisa ser liberado (quando não informado no chamado)",
+      "Usuário de referência no mesmo setor que já possua o acesso funcionando para comparação/espelhamento de perfil (quando aplicável)",
+      "Print da mensagem de bloqueio ou erro de permissão na tela (quando ocorrer)"
+    ],
     "resolution_steps": [
-      "[PB-UNI-86] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões' (ID 75), corrigindo eventual abertura em 'Administração de Banco de Dados > Criação e Configuração'.",
-      "[PB-UNI-86] Consultar o cadastro do usuário solicitante no ERP HRP Unimed (Administração do sistema > Usuários / Grupos / Permissões) e comparar suas permissões com o usuário de referência que obteve êxito nos testes (ex.: Moisés Conte).",
-      "[PB-UNI-86] Validar não apenas a liberação do menu/tela (ex.: Compra > Pedido > Pedido de Entrada), mas também os escopos/classes de dados e permissões de operação vinculados ao processo (ex.: visualizar e criar baixas, centro de custo, estabelecimento e vigência).",
-      "[PB-UNI-86] Caso persista erro técnico ou bloqueio interno (ex.: ticket de erro wfd_ no HRP) após as liberações de menu/escopo, registrar o stack trace junto ao fornecedor/suporte HRP e manter o chamado em acompanhamento até o retorno definitivo."
+      "[PB-UNI-86] Garantir ou reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões' (ID 75), corrigindo aberturas em categorias genéricas ou de Banco de Dados.",
+      "[PB-UNI-86] Acessar o módulo 'Administração do sistema' no ERP HRP Unimed (Usuários / Grupos / Permissões) e consultar o perfil do solicitante comparando-o com o usuário de referência informado (quando houver).",
+      "[PB-UNI-86] Validar não apenas a liberação do módulo/menu/tela solicitado (entre os 25 módulos do HRP Unimed), mas também os escopos, classes de dados e permissões de operação vinculados à rotina (visualizar, incluir, alterar, baixar, estabelecimento, centro de custo e vigência).",
+      "[PB-UNI-86] Caso persista bloqueio interno ou erro técnico da engine/fornecedor (ex.: ticket de erro wfd_...) mesmo após a liberação de menu e escopos, encaminhar o log técnico ao suporte do fornecedor HRP e manter o chamado em acompanhamento até validação final pelo solicitante."
     ],
-    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à verificação e liberação de **permissões de acesso no sistema HRP Unimed**.\n\nNossa equipe já está realizando a conferência do seu perfil de acesso no HRP (comparando as permissões de menu, processos e operações com o usuário de referência utilizado nos testes) e acompanhando o retorno técnico junto ao fornecedor para normalizar a visualização e execução da rotina.\n\nAssim que a liberação for concluída e validada para novo teste, retornaremos por aqui!\n\nPermanecemos à disposição!"
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à verificação e liberação de **permissões de acesso no sistema HRP Unimed**.\n\nNossa equipe já está realizando a conferência do seu perfil de acesso no HRP (menus, módulos e permissões operacionais) para liberar a rotina solicitada.\n\nAssim que os ajustes forem aplicados para validação, confirmaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

@@ -524,7 +524,7 @@ export async function runRegressionTests() {
     },
     {
       id: "TEST-33-PB-UNI-86",
-      name: "Permissão de Acesso a Menus, Processos e Baixas no ERP HRP Unimed (Contabilidade — Chamado #45488)",
+      name: "Permissão de Acesso a Módulos/Menus no ERP HRP Unimed (Contabilidade com contexto/anexo — Chamado #45488)",
       ticket: {
         id: 45488,
         title: "Banco de Dados e Análise de Dados > Criação e Configuração > PERMISSÃO DE ACESSO AO HRP",
@@ -540,6 +540,44 @@ export async function runRegressionTests() {
       expectedPlaybook: "PB-UNI-86",
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-43", "PB-UNI-12", "PB-UNI-25", "PB-UNI-27", "PB-UNI-51", "PB-UNI-53"],
+    },
+    {
+      id: "TEST-34-PB-UNI-86-GENERIC",
+      name: "Permissão de Acesso no ERP HRP Unimed sem especificar módulo/menu (Parcial)",
+      ticket: {
+        id: 99034,
+        title: "Suporte Técnico > Acesso e Permissões > Permissão no HRP",
+        content: "1) Tipo de Solicitação: Acesso e Permissões\n2) Setor Solicitante: Financeiro\n3) Descrição: Olá, preciso que liberem meu acesso e permissões no sistema HRP Unimed para trabalhar nas rotinas do setor.",
+        category: "T.I > ST > Acesso e Permissões",
+        urgency: 3,
+        urgency_label: "Média",
+        requester: "Mariana Costa",
+        requester_login: "mcosta",
+        requester_department: "Unimed > Financeiro",
+        has_attachments: false,
+      },
+      expectedPlaybook: "PB-UNI-86",
+      expectedSufficiency: "parcial",
+      preventedPlaybooks: ["PB-UNI-12", "PB-UNI-25", "PB-UNI-27", "PB-UNI-51", "PB-UNI-53"],
+    },
+    {
+      id: "TEST-35-PB-UNI-86-MODULE",
+      name: "Permissão de Acesso a Caminho Específico no ERP HRP Unimed (Financeiro > Contas a Pagar)",
+      ticket: {
+        id: 99035,
+        title: "Liberação de menu no HRP Unimed",
+        content: "1) Setor Solicitante: Financeiro\n2) Descrição: Bom dia! Preciso liberar permissão no HRP Unimed no caminho Financeiro > Contas a Pagar > Baixa de Títulos, igual ao acesso da colega Ana Paula.",
+        category: "T.I > ST > Acesso e Permissões",
+        urgency: 3,
+        urgency_label: "Média",
+        requester: "Lucas Ferreira",
+        requester_login: "lferreira",
+        requester_department: "Unimed > Financeiro",
+        has_attachments: false,
+      },
+      expectedPlaybook: "PB-UNI-86",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-12", "PB-UNI-25", "PB-UNI-27", "PB-UNI-51", "PB-UNI-53"],
     },
   ];
 

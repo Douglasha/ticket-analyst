@@ -599,13 +599,15 @@ export class KnowledgeEngine {
       !/\b(chat|destinat[aá]rio\s+errado)\b/i.test(normTicket);
 
     const isHrpMenuOrProcessPermission =
-      (/\bhrp\b/i.test(normTicket) &&
-        /\b(permiss[aã]o|permiss[oõ]es|acesso ao hrp|pedido de entrada|criar baixas|visualizar e criar baixas|sergio elcio)\b/i.test(
-          normTicket
-        ) &&
-        !/\b(web\s*sa[uú]de|secret[aá]ria|16\d{6}|22\d{6}|plantonista|m[eé]dic[oa]\s+plantonista|security\.viewtechnicalinfo|acesso\s+ao\s+menu\s+eventos\s+de\s+erro|liberar\s+eventos\s+de\s+erro)\b/i.test(
-          normTicket
-        ));
+      /\bhrp\b/i.test(normTicket) &&
+      (/\b(permiss[aã]o|permiss[oõ]es|acesso\s+(?:ao|no|a)\s+hrp|liberar\s+(?:acesso|menu|menus|tela|telas|rotina|rotinas|m[oó]dulo|m[oó]dulos|relat[oó]rio|relat[oó]rios|processo|processos|permiss[aã]o|permiss[oõ]es)|revisar\s+permiss[oõ]es|revise\s+suas\s+permiss[oõ]es|sem\s+permiss[aã]o|acesso\s+negado|espelhar\s+(?:perfil|acesso|permiss[oõ]es)|perfil\s+de\s+acesso|usu[aá]rio\s+de\s+refer[eê]ncia)\b/i.test(
+        normTicket
+      ) ||
+        (/\b(acesso|liberar|habilitar|conceder)\b/i.test(normTicket) &&
+          /\b(menu|tela|rotina|m[oó]dulo|modulo|perfil)\b/i.test(normTicket))) &&
+      !/\b(web\s*sa[uú]de|secret[aá]ria|16\d{6}|22\d{6}|plantonista|m[eé]dic[oa]\s+plantonista|biometria\s+facial|reconhecimento\s+facial|security\.viewtechnicalinfo|acesso\s+ao\s+menu\s+eventos\s+de\s+erro|liberar\s+eventos\s+de\s+erro|rel[oó]gio\s+de\s+ponto|ponto\s+eletr[oô]nico|altera[cç][aã]o\s+via\s+banco|via\s+banco|slote|sguia|scorpoclinico|scbos|mudan[cç]a\s+de\s+acomoda[cç][aã]o|ativo\s+imobilizado|unifica[cç][aã]o|unificar|duplicad)\b/i.test(
+        normTicket
+      );
 
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
