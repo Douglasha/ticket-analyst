@@ -2524,6 +2524,54 @@ export class AIAnalyst {
           : `[PB-UNI-86] Caso persista bloqueio interno ou erro técnico (ex.: ticket wfd_...) mesmo após a liberação de menu e escopos, registrar o log junto ao suporte do fornecedor HRP e acompanhar até validação final.`
       ];
     } else if (
+      /\b(nextcloud|nextclaud|next\s*cloud)\b/i.test(normAll) &&
+      /\b(cria[cç][aã]o\s+de\s+pasta|criar\s+(?:uma\s+)?pasta|nova\s+pasta|compartilhar\s+(?:uma\s+)?pasta|compartilhamento\s+de\s+pasta|op[cç][oõ]es\s+de\s+partilha|compartilhamentos?\s+internos?)\b/i.test(
+        normAll
+      ) &&
+      !/\b(senha|redefini[cç][aã]o|n[aã]o\s+abre|provedor\s+do\s+arquivo|duplicando|duplica[cç][aã]o|instalar\s+(?:o\s+)?(?:nextcloud|unidrive)|instala[cç][aã]o\s+d[oe]\s+(?:nextcloud|unidrive))\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Armazenamento em Nuvem / Autonomia de Uso (Nextcloud — Criação e Compartilhamento de Pastas — KB #111)";
+      suggestedCategory = "T.I > ST > Dúvidas e Orientações";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Solicitação de criação e/ou compartilhamento de pasta no Nextcloud com colaboradores ou setores, com autonomia documentada na Base de Conhecimento (KB #111).";
+
+      const rawTextForFolder = `${ticket.content || ""} ${ticket.title || ""}`;
+      const quotedFolderMatch =
+        rawTextForFolder.match(/pasta\s+["“'«]([^"”'»\n]{2,60})["”'»]/i) ||
+        rawTextForFolder.match(/["“'«]([^"”'»\n]{2,60})["”'»]\s+no\s+nextcloud/i);
+      const extractedFolderName = quotedFolderMatch ? quotedFolderMatch[1].trim() : "";
+      const folderPhrase = extractedFolderName
+        ? `da pasta **"${extractedFolderName}"** no **Nextcloud**`
+        : "de pasta no **Nextcloud**";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita criação ou orientação para compartilhamento ${folderPhrase} com outros colaboradores/setores. ` +
+        `Como o próprio colaborador pode criar subpastas dentro da pasta do setor e compartilhá-las diretamente pelo Windows Explorer ou pelo Modo Web (conforme guia ilustrado da Base de Conhecimento **KB #111**), orienta-se o procedimento de autonomia com oferta de apoio caso falte permissão na pasta de origem.`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à criação e compartilhamento ${folderPhrase}.\n\n` +
+        `No Nextcloud, você mesmo(a) pode criar a subpasta dentro da pasta do seu setor e compartilhá-la diretamente com as pessoas desejadas (definindo se poderão apenas visualizar ou também editar):\n\n` +
+        `- **Pelo Windows Explorer:** abra a pasta do seu setor no Nextcloud, crie/selecione a subpasta, clique com o botão direito em **Mostrar mais opções > Nextcloud > Opções de partilha**, pesquise o nome do colaborador ou setor na aba **Partilhar** e confirme o registro na aba **Atividade**.\n` +
+        `- **Pelo Modo Web (http://192.168.41.23):** clique na grade de aplicativos > **Arquivos**, localize a pasta, clique no ícone **Opções de compartilhamento**, adicione os nomes em **Compartilhamentos internos**, escolha o modo de permissão e clique em **Salvar compartilhamento**.\n\n` +
+        `Preparamos um passo a passo ilustrado na **Base de Conhecimento do GLPI — Artigo #111** (*Nextcloud - Como Compartilhar Pastas com Usuários ou Setores*). Caso encontre qualquer dificuldade ou não possua permissão de compartilhamento na pasta de origem, é só nos avisar por aqui que realizamos a configuração para você!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-87 / KB #111] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Dúvidas e Orientações' (ID 160) — ou 'T.I > ST > Acesso e Permissões' (ID 75) caso seja necessária criação administrativa na raiz departamental.`,
+        `[PB-UNI-87 / KB #111] Encaminhar ao solicitante (${formattedRequester}) o passo a passo ilustrado da Base de Conhecimento GLPI Artigo KB #111 (Windows Explorer: botão direito > Mostrar mais opções > Nextcloud > Opções de partilha; Modo Web: grade > Arquivos > Opções de compartilhamento > Compartilhamentos internos > Salvar compartilhamento).`,
+        extractedFolderName
+          ? `[PB-UNI-87 / KB #111] Caso o solicitante solicite apoio direto da T.I., criar a pasta '${extractedFolderName}' no Nextcloud e aplicar os compartilhamentos internos com permissão 'Permitir edição' para os colaboradores listados no chamado.`
+          : `[PB-UNI-87 / KB #111] Caso o solicitante solicite apoio direto da T.I., criar/localizar a pasta no Nextcloud e configurar os compartilhamentos internos conforme a lista de colaboradores informada no chamado.`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(

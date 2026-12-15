@@ -579,6 +579,25 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-12", "PB-UNI-25", "PB-UNI-27", "PB-UNI-51", "PB-UNI-53"],
     },
+    {
+      id: "TEST-36-PB-UNI-87",
+      name: "Criação e Compartilhamento de Pastas no Nextcloud (KB #111 — Chamado #45571)",
+      ticket: {
+        id: 45571,
+        title: "Suporte Técnico e Service Desk > Aplicativos > Criação de pasta no nextcloud",
+        content: "1) Tipo de Solicitação: Aplicativos\n2) Setor Solicitante: Compras\n3) Observador: Juliana Fidencio\n\n1) Título: Criação de pasta no nextcloud\n3) Descrição: Bom dia pessoal, solicitamos a gentileza da criação (ou o auxílio) de uma pasta \"Compras e Fiscal\" no Nextcloud, permitindo o acesso das colaboradoras: Juliana Candida Fidêncio, Juliana Aparecida Santos e Uanne Aparecida dos Reis.",
+        category: "T.I > ST > Instalação/Configuração > Aplicativos",
+        urgency: 3,
+        urgency_label: "Média",
+        requester: "Uanne Aparecida dos Reis",
+        requester_login: "ureis",
+        requester_department: "Unimed > Compras",
+        has_attachments: false,
+      },
+      expectedPlaybook: "PB-UNI-87",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-02", "PB-UNI-37", "PB-UNI-42", "PB-UNI-44", "PB-UNI-54"],
+    },
   ];
 
   const results = [];

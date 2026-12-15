@@ -609,6 +609,15 @@ export class KnowledgeEngine {
         normTicket
       );
 
+    const isNextcloudFolderCreationOrShare =
+      /\b(nextcloud|nextclaud|next\s*cloud)\b/i.test(normTicket) &&
+      /\b(cria[cç][aã]o\s+de\s+pasta|criar\s+(?:uma\s+)?pasta|nova\s+pasta|compartilhar\s+(?:uma\s+)?pasta|compartilhamento\s+de\s+pasta|op[cç][oõ]es\s+de\s+partilha|compartilhamentos?\s+internos?)\b/i.test(
+        normTicket
+      ) &&
+      !/\b(senha|redefini[cç][aã]o|n[aã]o\s+abre|provedor\s+do\s+arquivo|duplicando|duplica[cç][aã]o|instalar\s+(?:o\s+)?(?:nextcloud|unidrive)|instala[cç][aã]o\s+d[oe]\s+(?:nextcloud|unidrive))\b/i.test(
+        normTicket
+      );
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1331,6 +1340,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-87 (Criação/Compartilhamento de Pastas no Nextcloud — KB #111) quando não trata disso
+        if (
+          pb.id === "PB-UNI-87" &&
+          !isNextcloudFolderCreationOrShare
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-02, PB-UNI-37, PB-UNI-42, PB-UNI-44 e PB-UNI-54 quando o chamado trata de criação/compartilhamento de pasta no Nextcloud (PB-UNI-87)
+        if (
+          (pb.id === "PB-UNI-02" || pb.id === "PB-UNI-37" || pb.id === "PB-UNI-42" || pb.id === "PB-UNI-44" || pb.id === "PB-UNI-54") &&
+          isNextcloudFolderCreationOrShare
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1689,6 +1712,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-86" &&
           isHrpMenuOrProcessPermission
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-87" &&
+          isNextcloudFolderCreationOrShare
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2429,9 +2458,9 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74) ou permissão de acesso/menu no HRP (PB-UNI-86)
+        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86) ou criação/compartilhamento de pasta no Nextcloud (PB-UNI-87)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;

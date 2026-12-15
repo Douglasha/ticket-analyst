@@ -3247,5 +3247,31 @@
       "[PB-UNI-86] Caso persista bloqueio interno ou erro técnico da engine/fornecedor (ex.: ticket de erro wfd_...) mesmo após a liberação de menu e escopos, encaminhar o log técnico ao suporte do fornecedor HRP e manter o chamado em acompanhamento até validação final pelo solicitante."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à verificação e liberação de **permissões de acesso no sistema HRP Unimed**.\n\nNossa equipe já está realizando a conferência do seu perfil de acesso no HRP (menus, módulos e permissões operacionais) para liberar a rotina solicitada.\n\nAssim que os ajustes forem aplicados para validação, confirmaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-87",
+    "domain": "Armazenamento em Nuvem / Autonomia de Uso (Nextcloud — Criação e Compartilhamento de Pastas — KB #111)",
+    "title": "Criação e Compartilhamento de Pastas no Nextcloud (Windows Explorer e Modo Web — KB #111)",
+    "keywords": [
+      "criacao de pasta no nextcloud",
+      "criação de pasta no nextcloud",
+      "criar pasta no nextcloud",
+      "nova pasta no nextcloud",
+      "compartilhar pasta no nextcloud",
+      "compartilhamento de pasta nextcloud",
+      "opcoes de partilha nextcloud",
+      "compartilhamentos internos nextcloud",
+      "permitir acesso pasta nextcloud",
+      "nextcloud"
+    ],
+    "symptoms": "Colaborador solicita a criação ou o compartilhamento de uma pasta/subpasta no Nextcloud para permitir o acesso de outros colaboradores ou setores (ex.: Uanne Aparecida dos Reis — Compras no chamado #45571 solicitando pasta 'Compras e Fiscal' para Juliana Candida Fidêncio, Juliana Aparecida Santos e Uanne).",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-87 / KB #111] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Dúvidas e Orientações' (ID 160) quando se tratar de autonomia/orientação para o próprio colaborador criar e compartilhar dentro da pasta do setor, ou 'T.I > ST > Acesso e Permissões' (ID 75) caso seja necessária criação/liberação administrativa em pasta raiz.",
+      "[PB-UNI-87 / KB #111] Direcionar o colaborador ao guia ilustrado oficial da Base de Conhecimento do GLPI — Artigo KB #111 ('Nextcloud - Como Compartilhar Pastas com Usuários ou Setores (Windows Explorer e Modo Web)').",
+      "[PB-UNI-87 / KB #111] Pelo Windows Explorer: abrir a pasta do setor no Nextcloud > criar/selecionar a subpasta > botão direito > 'Mostrar mais opções' > 'Nextcloud' > 'Opções de partilha' > aba 'Partilhar' > pesquisar o usuário/grupo e conferir o registro na aba 'Atividade'.",
+      "[PB-UNI-87 / KB #111] Pelo Modo Web (http://192.168.41.23): grade de aplicativos > 'Arquivos' > localizar a pasta > ícone 'Opções de compartilhamento' > em 'Compartilhamentos internos', buscar o colaborador/equipe, definir o modo ('Somente visualização', 'Permitir edição' ou 'Permissões personalizadas'), clicar em 'Salvar compartilhamento' e conferir na lista."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à criação e compartilhamento de pasta no **Nextcloud**.\n\nVocê mesma(o) pode criar a subpasta dentro da pasta do seu setor no Nextcloud e compartilhá-la diretamente com os colaboradores desejados, escolhendo se poderão apenas visualizar ou também editar os arquivos:\n\n- **Pelo Windows Explorer:** abra a pasta do setor no Nextcloud, crie/selecione a subpasta, clique com o botão direito em **Mostrar mais opções > Nextcloud > Opções de partilha**, pesquise o nome do colaborador ou setor na aba **Partilhar** e confirme o registro na aba **Atividade**.\n- **Pelo Modo Web (`http://192.168.41.23`):** clique na grade de aplicativos > **Arquivos**, localize a pasta, clique no ícone **Opções de compartilhamento**, adicione os nomes em **Compartilhamentos internos**, selecione o modo de permissão e clique em **Salvar compartilhamento**.\n\nDisponibilizamos o passo a passo completo e ilustrado na **Base de Conhecimento do GLPI — Artigo #111** (*Nextcloud - Como Compartilhar Pastas com Usuários ou Setores*). Caso encontre qualquer dificuldade ou prefira que nossa equipe realize a criação/configuração por aqui, é só nos avisar!\n\nPermanecemos à disposição!"
   }
 ]
