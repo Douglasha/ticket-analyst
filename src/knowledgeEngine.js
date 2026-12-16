@@ -630,6 +630,14 @@ export class KnowledgeEngine {
         normTicket
       );
 
+    const isHrpPtuA500PessoaContratoDb =
+      (/\b(pessoacontrato|stipocontratacaocadbenef)\b/i.test(normTicket) ||
+        (/\b(hrp|ptu|a500|cadbenef)\b/i.test(normTicket) &&
+          /\b(a500|ptu\s+cobran[cç]a|tipo\s+de\s+contrato\s+divergente|tipo\s+de\s+contrato\s+incompat[íi]vel|nomenclatura\s+pre|p[oó]s-?estabelecido|pr[eé]-?estabelecido|consulta\s+tipo\s+de\s+contratos)\b/i.test(
+            normTicket
+          ))) &&
+      !/\b(slote|sguia|scorpoclinico|scbos|cbo)\b/i.test(normTicket);
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1380,6 +1388,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-89 (HRP PTU A500 pessoacontrato — KB #113) quando não trata disso
+        if (
+          pb.id === "PB-UNI-89" &&
+          !isHrpPtuA500PessoaContratoDb
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-19, PB-UNI-35, PB-UNI-66, PB-UNI-78, PB-UNI-79, PB-UNI-80 e PB-UNI-81 quando o chamado trata de PTU A500 / pessoacontrato (PB-UNI-89)
+        if (
+          (pb.id === "PB-UNI-19" || pb.id === "PB-UNI-35" || pb.id === "PB-UNI-66" || pb.id === "PB-UNI-78" || pb.id === "PB-UNI-79" || pb.id === "PB-UNI-80" || pb.id === "PB-UNI-81") &&
+          isHrpPtuA500PessoaContratoDb
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1750,6 +1772,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-88" &&
           isSghAccountEmissionMatMed
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-89" &&
+          isHrpPtuA500PessoaContratoDb
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2490,9 +2518,9 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87) ou emissão de conta SGH Mat./Med. (PB-UNI-88)
+        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88) ou ajuste PTU A500 pessoacontrato (PB-UNI-89)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;

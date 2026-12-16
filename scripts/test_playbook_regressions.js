@@ -617,6 +617,25 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-13", "PB-UNI-14", "PB-UNI-28", "PB-UNI-34", "PB-SD-02"],
     },
+    {
+      id: "TEST-38-PB-UNI-89",
+      name: "HRP Unimed — Ajuste Tipo de Contratação Cadbenef PTU A500 via Banco (pessoacontrato — KB #113 / #45628)",
+      ticket: {
+        id: 45628,
+        title: "Suporte Técnico e Service Desk > Resolução de Problemas > HRP gerando PTU Cobrança/Utilização (A500) com tipo de contrato divergente do cadastro do beneficiário",
+        content: "1) Tipo de Solicitação: Resolução de Problemas\n2) Setor Solicitante: Faturamento\n3) Observador: Frederico Roosevelt\n\n1) Problema: HRP gerando PTU Cobrança/Utilização (A500) com tipo de contrato divergente do cadastro do beneficiário\n2) Aplicação: HRP Unimed\n3) Descrição: Segue orientação da Federação através do chamado 540662 para correção PTU Cobrança/Utilização (A500). Mesmo após realizar a Consulta Tipo de Contratos On-line e obter o retorno POS (pós-estabelecido), o arquivo é gerado com a nomenclatura PRE (pré-estabelecido).",
+        category: "T.I > ST > Resolução de Problemas",
+        urgency: 4,
+        urgency_label: "Alta",
+        requester: "Ana Paula Braga",
+        requester_login: "abraga",
+        requester_department: "Unimed > Faturamento",
+        has_attachments: true,
+      },
+      expectedPlaybook: "PB-UNI-89",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-19", "PB-UNI-35", "PB-UNI-66", "PB-UNI-78", "PB-UNI-79", "PB-UNI-80", "PB-UNI-81"],
+    },
   ];
 
   const results = [];

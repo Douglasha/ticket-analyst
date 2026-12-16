@@ -2621,6 +2621,41 @@ export class AIAnalyst {
         `[PB-UNI-88 / KB #112] Confirmar com o setor (${sectorName}) que o status da conta passou para 'Emitida' e encerrar o chamado.`
       ];
     } else if (
+      (/\b(pessoacontrato|stipocontratacaocadbenef)\b/i.test(normAll) ||
+        (/\b(hrp|ptu|a500|cadbenef)\b/i.test(normAll) &&
+          /\b(a500|ptu\s+cobran[cç]a|tipo\s+de\s+contrato\s+divergente|tipo\s+de\s+contrato\s+incompat[íi]vel|nomenclatura\s+pre|p[oó]s-?estabelecido|pr[eé]-?estabelecido|consulta\s+tipo\s+de\s+contratos)\b/i.test(
+            normAll
+          ))) &&
+      !/\b(slote|sguia|scorpoclinico|scbos|cbo)\b/i.test(normAll)
+    ) {
+      detectedDomain =
+        "Banco de Dados / Intercâmbio (ERP HRP Unimed — PTU A500 Tipo de Contratação Cadbenef — Tabela pessoacontrato — KB #113)";
+      suggestedCategory = "T.I > BD > Administração de Banco de Dados";
+      realUrgency = ticket.urgency_label || "Alta";
+      urgencyReason =
+        "Divergência de tipo de contratação Cadbenef (PRE vs. POS) na geração do arquivo PTU Cobrança/Utilização (A500) no HRP Unimed devido a adesões/cadastros duplicados, demandando ajuste na tabela pessoacontrato via IDE Engine (KB #113).";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita ajuste via banco de dados no **HRP Unimed** conforme parecer técnico da Federação para corrigir a geração do **PTU Cobrança/Utilização (A500)**, ` +
+        `que sai como **PRE (pré-estabelecido)** em vez de **POS (pós-estabelecido / custo operacional)** devido a múltiplos cadastros/adesões divergentes do mesmo beneficiário de intercâmbio (tabela \`pessoacontrato\`, campo \`STIPOCONTRATACAOCADBENEF = 'C'\` — **KB #113**).`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à divergência no tipo de contratação durante a geração do **PTU Cobrança/Utilização (A500)** no **HRP Unimed**.\n\n` +
+        `Nossa equipe já está realizando a conferência e o ajuste nos cadastros do beneficiário conforme o parecer da Federação.\n\n` +
+        `Assim que a atualização for concluída, confirmaremos por aqui para que o setor possa validar os cadastros, refaturar o custo operacional e confirmar a geração correta do arquivo A500!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-89 / KB #113] Reclassificar a categoria do chamado no GLPI para 'T.I > BD > Administração de Banco de Dados' (ID 146/147).`,
+        `[PB-UNI-89 / KB #113] Conferir em 'Beneficiários > Cadastro > Beneficiários - Federação Minas' todos os cadastros duplicados do beneficiário na classe Clientes de Intercâmbio e identificar as chaves das adesões divergentes.`,
+        `[PB-UNI-89 / KB #113] Abrir a IDE Engine (aba iDBC s[Q]l) e consultar: SELECT chave, versao, STIPOCONTRATACAOCADBENEF FROM pessoacontrato WHERE chave IN ('<chave1>', '<chave2>') — atualizar STIPOCONTRATACAOCADBENEF para 'C' (Pós-pagamento / Custo Operacional) e salvar na grade (ou executar o script iJS da Federação documentado na KB #113).`,
+        `[PB-UNI-89 / KB #113] Validar todos os cadastros do beneficiário como Pós-pagamento e avisar ${formattedRequester} (${sectorName}) para refaturar o custo operacional e conferir a nova geração do PTU A500 como POS.`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(

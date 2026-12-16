@@ -3303,5 +3303,35 @@
       "[PB-UNI-88 / KB #112] Validar que o alerta deixou de ocorrer e que o status da conta foi atualizado para 'Emitida' (procedimento ilustrado documentado na Base de Conhecimento GLPI — Artigo KB #112)."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos o seu chamado referente à dificuldade na emissão da conta no módulo **Faturamento de Convênios (SGH Spdata)**.\n\nQuando ocorre o alerta **\"Indicador de emissão não atualizado na conta\"** e a conta permanece como *Não Emitida*, isso acontece porque não há lançamentos nas abas **Serviços Hospitalares**, **Serviços Profissionais** e **Recursos Complementares**, existindo itens apenas em **Materiais e Medicamentos**.\n\nPara concluir a emissão corretamente:\n1. Na tela da conta, clique no botão **Emissão**;\n2. Na tela **Parâmetros da Emissão**, marque a opção **\"Tornar a conta emitida quando houver apenas Mat./Med.\"**;\n3. Clique em **Imprimir** para que o status seja atualizado para **Emitida**.\n\nDocumentamos o passo a passo ilustrado na **Base de Conhecimento do GLPI — Artigo #112**. Caso o erro persista mesmo com essa opção marcada (ou caso existam lançamentos nas demais abas), nos avise por aqui com o número da conta para verificarmos imediatamente!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-89",
+    "domain": "Banco de Dados / Intercâmbio (ERP HRP Unimed — PTU A500 Tipo de Contratação Cadbenef — Tabela pessoacontrato — KB #113)",
+    "title": "HRP Unimed — Ajuste de Tipo de Contratação Cadbenef (PTU A500 PRE vs. POS) via Banco de Dados (IDE Engine — pessoacontrato / KB #113)",
+    "keywords": [
+      "ptu a500",
+      "a500",
+      "tipo de contrato divergente",
+      "tipo de contratacao",
+      "cadbenef",
+      "stipocontratacaocadbenef",
+      "pessoacontrato",
+      "nomenclatura pre",
+      "pos-estabelecido",
+      "pós-estabelecido",
+      "pre-estabelecido",
+      "pré-estabelecido",
+      "custo operacional",
+      "hrp unimed"
+    ],
+    "symptoms": "Faturamento (Intercâmbio) relata que o arquivo PTU Cobrança/Utilização (A500) no HRP Unimed sai com tipo de contrato divergente (PRE em vez de POS) mesmo após Consulta Tipo de Contratos On-line (Cadbenef), devido a múltiplos cadastros/adesões duplicados do beneficiário, exigindo ajuste via banco (IDE Engine — tabela pessoacontrato, campo STIPOCONTRATACAOCADBENEF = 'C') conforme parecer da Federação (ex.: chamado #45628 / Federação #540662).",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-89 / KB #113] Reclassificar a categoria do chamado no GLPI para 'T.I > BD > Administração de Banco de Dados' (ID 146/147).",
+      "[PB-UNI-89 / KB #113] Conferir em 'Beneficiários > Cadastro > Beneficiários - Federação Minas' todos os cadastros/adesões duplicados do beneficiário na classe Clientes de Intercâmbio.",
+      "[PB-UNI-89 / KB #113] Na IDE Engine (iDBC s[Q]l), consultar as adesões divergentes: SELECT chave, versao, STIPOCONTRATACAOCADBENEF FROM pessoacontrato WHERE chave IN ('<chave1>', '<chave2>') e atualizar STIPOCONTRATACAOCADBENEF para 'C' (Pós-pagamento / Custo Operacional), gravando com auditoria na ILOG (ou executar o script iJS da Federação — ver Artigo KB #113).",
+      "[PB-UNI-89 / KB #113] Confirmar em todos os cadastros do beneficiário que o tipo ficou como Pós-pagamento e orientar o Faturamento a refaturar o custo operacional e validar a geração do PTU A500 como POS."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à divergência do tipo de contratação na geração do **PTU Cobrança/Utilização (A500)** no **HRP Unimed**.\n\nNossa equipe de Banco de Dados já está realizando o ajuste cadastral nos registros do beneficiário conforme o parecer técnico da Federação.\n\nAssim que a atualização for concluída, confirmaremos por aqui para que o setor possa conferir os cadastros, refaturar o custo operacional e validar a nova geração do arquivo A500!\n\nPermanecemos à disposição!"
   }
 ]
