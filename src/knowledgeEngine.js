@@ -618,6 +618,18 @@ export class KnowledgeEngine {
         normTicket
       );
 
+    const isSghAccountEmissionMatMed =
+      (/\b(indicador\s+de\s+emiss[aã]o\s+n[aã]o\s+atualizado|tornar\s+a\s+conta\s+emitida\s+quando\s+houver\s+apenas\s+mat)\b/i.test(
+        normTicket
+      ) ||
+        (/\b(sgh|spdata|faturamento)\b/i.test(normTicket) &&
+          /\b(n[aã]o\s+consigo\s+emitir\s+(?:uma\s+|a\s+)?conta|erro\s+ao\s+emitir\s+(?:uma\s+|a\s+)?conta|status\s+de\s+n[aã]o\s+emitida|emitir\s+(?:uma\s+|a\s+)?conta\s+de\s+interna[cç][aã]o)\b/i.test(
+            normTicket
+          ))) &&
+      !/\b(cancelar\s+registro|excluir\s+taxa|estorno|reabrir\s+conta|revers[aã]o\s+de\s+encerramento|tabela\s+tuss|tabela\s+de\s+medicamentos)\b/i.test(
+        normTicket
+      );
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1354,6 +1366,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-88 (SGH Spdata Emissão de Conta apenas Mat./Med. — KB #112) quando não trata disso
+        if (
+          pb.id === "PB-UNI-88" &&
+          !isSghAccountEmissionMatMed
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-13, PB-UNI-14, PB-UNI-28, PB-UNI-34 e PB-SD-02 quando o chamado trata de emissão de conta no SGH Spdata (PB-UNI-88)
+        if (
+          (pb.id === "PB-UNI-13" || pb.id === "PB-UNI-14" || pb.id === "PB-UNI-28" || pb.id === "PB-UNI-34" || pb.id === "PB-SD-02") &&
+          isSghAccountEmissionMatMed
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1718,6 +1744,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-87" &&
           isNextcloudFolderCreationOrShare
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-88" &&
+          isSghAccountEmissionMatMed
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2458,9 +2490,9 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86) ou criação/compartilhamento de pasta no Nextcloud (PB-UNI-87)
+        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87) ou emissão de conta SGH Mat./Med. (PB-UNI-88)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;

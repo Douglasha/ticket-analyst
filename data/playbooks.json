@@ -3273,5 +3273,35 @@
       "[PB-UNI-87 / KB #111] Pelo Modo Web (http://192.168.41.23): grade de aplicativos > 'Arquivos' > localizar a pasta > ícone 'Opções de compartilhamento' > em 'Compartilhamentos internos', buscar o colaborador/equipe, definir o modo ('Somente visualização', 'Permitir edição' ou 'Permissões personalizadas'), clicar em 'Salvar compartilhamento' e conferir na lista."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à criação e compartilhamento de pasta no **Nextcloud**.\n\nVocê mesma(o) pode criar a subpasta dentro da pasta do seu setor no Nextcloud e compartilhá-la diretamente com os colaboradores desejados, escolhendo se poderão apenas visualizar ou também editar os arquivos:\n\n- **Pelo Windows Explorer:** abra a pasta do setor no Nextcloud, crie/selecione a subpasta, clique com o botão direito em **Mostrar mais opções > Nextcloud > Opções de partilha**, pesquise o nome do colaborador ou setor na aba **Partilhar** e confirme o registro na aba **Atividade**.\n- **Pelo Modo Web (`http://192.168.41.23`):** clique na grade de aplicativos > **Arquivos**, localize a pasta, clique no ícone **Opções de compartilhamento**, adicione os nomes em **Compartilhamentos internos**, selecione o modo de permissão e clique em **Salvar compartilhamento**.\n\nDisponibilizamos o passo a passo completo e ilustrado na **Base de Conhecimento do GLPI — Artigo #111** (*Nextcloud - Como Compartilhar Pastas com Usuários ou Setores*). Caso encontre qualquer dificuldade ou prefira que nossa equipe realize a criação/configuração por aqui, é só nos avisar!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-88",
+    "domain": "Sistemas Hospitalares / Faturamento de Convênios (SGH Spdata — Emissão de Conta com Apenas Mat./Med. — KB #112)",
+    "title": "SGH Spdata (Faturamento de Convênios) — Erro 'Indicador de emissão não atualizado na conta' (Apenas Materiais e Medicamentos — KB #112)",
+    "keywords": [
+      "indicador de emissao nao atualizado",
+      "indicador de emissão não atualizado",
+      "nao consigo emitir uma conta",
+      "não consigo emitir uma conta",
+      "nao consigo emitir conta",
+      "não consigo emitir conta",
+      "status de nao emitida",
+      "status de não emitida",
+      "tornar a conta emitida quando houver apenas mat",
+      "apenas mat./med.",
+      "apenas materiais e medicamentos",
+      "emissao de contas analiticas",
+      "faturamento de convenios",
+      "sgh spdata"
+    ],
+    "symptoms": "Analista do Faturamento Hospitalar (ex.: H Faturamento no chamado #45594) não consegue emitir uma conta de internação no módulo Faturamento de Convênios do SGH Spdata, recebendo o alerta 'Indicador de emissão não atualizado na conta: [Nº] Verifique!' — após clicar em OK os dados aparecem para impressão, mas a conta permanece com status 'Não Emitida' porque não há lançamentos em Serviços Hospitalares, Serviços Profissionais e Recursos Complementares, apenas em Materiais e Medicamentos.",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-88 / KB #112] Manter a categoria em 'T.I > ST > Resolução de Problemas' (ou reclassificar para 'T.I > ST > Dúvidas e Orientações' ID 160 quando se tratar de orientação operacional da flag nativa).",
+      "[PB-UNI-88 / KB #112] Confirmar no módulo Faturamento de Convênios do SGH Spdata se a conta possui lançamentos exclusivamente na aba 'Materiais e Medicamentos' (sem itens em Serviços Hospitalares, Serviços Profissionais e Recursos Complementares).",
+      "[PB-UNI-88 / KB #112] Clicar no botão 'Emissão' da conta e, na tela 'Emissão de Contas Analíticas - Internas/Externas > Parâmetros da Emissão', marcar a opção 'Tornar a conta emitida quando houver apenas Mat./Med.' e clicar em 'Imprimir'.",
+      "[PB-UNI-88 / KB #112] Validar que o alerta deixou de ocorrer e que o status da conta foi atualizado para 'Emitida' (procedimento ilustrado documentado na Base de Conhecimento GLPI — Artigo KB #112)."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos o seu chamado referente à dificuldade na emissão da conta no módulo **Faturamento de Convênios (SGH Spdata)**.\n\nQuando ocorre o alerta **\"Indicador de emissão não atualizado na conta\"** e a conta permanece como *Não Emitida*, isso acontece porque não há lançamentos nas abas **Serviços Hospitalares**, **Serviços Profissionais** e **Recursos Complementares**, existindo itens apenas em **Materiais e Medicamentos**.\n\nPara concluir a emissão corretamente:\n1. Na tela da conta, clique no botão **Emissão**;\n2. Na tela **Parâmetros da Emissão**, marque a opção **\"Tornar a conta emitida quando houver apenas Mat./Med.\"**;\n3. Clique em **Imprimir** para que o status seja atualizado para **Emitida**.\n\nDocumentamos o passo a passo ilustrado na **Base de Conhecimento do GLPI — Artigo #112**. Caso o erro persista mesmo com essa opção marcada (ou caso existam lançamentos nas demais abas), nos avise por aqui com o número da conta para verificarmos imediatamente!\n\nPermanecemos à disposição!"
   }
 ]

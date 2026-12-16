@@ -598,6 +598,25 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-02", "PB-UNI-37", "PB-UNI-42", "PB-UNI-44", "PB-UNI-54"],
     },
+    {
+      id: "TEST-37-PB-UNI-88",
+      name: "SGH Spdata (Faturamento de Convênios) — Erro Indicador de emissão não atualizado (Apenas Mat./Med. — KB #112 / #45594)",
+      ticket: {
+        id: 45594,
+        title: "Suporte Técnico e Service Desk > Resolução de Problemas > Não consigo emitir uma conta",
+        content: "1) Tipo de Solicitação: Resolução de Problemas\n2) Setor Solicitante: H Faturamento\n\n1) Problema: Não consigo emitir uma conta\n2) Aplicação: SGH Spdata\n3) Descrição: Boa tarde! Não estou conseguindo emitir a conta 5040101 no SPDATA, aparece Indicador de emissão não atualizado na conta: 5040101 Verifique!",
+        category: "T.I > ST > Resolução de Problemas",
+        urgency: 4,
+        urgency_label: "Alta",
+        requester: "Sarah Victoria dos Santos",
+        requester_login: "svsantos",
+        requester_department: "Hospital > H Faturamento",
+        has_attachments: true,
+      },
+      expectedPlaybook: "PB-UNI-88",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-13", "PB-UNI-14", "PB-UNI-28", "PB-UNI-34", "PB-SD-02"],
+    },
   ];
 
   const results = [];

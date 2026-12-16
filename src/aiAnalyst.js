@@ -2572,6 +2572,55 @@ export class AIAnalyst {
           : `[PB-UNI-87 / KB #111] Caso o solicitante solicite apoio direto da T.I., criar/localizar a pasta no Nextcloud e configurar os compartilhamentos internos conforme a lista de colaboradores informada no chamado.`
       ];
     } else if (
+      (/\b(indicador\s+de\s+emiss[aã]o\s+n[aã]o\s+atualizado|tornar\s+a\s+conta\s+emitida\s+quando\s+houver\s+apenas\s+mat)\b/i.test(
+        normAll
+      ) ||
+        (/\b(sgh|spdata|faturamento)\b/i.test(normAll) &&
+          /\b(n[aã]o\s+consigo\s+emitir\s+(?:uma\s+|a\s+)?conta|erro\s+ao\s+emitir\s+(?:uma\s+|a\s+)?conta|status\s+de\s+n[aã]o\s+emitida|emitir\s+(?:uma\s+|a\s+)?conta\s+de\s+interna[cç][aã]o)\b/i.test(
+            normAll
+          ))) &&
+      !/\b(cancelar\s+registro|excluir\s+taxa|estorno|reabrir\s+conta|revers[aã]o\s+de\s+encerramento|tabela\s+tuss|tabela\s+de\s+medicamentos)\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Sistemas Hospitalares / Faturamento de Convênios (SGH Spdata — Emissão de Conta com Apenas Mat./Med. — KB #112)";
+      suggestedCategory = "T.I > ST > Dúvidas e Orientações";
+      realUrgency = ticket.urgency_label || "Alta";
+      urgencyReason =
+        "Impedimento operacional na emissão de conta hospitalar no módulo Faturamento de Convênios do SGH Spdata ('Indicador de emissão não atualizado na conta'), resolvido via parâmetro nativo na tela de emissão (KB #112).";
+
+      const accountMatch = `${ticket.content || ""} ${ticket.title || ""}`.match(
+        /\bconta[:\s#]*0*(\d{5,9})\b/i
+      );
+      const accountLabel = accountMatch ? ` **${accountMatch[1]}**` : "";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) relata dificuldade ao emitir a conta hospitalar${accountLabel} no módulo **Faturamento de Convênios (SGH Spdata)**, ` +
+        `com o comportamento típico do alerta *"Indicador de emissão não atualizado na conta"* (a conta imprime os dados, mas permanece como *Não Emitida* por conter lançamentos exclusivamente na aba *Materiais e Medicamentos*, sem itens em *Serviços Hospitalares*, *Serviços Profissionais* e *Recursos Complementares*). ` +
+        `Solução nativa documentada na **KB #112**: marcar a opção **"Tornar a conta emitida quando houver apenas Mat./Med."** na tela *Parâmetros da Emissão*.`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos o seu chamado referente à dificuldade na emissão da conta${accountLabel} no módulo **Faturamento de Convênios (SGH Spdata)**.\n\n` +
+        `Quando o sistema apresenta o aviso **"Indicador de emissão não atualizado na conta"** e a conta continua com status de *Não Emitida* após clicar em OK, isso ocorre porque não existem lançamentos nas abas **Serviços Hospitalares**, **Serviços Profissionais** e **Recursos Complementares**, havendo itens apenas em **Materiais e Medicamentos**.\n\n` +
+        `Para atualizar o status da conta para **Emitida**:\n` +
+        `1. Na tela da conta, clique no botão **Emissão**;\n` +
+        `2. Na tela **Parâmetros da Emissão**, marque a opção **"Tornar a conta emitida quando houver apenas Mat./Med."**;\n` +
+        `3. Clique em **Imprimir** para concluir a emissão.\n\n` +
+        `Disponibilizamos o passo a passo ilustrado na **Base de Conhecimento do GLPI — Artigo #112**. Caso a conta já possua lançamentos nas demais abas ou o erro persista mesmo com essa opção marcada, nos avise por aqui para verificarmos imediatamente!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-88 / KB #112] Avaliar manter em 'T.I > ST > Resolução de Problemas' ou reclassificar para 'T.I > ST > Dúvidas e Orientações' (ID 160), pois trata-se de parâmetro nativo da tela de emissão do SGH Spdata.`,
+        `[PB-UNI-88 / KB #112] Confirmar no módulo Faturamento de Convênios (SGH Spdata) se a conta${accountLabel} possui lançamentos somente em 'Materiais e Medicamentos' (abas Serviços Hospitalares, Serviços Profissionais e Recursos Complementares vazias).`,
+        `[PB-UNI-88 / KB #112] Orientar ou executar via botão 'Emissão' > tela 'Parâmetros da Emissão' > marcar a flag 'Tornar a conta emitida quando houver apenas Mat./Med.' > clicar em 'Imprimir' (documentado com prints na KB #112).`,
+        `[PB-UNI-88 / KB #112] Confirmar com o setor (${sectorName}) que o status da conta passou para 'Emitida' e encerrar o chamado.`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(
