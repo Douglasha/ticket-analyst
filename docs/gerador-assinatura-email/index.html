@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Assinatura de E-mail — Unimed Sudoeste de Minas</title>
+  <style>
+    :root {
+      --unimed-dark: #123b31;
+      --unimed-primary: #007a52;
+      --unimed-bright: #00995d;
+      --unimed-soft: #eef8f4;
+      --unimed-border: #d2e3dc;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --bg-page: #f4f7f6;
+      --card-bg: #ffffff;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Trebuchet MS", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--unimed-dark) 0%, var(--unimed-primary) 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      box-shadow: 0 2px 10px rgba(18, 59, 49, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .topbar-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .topbar-badge:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 24px auto 40px auto;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.25fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--unimed-border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(18, 59, 49, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--unimed-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--unimed-border);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .field label span.req {
+      color: var(--danger);
+    }
+
+    .field input[type="text"],
+    .field input[type="tel"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--unimed-primary);
+      box-shadow: 0 0 0 3px rgba(0, 122, 82, 0.14);
+    }
+
+    .field-hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-chip {
+      background: var(--unimed-soft);
+      color: var(--unimed-primary);
+      border: 1px solid var(--unimed-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover {
+      background: #dff3eb;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 10px 0 12px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--unimed-primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .preview-stage {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 22px 20px;
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .preview-header {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--unimed-soft);
+      color: var(--unimed-primary);
+      border: 1px solid var(--unimed-border);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--unimed-primary);
+      color: #ffffff;
+      flex: 1 1 230px;
+    }
+
+    .btn-primary:hover {
+      background: #006241;
+    }
+
+    .btn-secondary {
+      background: var(--unimed-soft);
+      color: var(--unimed-dark);
+      border: 1px solid var(--unimed-border);
+      flex: 1 1 200px;
+    }
+
+    .btn-secondary:hover {
+      background: #dff3eb;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .btn-ghost:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .toast.success {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .toast.warn {
+      display: block;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    details.code-box {
+      margin-top: 16px;
+      border: 1px solid var(--unimed-border);
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    details.code-box summary {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--unimed-dark);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.code-box pre {
+      margin: 0;
+      padding: 12px 14px;
+      border-top: 1px solid var(--unimed-border);
+      background: #f1f5f9;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: #0f172a;
+      white-space: pre;
+    }
+
+    .steps-card {
+      margin-top: 20px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .step-item {
+      background: #f8fafc;
+      border: 1px solid var(--unimed-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--unimed-primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-item h3 {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      color: var(--unimed-dark);
+    }
+
+    .step-item p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-note a {
+      color: var(--unimed-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .footer-note a:hover {
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Gerador de Assinatura de E-mail Corporativo</h1>
+        <p>Unimed Sudoeste de Minas &bull; Hospital Unimed &mdash; Preencha seus dados e copie o código pronto para o Webmail</p>
+      </div>
+      <a class="topbar-badge" href="http://192.168.41.125/front/knowbaseitem.form.php?id=12" target="_blank" rel="noopener">
+        Guia Ilustrado (KB #12) &#8599;
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Formulário -->
+      <section class="card">
+        <div class="card-title">
+          <span>1. Seus Dados</span>
+          <button type="button" class="btn btn-ghost" id="btn-clear">Limpar</button>
+        </div>
+
+        <div class="field">
+          <label for="inp-name">Nome Completo <span class="req">*</span></label>
+          <input type="text" id="inp-name" placeholder="Ex.: Douglas Amaral" autocomplete="name" maxlength="80">
+        </div>
+
+        <div class="field">
+          <label for="inp-sector">Setor / Departamento <span class="req">*</span></label>
+          <input type="text" id="inp-sector" list="sectors-list" placeholder="Ex.: Tecnologia da Informação" maxlength="80">
+          <datalist id="sectors-list">
+            <option value="Administrativo"></option>
+            <option value="Administrativo Enfermagem"></option>
+            <option value="Agência Transfusional"></option>
+            <option value="Auditoria"></option>
+            <option value="Autorização"></option>
+            <option value="Berçário"></option>
+            <option value="Cadastro"></option>
+            <option value="Centro Cirúrgico"></option>
+            <option value="Central de Material Esterilizado"></option>
+            <option value="Comercial"></option>
+            <option value="Compras"></option>
+            <option value="Contabilidade"></option>
+            <option value="Controle Interno"></option>
+            <option value="Diretoria"></option>
+            <option value="Farmácia"></option>
+            <option value="Faturamento"></option>
+            <option value="Financeiro"></option>
+            <option value="GED"></option>
+            <option value="Hospital Unimed"></option>
+            <option value="Laboratório"></option>
+            <option value="Manutenção"></option>
+            <option value="Marketing"></option>
+            <option value="Núcleo de Atenção à Saúde"></option>
+            <option value="OPME"></option>
+            <option value="Promoprev"></option>
+            <option value="Pronto Atendimento"></option>
+            <option value="Quimioterapia"></option>
+            <option value="Recepção"></option>
+            <option value="Recursos Humanos"></option>
+            <option value="Regulatório"></option>
+            <option value="Relacionamento"></option>
+            <option value="Relacionamento com Prestadores"></option>
+            <option value="SCIH"></option>
+            <option value="Serviço de Nutrição e Dietética"></option>
+            <option value="Tecnologia da Informação"></option>
+            <option value="UTI"></option>
+            <option value="UTI Neo"></option>
+          </datalist>
+          <div class="field-hint">
+            <span>Escolha na lista ou digite o nome do seu setor.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-phone">Telefone / Ramal <span class="req">*</span></label>
+          <input type="tel" id="inp-phone" placeholder="Ex.: (35) 3529-2616" maxlength="30">
+          <div class="field-hint">
+            <span>Formatação automática para fixo ou celular.</span>
+            <button type="button" class="quick-chip" id="btn-prefix">Prefixo (35) 3529-</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-phone2">
+          <span>Adicionar segundo telefone / WhatsApp (opcional)</span>
+        </label>
+
+        <div class="field hidden" id="field-phone2">
+          <label for="inp-phone2">Celular / WhatsApp Corporativo</label>
+          <input type="tel" id="inp-phone2" placeholder="Ex.: (35) 99999-9999" maxlength="30">
+        </div>
+      </section>
+
+      <!-- Pré-visualização e Cópia -->
+      <section class="card">
+        <div class="card-title">
+          <span>2. Pré-visualização da Assinatura</span>
+          <span class="status-pill" id="preview-status">Exemplo ilustrativo</span>
+        </div>
+
+        <div class="preview-header">
+          <span>Visualização exata de como aparecerá no rodapé dos seus e-mails:</span>
+        </div>
+
+        <div class="preview-stage" id="preview-stage" aria-live="polite"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btn-copy-html">
+            Copiar Código HTML (para Webmail)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-copy-rich">
+            Copiar Assinatura Visual (Outlook)
+          </button>
+        </div>
+
+        <div id="toast" class="toast" role="status"></div>
+
+        <details class="code-box">
+          <summary>Visualizar código HTML gerado (para conferência ou cópia manual)</summary>
+          <pre id="code-output"></pre>
+        </details>
+      </section>
+    </div>
+
+    <!-- Passo a passo rápido -->
+    <section class="card steps-card">
+      <div class="card-title">
+        <span>3. Como aplicar no Webmail em 5 passos rápidos</span>
+      </div>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <h3>Editar Assinatura</h3>
+          <p>No canto superior direito do Webmail, clique no seu nome e escolha <strong>Editar Assinatura</strong>.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <h3>Ativar Assinatura</h3>
+          <p>Mude a chave para <strong>Ativado</strong> e mantenha <em>Adicionar assinatura</em> em <strong>Sempre</strong>.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <h3>Abrir Código fonte</h3>
+          <p>Na barra do editor (à direita), clique no ícone <strong><code>&lt;&gt;</code> (Código fonte)</strong>.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <h3>Colar e Confirmar</h3>
+          <p>Cole (<strong>Ctrl+V</strong>) o código copiado acima na janela <em>Código fonte</em> e clique em <strong>Ok</strong>.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <h3>Conferir e Salvar</h3>
+          <p>Confira seu nome, setor, telefone e logo da Unimed na tela e clique em <strong>Salvar</strong>.</p>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span>Logotipo institucional oficial: <code>https://www.unimed256.coop.br/ass001.jpg</code></span>
+        <a href="http://192.168.41.125/front/knowbaseitem.form.php?id=12" target="_blank" rel="noopener">
+          Precisa de prints de cada tela? Acesse a Base de Conhecimento KB #12 no GLPI &rarr;
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const LOGO_URL = "https://www.unimed256.coop.br/ass001.jpg";
+      const SITE_URL = "http://www.unimedsudoestemg.coop.br";
+      const SITE_LABEL = "www.unimedsudoestemg.coop.br";
+
+      const FALLBACK_LOGO_SVG =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="80" viewBox="0 0 180 80">' +
+            '<rect width="180" height="80" rx="10" fill="#00995d"/>' +
+            '<text x="90" y="38" text-anchor="middle" fill="#ffffff" font-family="Trebuchet MS, Arial, sans-serif" font-size="24" font-weight="bold">Unimed</text>' +
+            '<text x="90" y="58" text-anchor="middle" fill="#e6f7ef" font-family="Trebuchet MS, Arial, sans-serif" font-size="11">Sudoeste de Minas</text>' +
+          "</svg>"
+        );
+
+      const inpName = document.getElementById("inp-name");
+      const inpSector = document.getElementById("inp-sector");
+      const inpPhone = document.getElementById("inp-phone");
+      const chkPhone2 = document.getElementById("chk-phone2");
+      const fieldPhone2 = document.getElementById("field-phone2");
+      const inpPhone2 = document.getElementById("inp-phone2");
+      const btnPrefix = document.getElementById("btn-prefix");
+      const btnClear = document.getElementById("btn-clear");
+      const btnCopyHtml = document.getElementById("btn-copy-html");
+      const btnCopyRich = document.getElementById("btn-copy-rich");
+      const previewStage = document.getElementById("preview-stage");
+      const previewStatus = document.getElementById("preview-status");
+      const codeOutput = document.getElementById("code-output");
+      const toast = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatPhoneBR(raw) {
+        const digits = raw.replace(/\D/g, "").slice(0, 11);
+        if (digits.length === 0) return "";
+        if (digits.length <= 2) return "(" + digits;
+        if (digits.length <= 6) return "(" + digits.slice(0, 2) + ") " + digits.slice(2);
+        if (digits.length <= 10) {
+          return "(" + digits.slice(0, 2) + ") " + digits.slice(2, 6) + "-" + digits.slice(6);
+        }
+        return "(" + digits.slice(0, 2) + ") " + digits.slice(2, 7) + "-" + digits.slice(7);
+      }
+
+      function getValues() {
+        const rawName = inpName.value.trim();
+        const rawSector = inpSector.value.trim();
+        const rawPhone = inpPhone.value.trim();
+        const rawPhone2 = chkPhone2.checked ? inpPhone2.value.trim() : "";
+
+        const isExample = !rawName && !rawSector && !rawPhone;
+
+        return {
+          isExample: isExample,
+          isComplete: Boolean(rawName && rawSector && rawPhone),
+          name: rawName || "Douglas Amaral",
+          sector: rawSector || "Tecnologia da Informação",
+          phone: rawPhone || "(35) 3529-2616",
+          phone2: rawPhone2
+        };
+      }
+
+      function buildSignatureHtml(vals) {
+        const safeName = escapeHtml(vals.name);
+        const safeSector = escapeHtml(vals.sector);
+        const safePhone = escapeHtml(vals.phone);
+        const phoneLine = vals.phone2
+          ? safePhone + " | " + escapeHtml(vals.phone2)
+          : safePhone;
+
+        return [
+          '<table style="font-family: Trebuchet MS; color: #333333;">',
+          "  <tr>",
+          '    <td style="padding-right: 15px;">',
+          '      <img src="' + LOGO_URL + '" alt="Logo Unimed" style="height: 80px;" />',
+          "    </td>",
+          '    <td style="border-left: 2px solid #009900; padding-left: 15px;">',
+          '      <p style="margin: 0; font-size: 16px; color: #003300; font-weight: bold;">' + safeName + "</p>",
+          '      <p style="margin: 0; font-size: 14px; color: #009900;">' + safeSector + "</p>",
+          '      <p style="margin: 5px 0 0 0; font-size: 12px; color: #666666;">',
+          '        <a href="' + SITE_URL + '" style="color: #666666; text-decoration: none;">' + SITE_LABEL + "</a>",
+          "      </p>",
+          '      <p style="margin: 5px 0 0 0; font-size: 12px; color: #666666;">',
+          '        <strong style="color: #009900;">Telefone:</strong> ' + phoneLine,
+          "      </p>",
+          "    </td>",
+          "  </tr>",
+          "</table>"
+        ].join("\n");
+      }
+
+      function showToast(msg, type) {
+        toast.textContent = msg;
+        toast.className = "toast " + (type || "success");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.className = "toast";
+        }, 5000);
+      }
+
+      function render() {
+        const vals = getValues();
+        const html = buildSignatureHtml(vals);
+
+        previewStage.innerHTML = html;
+        const img = previewStage.querySelector("img");
+        if (img) {
+          img.onerror = function () {
+            if (img.src !== FALLBACK_LOGO_SVG) {
+              img.src = FALLBACK_LOGO_SVG;
+            }
+          };
+        }
+
+        codeOutput.textContent = html;
+
+        if (vals.isExample) {
+          previewStatus.textContent = "Exemplo ilustrativo";
+        } else if (vals.isComplete) {
+          previewStatus.textContent = "Pronta para copiar";
+        } else {
+          previewStatus.textContent = "Preencha todos os campos obrigatórios";
+        }
+      }
+
+      function copyTextWithFallback(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (ok) resolve();
+            else reject(new Error("execCommand failed"));
+          } catch (err) {
+            document.body.removeChild(ta);
+            reject(err);
+          }
+        });
+      }
+
+      function validateBeforeCopy() {
+        const vals = getValues();
+        if (!vals.isComplete) {
+          showToast("Preencha Nome Completo, Setor e Telefone antes de copiar sua assinatura.", "warn");
+          if (!inpName.value.trim()) inpName.focus();
+          else if (!inpSector.value.trim()) inpSector.focus();
+          else inpPhone.focus();
+          return null;
+        }
+        return vals;
+      }
+
+      btnCopyHtml.addEventListener("click", function () {
+        const vals = validateBeforeCopy();
+        if (!vals) return;
+        const html = buildSignatureHtml(vals);
+        copyTextWithFallback(html)
+          .then(function () {
+            showToast("Código HTML copiado! Agora abra o ícone <> (Código fonte) no Webmail, cole (Ctrl+V) e clique em Ok.", "success");
+          })
+          .catch(function () {
+            showToast("Não foi possível copiar automaticamente. Abra 'Visualizar código HTML gerado' abaixo e copie com Ctrl+C.", "warn");
+          });
+      });
+
+      btnCopyRich.addEventListener("click", function () {
+        const vals = validateBeforeCopy();
+        if (!vals) return;
+        const html = buildSignatureHtml(vals);
+        const plain = vals.name + "\n" + vals.sector + "\n" + SITE_LABEL + "\nTelefone: " + vals.phone + (vals.phone2 ? " | " + vals.phone2 : "");
+
+        if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+          const item = new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([plain], { type: "text/plain" })
+          });
+          navigator.clipboard.write([item])
+            .then(function () {
+              showToast("Assinatura visual copiada! Basta colar (Ctrl+V) diretamente no Outlook ou editor de e-mail.", "success");
+            })
+            .catch(function () {
+              copyRichFallback();
+            });
+        } else {
+          copyRichFallback();
+        }
+
+        function copyRichFallback() {
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(previewStage);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            const ok = document.execCommand("copy");
+            sel.removeAllRanges();
+            if (ok) {
+              showToast("Assinatura visual copiada! Basta colar (Ctrl+V) diretamente no Outlook ou editor de e-mail.", "success");
+            } else {
+              showToast("Use o botão 'Copiar Código HTML (para Webmail)' para colar no ícone <> Código fonte.", "warn");
+            }
+          } catch (err) {
+            showToast("Use o botão 'Copiar Código HTML (para Webmail)' para colar no ícone <> Código fonte.", "warn");
+          }
+        }
+      });
+
+      inpPhone.addEventListener("input", function () {
+        inpPhone.value = formatPhoneBR(inpPhone.value);
+        render();
+      });
+
+      inpPhone2.addEventListener("input", function () {
+        inpPhone2.value = formatPhoneBR(inpPhone2.value);
+        render();
+      });
+
+      inpName.addEventListener("input", render);
+      inpSector.addEventListener("input", render);
+
+      chkPhone2.addEventListener("change", function () {
+        fieldPhone2.classList.toggle("hidden", !chkPhone2.checked);
+        if (chkPhone2.checked) inpPhone2.focus();
+        render();
+      });
+
+      btnPrefix.addEventListener("click", function () {
+        inpPhone.value = "(35) 3529-";
+        inpPhone.focus();
+        render();
+      });
+
+      btnClear.addEventListener("click", function () {
+        inpName.value = "";
+        inpSector.value = "";
+        inpPhone.value = "";
+        inpPhone2.value = "";
+        chkPhone2.checked = false;
+        fieldPhone2.classList.add("hidden");
+        toast.className = "toast";
+        inpName.focus();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
