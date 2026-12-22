@@ -1272,11 +1272,141 @@ function renderAnalysisBox(analysis) {
   switchDraftMode(state.activeDraftMode);
 }
 
+function formatDraftPreviewHtml(rawText) {
+  if (!rawText) return '<p style="color:#64748b;margin:0;">Nenhum texto para pré-visualizar.</p>';
+  const esc = (s) =>
+    String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  const inline = (line) => {
+    const codes = [];
+    let out = line.replace(/`([^`\n]+)`/g, (_, c) => {
+      const i = codes.length;
+      codes.push(
+        `<code style="background:#f1f5f9;border:1px solid #d2e3dc;border-radius:4px;padding:1px 5px;font-family:Consolas,monospace;font-size:92%;color:#0f4c43;">${c}</code>`
+      );
+      return `\u0000C${i}\u0000`;
+    });
+    const links = [];
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi, (_, lbl, url) => {
+      const i = links.length;
+      links.push(`<a href="${url}" target="_blank" rel="noopener" style="color:#007a52;text-decoration:underline;">${lbl}</a>`);
+      return `\u0000L${i}\u0000`;
+    });
+    out = out.replace(/(https?:\/\/[^\s<>"']+?)([.,;:!?)\]]*(?=\s|$))/gi, (_, url, trail) => {
+      const i = links.length;
+      links.push(`<a href="${url}" target="_blank" rel="noopener" style="color:#007a52;text-decoration:underline;">${url}</a>`);
+      return `\u0000L${i}\u0000${trail}`;
+    });
+    out = out.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[\s(„"'])\*([^*\s][^*\n]*?[^*\s]|[^*\s])\*(?=[\s.,;:!?)"']|$)/g, "$1<em>$2</em>");
+    out = out.replace(/\u0000L(\d+)\u0000/g, (_, i) => links[Number(i)] || "");
+    out = out.replace(/\u0000C(\d+)\u0000/g, (_, i) => codes[Number(i)] || "");
+    return out;
+  };
+
+  const fences = [];
+  const norm = String(rawText)
+    .replace(/\r\n/g, "\n")
+    .trim()
+    .replace(/```(?:[a-zA-Z0-9_-]+)?\n([\s\S]*?)```/g, (_, c) => {
+      const i = fences.length;
+      fences.push(
+        `<pre style="background:#f4f7f6;border:1px solid #d2e3dc;border-radius:6px;padding:8px 10px;margin:6px 0 10px 0;font-family:Consolas,monospace;font-size:11px;white-space:pre-wrap;"><code>${esc(c.trimEnd())}</code></pre>`
+      );
+      return `\n\u0000F${i}\u0000\n`;
+    });
+
+  const blocks = [];
+  let para = [];
+  let listType = null;
+  let items = [];
+  const flushPara = () => {
+    if (para.length) {
+      blocks.push(`<p style="margin:0 0 8px 0;line-height:1.55;">${para.join("<br>")}</p>`);
+      para = [];
+    }
+  };
+  const flushList = () => {
+    if (items.length && listType) {
+      blocks.push(
+        `<${listType} style="margin:4px 0 10px 0;padding-left:20px;list-style-type:${listType === "ol" ? "decimal" : "disc"};">${items
+          .map((it) => `<li style="margin-bottom:5px;line-height:1.5;">${it}</li>`)
+          .join("")}</${listType}>`
+      );
+      items = [];
+      listType = null;
+    }
+  };
+
+  for (const rawLine of norm.split("\n")) {
+    const t = rawLine.trim();
+    if (!t) {
+      flushPara();
+      flushList();
+      continue;
+    }
+    const fm = t.match(/^\u0000F(\d+)\u0000$/);
+    if (fm) {
+      flushPara();
+      flushList();
+      blocks.push(fences[Number(fm[1])] || "");
+      continue;
+    }
+    const ol = t.match(/^\d+\.\s+(.+)$/);
+    if (ol) {
+      flushPara();
+      if (listType && listType !== "ol") flushList();
+      listType = "ol";
+      items.push(inline(esc(ol[1])));
+      continue;
+    }
+    const ul = t.match(/^[-*•]\s+(.+)$/);
+    if (ul) {
+      flushPara();
+      if (listType && listType !== "ul") flushList();
+      listType = "ul";
+      items.push(inline(esc(ul[1])));
+      continue;
+    }
+    flushList();
+    para.push(inline(esc(t)));
+  }
+  flushPara();
+  flushList();
+  return blocks.join("");
+}
+
+function toggleDraftPreview(forceMode) {
+  const ta = document.getElementById("draft-textarea");
+  const box = document.getElementById("draft-preview-box");
+  const icon = document.getElementById("draft-preview-icon");
+  const label = document.getElementById("draft-preview-label");
+  if (!ta || !box) return;
+
+  const showPreview = typeof forceMode === "boolean" ? forceMode : box.classList.contains("hidden");
+  if (showPreview) {
+    box.innerHTML = formatDraftPreviewHtml(ta.value);
+    ta.classList.add("hidden");
+    box.classList.remove("hidden");
+    if (icon) icon.textContent = "edit";
+    if (label) label.textContent = "Editar Texto";
+  } else {
+    box.classList.add("hidden");
+    ta.classList.remove("hidden");
+    if (icon) icon.textContent = "visibility";
+    if (label) label.textContent = "Pré-visualizar GLPI";
+  }
+}
+
 function switchDraftMode(mode) {
   state.activeDraftMode = mode;
   const pubBtn = document.getElementById("draft-tab-public");
   const privBtn = document.getElementById("draft-tab-private");
   const textarea = document.getElementById("draft-textarea");
+  const previewBox = document.getElementById("draft-preview-box");
 
   const analysis = state.analyses[String(state.selectedTicketId)];
   if (!analysis) return;
@@ -1294,13 +1424,42 @@ function switchDraftMode(mode) {
       "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium";
     textarea.value = analysis.private_note_draft || "";
   }
+  if (previewBox && !previewBox.classList.contains("hidden")) {
+    previewBox.innerHTML = formatDraftPreviewHtml(textarea.value);
+  }
 }
 
 async function copyActiveDraft() {
   const text = document.getElementById("draft-textarea").value;
   if (!text) return;
-  await navigator.clipboard.writeText(text);
-  showToast("Texto copiado para a área de transferência.");
+  const html = formatDraftPreviewHtml(text);
+  const cleanPlain = text
+    .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
+    .replace(/`([^`\n]+)`/g, "$1");
+  try {
+    if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([cleanPlain], { type: "text/plain" }),
+        }),
+      ]);
+    } else if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(cleanPlain);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = cleanPlain;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast("Texto formatado copiado para a área de transferência!");
+  } catch {
+    showToast("Não foi possível copiar automaticamente.", "error");
+  }
 }
 
 async function sendFollowupToGLPI(isPrivate) {

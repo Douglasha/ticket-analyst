@@ -418,6 +418,9 @@ Este arquivo garante que qualquer sessão do **Antigravity** (seja no Desktop ou
    - Em toda análise de chamado solicitada no chat do Antigravity, além do estudo técnico aprofundado, deve ser fornecido um bloco padronizado: `📋 Diretriz para o campo Orientar IA` (texto conciso, direto e otimizado para a LLM local).
    - O analista copia e cola a diretriz na caixa expansível `#custom-instruction-input` no Ticket Analyst e clica em **Aplicar**.
    - O motor de IA (`src/aiAnalyst.js`) trata a instrução com prioridade máxima, interpreta comandos de negação (`"Não solicite HopToDesk"`, `"Sem perguntas"`, `"Classifique como COMPLETO"`, `"Confirme na resposta pública que..."`) e grava o resultado homologado em `data/learned_feedback.json`, garantindo que os próximos chamados semelhantes já nasçam sabendo a regra automaticamente.
+6. **Formatação Rica HTML para Acompanhamentos no GLPI (`formatFollowupHtmlForGlpi` + Pré-visualização GLPI):**
+   - Ao enviar respostas públicas ou notas privadas (`ITILFollowup`) para o GLPI em `src/glpiClient.js`, o texto em Markdown gerado pela IA/analista é automaticamente convertido para **HTML rico compatível com o GLPI 11 e e-mails SMTP** (parágrafos `<p>` espaçados, negrito `<strong>`, itálico `<em>`, listas nativas `<ol>`/`<ul>`, badges `<code>` estilizados, blocos `<pre><code>` para SQL em notas privadas, links `<a>` clicáveis em verde Unimed e escape seguro contra XSS) — eliminando asteriscos `**` e crases `` ` `` crus na linha do tempo do GLPI.
+   - Na interface (`static/index.html` e `static/app.js`), o botão **`Pré-visualizar GLPI`** permite conferir em 1 clique exatamente como o andamento será exibido ao solicitante antes do envio, e o botão **`Copiar`** copia HTML rico + texto limpo sem marcações Markdown cruas.
 
 
 

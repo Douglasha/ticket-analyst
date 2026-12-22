@@ -44,6 +44,170 @@ export function cleanGlpiHtml(rawText) {
   return text.trim();
 }
 
+function escapeHtmlBasic(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatInlineMarkdownForGlpi(escapedLine) {
+  const codeTokens = [];
+  let line = escapedLine.replace(/`([^`\n]+)`/g, (_, code) => {
+    const idx = codeTokens.length;
+    codeTokens.push(
+      `<code style="background-color: #f1f5f9; border: 1px solid #d2e3dc; border-radius: 4px; padding: 1px 5px; font-family: Consolas, 'Courier New', monospace; font-size: 92%; color: #0f4c43;">${code}</code>`
+    );
+    return `\u0000CODE${idx}\u0000`;
+  });
+
+  // Links markdown [texto](https://...)
+  const linkTokens = [];
+  line = line.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi, (_, label, url) => {
+    const idx = linkTokens.length;
+    linkTokens.push(
+      `<a href="${url}" target="_blank" rel="noopener" style="color: #007a52; text-decoration: underline;">${label}</a>`
+    );
+    return `\u0000LINK${idx}\u0000`;
+  });
+
+  // URLs livres http(s)://...
+  line = line.replace(/(https?:\/\/[^\s<>"']+?)([.,;:!?)\]]*(?=\s|$))/gi, (_, url, trail) => {
+    const idx = linkTokens.length;
+    linkTokens.push(
+      `<a href="${url}" target="_blank" rel="noopener" style="color: #007a52; text-decoration: underline;">${url}</a>`
+    );
+    return `\u0000LINK${idx}\u0000${trail}`;
+  });
+
+  // Negrito **texto**
+  line = line.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+  // Itálico *texto* (sem capturar multiplicações ou asteriscos soltos com espaço)
+  line = line.replace(/(^|[\s(„"'])\*([^*\s][^*\n]*?[^*\s]|[^*\s])\*(?=[\s.,;:!?)"']|$)/g, "$1<em>$2</em>");
+
+  line = line.replace(/\u0000LINK(\d+)\u0000/g, (_, i) => linkTokens[Number(i)] || "");
+  line = line.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)] || "");
+  return line;
+}
+
+export function formatFollowupHtmlForGlpi(rawText) {
+  if (!rawText) return "";
+  const normalized = String(rawText).replace(/\r\n/g, "\n").trim();
+  if (!normalized) return "";
+
+  // Protege blocos de código cercados (``` ... ```)
+  const fencedBlocks = [];
+  const withPlaceholders = normalized.replace(/```(?:[a-zA-Z0-9_-]+)?\n([\s\S]*?)```/g, (_, code) => {
+    const idx = fencedBlocks.length;
+    fencedBlocks.push(
+      `<pre style="background-color: #f4f7f6; border: 1px solid #d2e3dc; border-radius: 6px; padding: 10px 12px; margin: 8px 0 12px 0; font-family: Consolas, 'Courier New', monospace; font-size: 12px; line-height: 1.45; color: #1e293b; overflow-x: auto; white-space: pre-wrap;"><code>${escapeHtmlBasic(code.trimEnd())}</code></pre>`
+    );
+    return `\n\u0000FENCE${idx}\u0000\n`;
+  });
+
+  const lines = withPlaceholders.split("\n");
+  const blocks = [];
+  let paraLines = [];
+  let listType = null; // "ol" | "ul"
+  let listItems = [];
+  let quoteLines = [];
+
+  const flushParagraph = () => {
+    if (paraLines.length > 0) {
+      blocks.push(
+        `<p style="margin: 0 0 10px 0; line-height: 1.55;">${paraLines.join("<br>")}</p>`
+      );
+      paraLines = [];
+    }
+  };
+  const flushList = () => {
+    if (listItems.length > 0 && listType) {
+      const tag = listType;
+      const itemsHtml = listItems
+        .map((item) => `<li style="margin-bottom: 6px; line-height: 1.55;">${item}</li>`)
+        .join("");
+      blocks.push(
+        `<${tag} style="margin: 4px 0 12px 0; padding-left: 22px;">${itemsHtml}</${tag}>`
+      );
+      listItems = [];
+      listType = null;
+    }
+  };
+  const flushQuote = () => {
+    if (quoteLines.length > 0) {
+      blocks.push(
+        `<blockquote style="margin: 8px 0 12px 0; padding: 8px 12px; border-left: 3px solid #007a52; background-color: #f4f7f6; color: #334155;">${quoteLines.join("<br>")}</blockquote>`
+      );
+      quoteLines = [];
+    }
+  };
+  const flushAll = () => {
+    flushParagraph();
+    flushList();
+    flushQuote();
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushAll();
+      continue;
+    }
+
+    const fenceMatch = trimmed.match(/^\u0000FENCE(\d+)\u0000$/);
+    if (fenceMatch) {
+      flushAll();
+      blocks.push(fencedBlocks[Number(fenceMatch[1])] || "");
+      continue;
+    }
+
+    const headingMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
+    if (headingMatch) {
+      flushAll();
+      blocks.push(
+        `<p style="margin: 12px 0 6px 0; font-weight: 700; color: #123b31; font-size: 14px;">${formatInlineMarkdownForGlpi(escapeHtmlBasic(headingMatch[1]))}</p>`
+      );
+      continue;
+    }
+
+    const quoteMatch = trimmed.match(/^>\s?(.*)$/);
+    if (quoteMatch) {
+      flushParagraph();
+      flushList();
+      quoteLines.push(formatInlineMarkdownForGlpi(escapeHtmlBasic(quoteMatch[1])));
+      continue;
+    }
+
+    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    if (olMatch) {
+      flushParagraph();
+      flushQuote();
+      if (listType && listType !== "ol") flushList();
+      listType = "ol";
+      listItems.push(formatInlineMarkdownForGlpi(escapeHtmlBasic(olMatch[1])));
+      continue;
+    }
+
+    const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+    if (ulMatch) {
+      flushParagraph();
+      flushQuote();
+      if (listType && listType !== "ul") flushList();
+      listType = "ul";
+      listItems.push(formatInlineMarkdownForGlpi(escapeHtmlBasic(ulMatch[1])));
+      continue;
+    }
+
+    flushList();
+    flushQuote();
+    paraLines.push(formatInlineMarkdownForGlpi(escapeHtmlBasic(trimmed)));
+  }
+
+  flushAll();
+  return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13.5px; color: #1e293b; line-height: 1.55;">${blocks.join("")}</div>`;
+}
+
 export const DEMO_TICKETS = [
   {
     id: 10482,
@@ -897,11 +1061,12 @@ export class GLPIClient {
     const sessionToken = await this._initSession();
     const headers = this._authHeaders(sessionToken);
     try {
+      const formattedHtml = formatFollowupHtmlForGlpi(content);
       const payload = {
         input: {
           itemtype: "Ticket",
           items_id: idNum,
-          content: content.replace(/\n/g, "<br>"),
+          content: formattedHtml,
           is_private: isPrivate ? 1 : 0,
         },
       };
