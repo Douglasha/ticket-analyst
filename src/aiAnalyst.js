@@ -2656,6 +2656,113 @@ export class AIAnalyst {
         `[PB-UNI-89 / KB #113] Validar todos os cadastros do beneficiário como Pós-pagamento e avisar ${formattedRequester} (${sectorName}) para refaturar o custo operacional e conferir a nova geração do PTU A500 como POS.`
       ];
     } else if (
+      (/\b(ticket\.form\.php|ticket\.from\.php|acesso\s+ao\s+conte[uú]do\s+do\s+chamado|acesso\s+ao\s+chamado|visualizar\s+(?:o\s+)?chamado|incluir\s+como\s+observador|adicionar\s+como\s+observador|colocar\s+como\s+observador|permiss[aã]o\s+(?:para\s+)?(?:ver|acessar|visualizar)\s+(?:o\s+)?chamado)\b/i.test(
+        normAll
+      ) ||
+        (/\bglpi\b/i.test(normAll) &&
+          /\b(acesso|permiss[aã]o|observador|visualizar)\b/i.test(normAll) &&
+          /\b(chamado\s+#?\d+|conte[uú]do\s+do\s+chamado|id=\d+)\b/i.test(normAll))) &&
+      !/\b(formcreator|criar\s+formul[aá]rio|etiqueta|etiquetas|upload|anexo|tipo\s+de\s+arquivo\s+n[aã]o\s+permitido|smartfilters|tecmonitor|agent\s*mobile)\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Acessos, Permissões e Contas (GLPI — Visualização e Inclusão como Observador em Chamado Existente)";
+      suggestedCategory = "T.I > ST > Acesso e Permissões";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Solicitação de acesso/visualização de chamado existente no GLPI, cujo controle ocorre por inclusão de usuário ou grupo como Observador no chamado de destino (não por computador).";
+
+      const rawTextGlpi = `${ticket.content || ""} ${ticket.title || ""}`;
+      const hasUrlTypo = /ticket\.from\.php/i.test(rawTextGlpi);
+      const urlIdMatch = rawTextGlpi.match(/ticket\.f(?:or|ro)m\.php\?id=(\d+)/i);
+      const textIdMatch = rawTextGlpi.match(/\bchamado\s*#?(\d{4,7})\b/i);
+      const referencedId = urlIdMatch
+        ? urlIdMatch[1]
+        : textIdMatch && Number(textIdMatch[1]) !== Number(ticket.id)
+        ? textIdMatch[1]
+        : "";
+      const isIdOutOfRange = Boolean(referencedId && (referencedId.length > 5 || Number(referencedId) > 99999));
+      const askedForComputer = /\b(para\s+o\s+computador|no\s+computador|na\s+m[aá]quina|desse\s+computador)\b/i.test(normAll);
+
+      const needsClarification = hasUrlTypo || !referencedId || isIdOutOfRange || askedForComputer;
+
+      const missingItems = [];
+      if (!referencedId || isIdOutOfRange || hasUrlTypo) {
+        missingItems.push(
+          referencedId
+            ? `Confirmar o número exato de 5 dígitos do chamado no GLPI (o link/ID informado '${referencedId}'${hasUrlTypo ? " em 'ticket.from.php'" : ""} não corresponde a um chamado válido)`
+            : "Número exato do chamado no GLPI que precisa ser visualizado"
+        );
+      }
+      if (askedForComputer) {
+        missingItems.push(
+          "Usuários (nome completo ou login no GLPI) que precisam ser incluídos como Observadores no chamado (a permissão no GLPI é por usuário/grupo, não por computador)"
+        );
+      }
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita liberação de acesso para visualizar o conteúdo de um chamado existente no **GLPI**` +
+        (referencedId ? ` (referenciando o ID \`${referencedId}\`${hasUrlTypo ? " com erro de digitação `ticket.from.php`" : ""})` : "") +
+        `. No GLPI, o acesso a um chamado é controlado pela inclusão do usuário (ou grupo) como **Observador** no chamado de destino (mediante ciência do solicitante/setor responsável), e nunca por computador.` +
+        (isIdOutOfRange ? ` Além disso, o ID \`${referencedId}\` possui ${referencedId.length} dígitos e não existe na base atual (5 dígitos).` : "");
+
+      sufficiencyStatus = needsClarification ? "parcial" : "completo";
+      missingInfo = needsClarification ? missingItems : [];
+
+      if (needsClarification) {
+        const bullets = [];
+        let idx = 1;
+        if (hasUrlTypo || isIdOutOfRange || !referencedId) {
+          if (hasUrlTypo && isIdOutOfRange) {
+            bullets.push(
+              `${idx++}. **Número correto do chamado:** o link informado contém um erro de digitação (\`ticket.from.php\` em vez de \`ticket.form.php\`) e o número **${referencedId}** (${referencedId.length} dígitos) não existe no sistema (hoje os chamados possuem 5 dígitos). Você poderia confirmar o **número exato do chamado**?`
+            );
+          } else if (isIdOutOfRange) {
+            bullets.push(
+              `${idx++}. **Número correto do chamado:** o número **${referencedId}** (${referencedId.length} dígitos) não corresponde a um chamado existente no GLPI (os chamados possuem 5 dígitos). Você poderia confirmar o **número exato**?`
+            );
+          } else if (hasUrlTypo) {
+            bullets.push(
+              `${idx++}. **Confirmação do link/número:** o endereço informado veio com \`ticket.from.php\` (o correto é \`ticket.form.php\`). Você poderia confirmar se o chamado desejado é mesmo o **#${referencedId}**?`
+            );
+          } else {
+            bullets.push(
+              `${idx++}. **Número do chamado:** qual é o **número exato do chamado** no GLPI que você precisa acessar?`
+            );
+          }
+        }
+        if (askedForComputer) {
+          bullets.push(
+            `${idx++}. **Usuários para inclusão como Observadores:** no GLPI, a permissão de visualização não é liberada por computador, mas sim pelos **usuários (ou grupo)** incluídos como **Observadores** dentro do chamado. Quais colaboradores precisam ter acesso (além do seu usuário${ticket.requester_login ? ` \`${ticket.requester_login}\`` : ""})? Lembrando que a inclusão requer a ciência/autorização do solicitante ou setor responsável pelo chamado.`
+          );
+        }
+
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente à liberação de acesso ao conteúdo de um chamado no **GLPI**.\n\n` +
+          `Para darmos sequência corretamente, precisamos confirmar os detalhes abaixo:\n` +
+          `${bullets.join("\n")}\n\n` +
+          `Assim que nos confirmar essas informações por aqui, daremos sequência imediata!\n\n` +
+          `Permanecemos à disposição!`;
+      } else {
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente à inclusão como **Observador** para visualização do chamado **#${referencedId}** no **GLPI**.\n\n` +
+          `Nossa equipe já está validando o chamado e o vínculo de permissão (observando a ciência do solicitante/setor responsável pelo chamado) para liberar o acesso ao usuário informado.\n\n` +
+          `Assim que a inclusão for concluída, confirmaremos por aqui!\n\n` +
+          `Permanecemos à disposição!`;
+      }
+
+      customResolutionSteps = [
+        `[PB-UNI-90] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões' (ID 75).`,
+        referencedId && (hasUrlTypo || isIdOutOfRange)
+          ? `[PB-UNI-90] Aguardar a confirmação por ${formattedRequester} do número válido de 5 dígitos do chamado (o link informado trouxe '${referencedId}'${hasUrlTypo ? " com 'ticket.from.php'" : ""}, inexistente no GLPI).`
+          : `[PB-UNI-90] Localizar o chamado #${referencedId || "<ID>"} no GLPI e verificar quem é o requerente e o grupo técnico/setor responsável.`,
+        `[PB-UNI-90] Confirmar a autorização/ciência do solicitante ou setor responsável pelo chamado de destino (sigilo intersetorial / LGPD) antes de conceder acesso a terceiros.`,
+        `[PB-UNI-90] Incluir o(s) usuário(s) confirmado(s) (ex.: ${ticket.requester_login || formattedRequester}) ou o grupo correspondente no campo 'Observadores' do chamado de destino (nunca por computador) e validar o acesso.`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(

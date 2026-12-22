@@ -3333,5 +3333,35 @@
       "[PB-UNI-89 / KB #113] Confirmar em todos os cadastros do beneficiário que o tipo ficou como Pós-pagamento e orientar o Faturamento a refaturar o custo operacional e validar a geração do PTU A500 como POS."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à divergência do tipo de contratação na geração do **PTU Cobrança/Utilização (A500)** no **HRP Unimed**.\n\nNossa equipe de Banco de Dados já está realizando o ajuste cadastral nos registros do beneficiário conforme o parecer técnico da Federação.\n\nAssim que a atualização for concluída, confirmaremos por aqui para que o setor possa conferir os cadastros, refaturar o custo operacional e validar a nova geração do arquivo A500!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-90",
+    "domain": "Acessos, Permissões e Contas (GLPI — Visualização e Inclusão como Observador em Chamado Existente)",
+    "title": "Liberação de Acesso / Inclusão como Observador em Chamado Existente no GLPI",
+    "keywords": [
+      "acesso ao conteudo do chamado",
+      "acesso ao conteúdo do chamado",
+      "acesso ao chamado",
+      "visualizar o chamado",
+      "incluir como observador",
+      "adicionar como observador",
+      "colocar como observador",
+      "ticket.form.php",
+      "ticket.from.php",
+      "glpi",
+      "liberacao de acesso chamado"
+    ],
+    "symptoms": "Colaborador solicita liberação de acesso para visualizar o conteúdo de um chamado existente no GLPI (enviando link ticket.form.php?id=... ou número do chamado) — frequentemente solicitando acesso 'para um computador' ou enviando URL/ID com erro de digitação (ex.: Katia Ferreira — H UTI Adulto no chamado #45857 enviando ticket.from.php?id=410022). No GLPI, o acesso a um chamado é controlado por usuário/grupo vinculado como Requerente ou Observador no chamado de destino, não por computador.",
+    "required_info": [
+      "Número correto do chamado no GLPI (5 dígitos) caso o link/ID informado esteja incorreto ou ausente",
+      "Nome completo ou login dos usuários (ou setor) que devem ser incluídos como Observadores no chamado (mediante ciência do solicitante/setor responsável)"
+    ],
+    "resolution_steps": [
+      "[PB-UNI-90] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões' (ID 75).",
+      "[PB-UNI-90] Validar se o número do chamado referenciado existe no GLPI (atentar para erros de digitação na URL como 'ticket.from.php' em vez de 'ticket.form.php' ou dígitos extras no ID).",
+      "[PB-UNI-90] Lembrar que no GLPI a permissão de visualização de chamados é concedida por Usuário ou Grupo vinculado como Observador no chamado de destino (nunca por computador/estação).",
+      "[PB-UNI-90] Confirmar a autorização/ciência do solicitante ou setor responsável pelo chamado de destino (LGPD / sigilo intersetorial) e incluir o(s) usuário(s) ou grupo correspondente no campo 'Observadores' do chamado."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à liberação de acesso ao conteúdo de um chamado no **GLPI**.\n\nNo GLPI, a permissão para visualizar um chamado é vinculada aos **usuários (ou grupo)** adicionados como **Observadores** dentro daquele chamado — e não ao computador. Nossa equipe está validando o número do chamado e os usuários informados para realizar a inclusão como observador (mediante ciência do solicitante/setor responsável).\n\nAssim que concluirmos a verificação, retornaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]
