@@ -649,6 +649,22 @@ export class KnowledgeEngine {
         normTicket
       );
 
+    const isGlpiInternalAppEnhancement =
+      !isGlpiTicketAccessOrObserver &&
+      (/\b(painel\s+de\s+compras|monitor\s+de\s+sla|monitor\s+dos\s+t[eé]cnicos|tecmonitor|filtros\s+por\s+formul[aá]rio|smartfilters|agent\s*mobile|aplica[cç][oõ]es\s+unimed|notifica[cç][oõ]es\s+whatsapp\s+glpi|m[oó]dulo\s+de\s+reservas\s+glpi|plugin\s+d[eo]\s+glpi)\b/i.test(
+        normTicket
+      ) ||
+        (/\bglpi\b/i.test(normTicket) &&
+          /\b(painel|plugin|m[oó]dulo|reservas|filtro|coluna|exportar\s+csv|exporta[cç][aã]o|layout|interface|melhoria|homologa[cç][aã]o|base\s+de\s+teste|192\.168\.41\.127)\b/i.test(
+            normTicket
+          ) &&
+          /\b(criar\s+(?:um\s+)?filtro|novo\s+filtro|nova\s+coluna|adicionar\s+(?:um\s+)?filtro|melhoria|ajuste|ajustes\s+em\s+layout|interface|exportar|base\s+de\s+teste|homologa[cç][aã]o|painel|plugin)\b/i.test(
+            normTicket
+          ))) &&
+      !/\b(formcreator|criar\s+(?:um\s+)?formul[aá]rio|alterar\s+formul[aá]rio|inserir\s+documentos\s+no\s+formul[aá]rio|etiqueta|etiquetas\s+de\s+status|upload|tipo\s+de\s+arquivo\s+n[aã]o\s+permitido|eventos\s+e\s+presen[cç]as|agenda\s+oncologia|controle\s+de\s+contas|totem|painel\s+de\s+senha)\b/i.test(
+        normTicket
+      );
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1427,6 +1443,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-91 (Melhorias/Homologação em Aplicações/Plugins Internos do GLPI) quando não trata disso
+        if (
+          pb.id === "PB-UNI-91" &&
+          !isGlpiInternalAppEnhancement
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-16, PB-UNI-29, PB-UNI-32, PB-UNI-37, PB-UNI-62 e PB-UNI-76 quando o chamado trata de melhoria em aplicação/plugin do GLPI (PB-UNI-91)
+        if (
+          (pb.id === "PB-UNI-16" || pb.id === "PB-UNI-29" || pb.id === "PB-UNI-32" || pb.id === "PB-UNI-37" || pb.id === "PB-UNI-62" || pb.id === "PB-UNI-76") &&
+          isGlpiInternalAppEnhancement
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1809,6 +1839,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-90" &&
           isGlpiTicketAccessOrObserver
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-91" &&
+          isGlpiInternalAppEnhancement
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2549,9 +2585,9 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88), ajuste PTU A500 pessoacontrato (PB-UNI-89) ou acesso/observador em chamado GLPI (PB-UNI-90)
+        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88), ajuste PTU A500 pessoacontrato (PB-UNI-89), acesso/observador em chamado GLPI (PB-UNI-90) ou melhoria em aplicação/plugin do GLPI (PB-UNI-91)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;

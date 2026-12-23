@@ -3363,5 +3363,40 @@
       "[PB-UNI-90] Confirmar a autorização/ciência do solicitante ou setor responsável pelo chamado de destino (LGPD / sigilo intersetorial) e incluir o(s) usuário(s) ou grupo correspondente no campo 'Observadores' do chamado."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à liberação de acesso ao conteúdo de um chamado no **GLPI**.\n\nNo GLPI, a permissão para visualizar um chamado é vinculada aos **usuários (ou grupo)** adicionados como **Observadores** dentro daquele chamado — e não ao computador. Nossa equipe está validando o número do chamado e os usuários informados para realizar a inclusão como observador (mediante ciência do solicitante/setor responsável).\n\nAssim que concluirmos a verificação, retornaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-91",
+    "domain": "Desenvolvimento e Qualidade (GLPI — Melhorias, Filtros, Ajustes e Homologação em Aplicações / Plugins Internos)",
+    "title": "Melhorias, Novos Filtros, Ajustes de Interface e Homologação em Aplicações / Plugins Internos do GLPI (Aplicações Unimed)",
+    "keywords": [
+      "aplicacoes unimed",
+      "aplicações unimed",
+      "painel de compras",
+      "monitor de sla",
+      "monitor dos tecnicos",
+      "monitor dos técnicos",
+      "filtros por formulario",
+      "filtros por formulário",
+      "agent mobile",
+      "reservas glpi",
+      "notificacoes whatsapp",
+      "notificações whatsapp",
+      "plugin glpi",
+      "painel no glpi",
+      "ajustes em layout/interface",
+      "base de teste",
+      "192.168.41.127"
+    ],
+    "symptoms": "Colaborador ou setor interno solicita melhoria funcional, novo filtro, nova coluna, exportação CSV/planilha ou ajuste de interface em qualquer aplicação ou plugin interno disponibilizado dentro do GLPI (menu Aplicações Unimed — como Painel de Compras, Monitor de SLA, Monitor dos Técnicos, Filtros por Formulário, Agent Mobile, Reservas, Notificações WhatsApp, etc.), ou validação/homologação de versão entregue na base de teste (http://192.168.41.127) antes da publicação em produção (192.168.41.125).",
+    "required_info": [
+      "Descrição objetiva da melhoria desejada (filtro, coluna, indicador, exportação ou comportamento esperado) quando não especificada no chamado"
+    ],
+    "resolution_steps": [
+      "[PB-UNI-91] Manter ou reclassificar a categoria no GLPI em 'T.I > DV > Desenvolvimento > Ajustes em layout/interface' (ID 122) para evoluções em plugins/aplicações existentes, ou 'T.I > DV > Desenvolvimento > Novas aplicações' (ID 120) quando envolver módulo novo.",
+      "[PB-UNI-91] Levantar os campos/filtros/colunas/exportações solicitados na aplicação interna do GLPI (Aplicações Unimed) e implementar a evolução de forma versionada no repositório do plugin.",
+      "[PB-UNI-91] Implantar a nova versão primeiro na base de testes/homologação do GLPI (http://192.168.41.127) e acionar o solicitante para realizar testes funcionais (filtros, indicadores, busca rápida e exportação CSV/relatórios), mantendo o chamado Pendente aguardando aceite.",
+      "[PB-UNI-91] Após validação e aprovação do setor solicitante na base de homologação (192.168.41.127), promover a atualização para o ambiente de produção do GLPI (192.168.41.125) e encerrar o chamado."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação de melhoria na aplicação interna do **GLPI**.\n\nNossa equipe de Desenvolvimento já está analisando os detalhes informados para implementar o ajuste e disponibilizá-lo primeiro em nossa **base de testes (`http://192.168.41.127`)** para que você possa validar antes de liberarmos em produção.\n\nAssim que a atualização estiver pronta para testes, avisaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

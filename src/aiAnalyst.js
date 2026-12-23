@@ -2763,6 +2763,114 @@ export class AIAnalyst {
         `[PB-UNI-90] Incluir o(s) usuário(s) confirmado(s) (ex.: ${ticket.requester_login || formattedRequester}) ou o grupo correspondente no campo 'Observadores' do chamado de destino (nunca por computador) e validar o acesso.`
       ];
     } else if (
+      (/\b(painel\s+de\s+compras|monitor\s+de\s+sla|monitor\s+dos\s+t[eé]cnicos|tecmonitor|filtros\s+por\s+formul[aá]rio|smartfilters|agent\s*mobile|aplica[cç][oõ]es\s+unimed|notifica[cç][oõ]es\s+whatsapp\s+glpi|m[oó]dulo\s+de\s+reservas\s+glpi|plugin\s+d[eo]\s+glpi)\b/i.test(
+        normAll
+      ) ||
+        (/\bglpi\b/i.test(normAll) &&
+          /\b(painel|plugin|m[oó]dulo|reservas|filtro|coluna|exportar\s+csv|exporta[cç][aã]o|layout|interface|melhoria|homologa[cç][aã]o|base\s+de\s+teste|192\.168\.41\.127)\b/i.test(
+            normAll
+          ) &&
+          /\b(criar\s+(?:um\s+)?filtro|novo\s+filtro|nova\s+coluna|adicionar\s+(?:um\s+)?filtro|melhoria|ajuste|ajustes\s+em\s+layout|interface|exportar|base\s+de\s+teste|homologa[cç][aã]o|painel|plugin)\b/i.test(
+            normAll
+          ))) &&
+      !/\b(formcreator|criar\s+(?:um\s+)?formul[aá]rio|alterar\s+formul[aá]rio|inserir\s+documentos\s+no\s+formul[aá]rio|etiqueta|etiquetas\s+de\s+status|upload|tipo\s+de\s+arquivo\s+n[aã]o\s+permitido|eventos\s+e\s+presen[cç]as|agenda\s+oncologia|controle\s+de\s+contas|totem|painel\s+de\s+senha)\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Desenvolvimento e Qualidade (GLPI — Melhorias, Filtros e Homologação em Aplicações / Plugins Internos)";
+      suggestedCategory = /\b(nova\s+aplica[cç][aã]o|novo\s+m[oó]dulo|novo\s+painel|criar\s+um\s+painel)\b/i.test(normAll)
+        ? "T.I > DV > Desenvolvimento > Novas aplicações"
+        : "T.I > DV > Desenvolvimento > Ajustes em layout/interface";
+      realUrgency = ticket.urgency_label || "Baixa";
+      urgencyReason =
+        "Solicitação de evolução funcional, novo filtro, ajuste de interface ou homologação em aplicação/plugin interno do GLPI (Aplicações Unimed).";
+
+      // Catálogo dinâmico das aplicações/plugins internos no GLPI (Aplicações Unimed)
+      const glpiAppsCatalog = [
+        { label: "Painel de Compras", regex: /\bpainel\s+de\s+compras\b/i },
+        { label: "Monitor de SLA", regex: /\bmonitor\s+de\s+sla\b/i },
+        { label: "Monitor dos Técnicos", regex: /\b(monitor\s+dos\s+t[eé]cnicos|tecmonitor)\b/i },
+        { label: "Filtros por Formulário", regex: /\b(filtros\s+por\s+formul[aá]rio|smartfilters)\b/i },
+        { label: "Agent Mobile", regex: /\bagent\s*mobile\b/i },
+        { label: "Notificações WhatsApp", regex: /\bnotifica[cç][oõ]es\s+whatsapp\b/i },
+        { label: "Reservas", regex: /\b(m[oó]dulo\s+de\s+)?reservas\b/i },
+        { label: "Gerador de Assinatura de E-mail", regex: /\bass\.?\s*e-?mail\b/i }
+      ];
+
+      const rawAllGlpiApp = [
+        ticket.title || "",
+        ticket.content || "",
+        ...(Array.isArray(ticket.followups) ? ticket.followups.map((f) => f.content || "") : [])
+      ].join("\n");
+      const normAllWithFollowups = normalizeText(rawAllGlpiApp);
+
+      const matchedApp = glpiAppsCatalog.find((app) => app.regex.test(rawAllGlpiApp));
+      const appLabel = matchedApp ? `**${matchedApp.label}**` : "aplicação interna do **GLPI**";
+      const appPlain = matchedApp ? matchedApp.label : "Aplicação interna do GLPI (Aplicações Unimed)";
+
+      const readyForHomologation =
+        /\b(192\.168\.41\.127|base\s+de\s+teste|ambiente\s+de\s+teste|homologa[cç][aã]o|j[aá]\s+implementamos|disponibilizamos\s+na\s+base)\b/i.test(
+          normAllWithFollowups
+        );
+
+      const hasClearScope =
+        readyForHomologation ||
+        /\b(filtro|coluna|exportar|exporta[cç][aã]o|planilha|csv|indicador|indicadores|unidade\s+de\s+destino|localiza[cç][aã]o|bot[aã]o|gr[aá]fico|campo|regra|ordenar|busca|alerta|relat[oó]rio)\b/i.test(
+          normAllWithFollowups
+        ) ||
+        Boolean(ticket.has_attachments || (ticket.documents && ticket.documents.length > 0));
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita melhoria/evolução funcional no módulo ${appLabel} dentro do **GLPI** (*Aplicações Unimed*). ` +
+        (readyForHomologation
+          ? `A melhoria já foi implementada e disponibilizada na **base de testes (` + "`http://192.168.41.127`" + `)** para validação funcional pelo setor antes da promoção para o ambiente de produção.`
+          : hasClearScope
+          ? `Os requisitos de melhoria (filtro/coluna/exportação/ajuste) constam descritos, permitindo avaliação técnica, desenvolvimento versionado e disponibilização na base de testes (\`192.168.41.127\`) para homologação junto ao setor.`
+          : `Necessário detalhar qual filtro, coluna, indicador ou ajuste de comportamento deseja implementar no módulo ${appLabel}.`);
+
+      sufficiencyStatus = hasClearScope ? "completo" : "parcial";
+      missingInfo = hasClearScope
+        ? []
+        : [
+            "Descrição objetiva da melhoria desejada (quais filtros, colunas, indicadores ou exportações precisam ser adicionados ou ajustados)",
+            "Exemplo prático da rotina ou relatório que a mudança busca otimizar"
+          ];
+
+      if (readyForHomologation) {
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `A melhoria solicitada para o módulo ${appLabel} (em **Aplicações Unimed** no GLPI) já foi implementada e disponibilizada em nossa **base de testes** para sua validação:\n` +
+          `- **Endereço da base de testes:** http://192.168.41.127\n` +
+          `- **Caminho:** menu lateral **Aplicações Unimed > ${appPlain}**\n\n` +
+          `Por gentileza, realize os testes das novas funcionalidades (filtros, exibição na tabela, indicadores e exportação) e nos informe por aqui se atende à necessidade ou se precisa de algum ajuste.\n\n` +
+          `Assim que você aprovar os testes na base de homologação, subiremos a atualização para o GLPI de produção!\n\n` +
+          `Permanecemos à disposição!`;
+      } else if (hasClearScope) {
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação de melhoria no módulo ${appLabel} do **GLPI**.\n\n` +
+          `Os detalhes enviados já foram compreendidos e nossa equipe de Desenvolvimento já está avaliando/implementando a evolução. Assim que estiver pronta, disponibilizaremos primeiro na nossa **base de testes (http://192.168.41.127)** para você validar antes de liberarmos em produção.\n\n` +
+          `Assim que estiver disponível para testes, avisaremos por aqui!\n\n` +
+          `Permanecemos à disposição!`;
+      } else {
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação de melhoria no módulo ${appLabel} do **GLPI**.\n\n` +
+          `Para que nossa equipe de Desenvolvimento possa planejar e implementar exatamente o que você precisa, você poderia nos detalhar:\n` +
+          `1. Quais **filtros, colunas, indicadores ou ajustes de tela** você gostaria de incluir/alterar?\n` +
+          `2. Caso envolva exportação (planilha/CSV) ou regras específicas de cálculo, qual o resultado esperado?\n\n` +
+          `Assim que nos enviar esses detalhes, daremos sequência ao desenvolvimento e disponibilizaremos na base de testes para sua validação!\n\n` +
+          `Permanecemos à disposição!`;
+      }
+
+      customResolutionSteps = [
+        `[PB-UNI-91] Manter/classificar a categoria do chamado em '${suggestedCategory}' (Desenvolvimento).`,
+        `[PB-UNI-91] Avaliar e implementar a melhoria versionada no plugin/aplicação '${appPlain}' (Aplicações Unimed no GLPI), garantindo compatibilidade com filtros, indicadores, busca rápida e exportação CSV/API quando aplicável.`,
+        `[PB-UNI-91] Disponibilizar a nova versão na base de testes/homologação do GLPI (http://192.168.41.127), manter o chamado Pendente e solicitar validação funcional por ${formattedRequester} (${sectorName}).`,
+        `[PB-UNI-91] Após o aceite do setor na homologação (192.168.41.127), promover a versão para o GLPI de produção (192.168.41.125) e concluir o chamado.`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(
