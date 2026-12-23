@@ -1272,7 +1272,25 @@ function renderAnalysisBox(analysis) {
   switchDraftMode(state.activeDraftMode);
 }
 
-function formatDraftPreviewHtml(rawText) {
+const AI_DISCLAIMER_PREVIEW_HTML =
+  '<div style="margin-top:12px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;line-height:1.45;">' +
+  "<em>Mensagem de triagem inicial assistida por um <strong>Agente de IA local</strong> da T.I. Unimed (processamento interno). " +
+  "Por ser gerada automaticamente, pode conter equívocos — caso alguma informação não corresponda à sua solicitação, " +
+  "basta responder por aqui para continuidade com um analista da equipe.</em>" +
+  "</div>";
+
+const AI_DISCLAIMER_PREVIEW_PLAIN =
+  "\n\n---\nMensagem de triagem inicial assistida por um Agente de IA local da T.I. Unimed (processamento interno). " +
+  "Por ser gerada automaticamente, pode conter equívocos — caso alguma informação não corresponda à sua solicitação, " +
+  "basta responder por aqui para continuidade com um analista da equipe.";
+
+function shouldIncludeAiDisclaimerInActiveDraft() {
+  const chk = document.getElementById("chk-include-ai-disclaimer");
+  const isPublic = state.activeDraftMode !== "private";
+  return Boolean(isPublic && (!chk || chk.checked));
+}
+
+function formatDraftPreviewHtml(rawText, includeDisclaimer = false) {
   if (!rawText) return '<p style="color:#64748b;margin:0;">Nenhum texto para pré-visualizar.</p>';
   const esc = (s) =>
     String(s)
@@ -1376,7 +1394,17 @@ function formatDraftPreviewHtml(rawText) {
   }
   flushPara();
   flushList();
-  return blocks.join("");
+  const alreadyHas = /agente de ia local/i.test(rawText);
+  const footer = includeDisclaimer && !alreadyHas ? AI_DISCLAIMER_PREVIEW_HTML : "";
+  return blocks.join("") + footer;
+}
+
+function refreshDraftPreviewIfOpen() {
+  const ta = document.getElementById("draft-textarea");
+  const box = document.getElementById("draft-preview-box");
+  if (ta && box && !box.classList.contains("hidden")) {
+    box.innerHTML = formatDraftPreviewHtml(ta.value, shouldIncludeAiDisclaimerInActiveDraft());
+  }
 }
 
 function toggleDraftPreview(forceMode) {
@@ -1388,7 +1416,7 @@ function toggleDraftPreview(forceMode) {
 
   const showPreview = typeof forceMode === "boolean" ? forceMode : box.classList.contains("hidden");
   if (showPreview) {
-    box.innerHTML = formatDraftPreviewHtml(ta.value);
+    box.innerHTML = formatDraftPreviewHtml(ta.value, shouldIncludeAiDisclaimerInActiveDraft());
     ta.classList.add("hidden");
     box.classList.remove("hidden");
     if (icon) icon.textContent = "edit";
@@ -1425,17 +1453,24 @@ function switchDraftMode(mode) {
     textarea.value = analysis.private_note_draft || "";
   }
   if (previewBox && !previewBox.classList.contains("hidden")) {
-    previewBox.innerHTML = formatDraftPreviewHtml(textarea.value);
+    previewBox.innerHTML = formatDraftPreviewHtml(
+      textarea.value,
+      shouldIncludeAiDisclaimerInActiveDraft()
+    );
   }
 }
 
 async function copyActiveDraft() {
   const text = document.getElementById("draft-textarea").value;
   if (!text) return;
-  const html = formatDraftPreviewHtml(text);
-  const cleanPlain = text
-    .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
-    .replace(/`([^`\n]+)`/g, "$1");
+  const includeDisclaimer = shouldIncludeAiDisclaimerInActiveDraft();
+  const html = formatDraftPreviewHtml(text, includeDisclaimer);
+  const alreadyHas = /agente de ia local/i.test(text);
+  const cleanPlain =
+    text
+      .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
+      .replace(/`([^`\n]+)`/g, "$1") +
+    (includeDisclaimer && !alreadyHas ? AI_DISCLAIMER_PREVIEW_PLAIN : "");
   try {
     if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
       await navigator.clipboard.write([
@@ -1475,6 +1510,8 @@ async function sendFollowupToGLPI(isPrivate) {
   }
 
   const markPending = document.getElementById("chk-mark-pending").checked;
+  const includeAiDisclaimer =
+    !isPrivate && (document.getElementById("chk-include-ai-disclaimer")?.checked ?? true);
   showToast(
     markPending
       ? `Enviando ao GLPI e alterando status do Chamado #${ticketId} para Pendente...`
@@ -1492,6 +1529,7 @@ async function sendFollowupToGLPI(isPrivate) {
         content: contentToSend,
         is_private: isPrivate,
         mark_pending: markPending,
+        include_ai_disclaimer: includeAiDisclaimer,
         ticket_meta: currentTicket
           ? {
               title: currentTicket.title,

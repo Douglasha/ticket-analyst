@@ -91,10 +91,23 @@ function formatInlineMarkdownForGlpi(escapedLine) {
   return line;
 }
 
-export function formatFollowupHtmlForGlpi(rawText) {
+export const AI_DISCLAIMER_PLAIN =
+  "Mensagem de triagem inicial assistida por um Agente de IA local da T.I. Unimed (processamento interno). " +
+  "Por ser gerada automaticamente, pode conter equívocos — caso alguma informação não corresponda à sua solicitação, " +
+  "basta responder por aqui para continuidade com um analista da equipe.";
+
+export const AI_DISCLAIMER_HTML =
+  '<div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 11.5px; color: #64748b; line-height: 1.45;">' +
+  "<em>Mensagem de triagem inicial assistida por um <strong>Agente de IA local</strong> da T.I. Unimed (processamento interno). " +
+  "Por ser gerada automaticamente, pode conter equívocos — caso alguma informação não corresponda à sua solicitação, " +
+  "basta responder por aqui para continuidade com um analista da equipe.</em>" +
+  "</div>";
+
+export function formatFollowupHtmlForGlpi(rawText, options = {}) {
   if (!rawText) return "";
   const normalized = String(rawText).replace(/\r\n/g, "\n").trim();
   if (!normalized) return "";
+  const includeAiDisclaimer = Boolean(options.includeAiDisclaimer);
 
   // Protege blocos de código cercados (``` ... ```)
   const fencedBlocks = [];
@@ -205,7 +218,9 @@ export function formatFollowupHtmlForGlpi(rawText) {
   }
 
   flushAll();
-  return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13.5px; color: #1e293b; line-height: 1.55;">${blocks.join("")}</div>`;
+  const alreadyHasDisclaimer = /agente de ia local/i.test(normalized);
+  const footerHtml = includeAiDisclaimer && !alreadyHasDisclaimer ? AI_DISCLAIMER_HTML : "";
+  return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13.5px; color: #1e293b; line-height: 1.55;">${blocks.join("")}${footerHtml}</div>`;
 }
 
 export const DEMO_TICKETS = [
@@ -1018,8 +1033,15 @@ export class GLPIClient {
     return results;
   }
 
-  async addFollowup(ticketId, content, isPrivate = true, markPending = false) {
+  async addFollowup(
+    ticketId,
+    content,
+    isPrivate = true,
+    markPending = false,
+    includeAiDisclaimer = !isPrivate
+  ) {
     const idNum = Number(ticketId);
+    const shouldIncludeDisclaimer = !isPrivate && Boolean(includeAiDisclaimer);
     const now = new Date();
     const nowStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
       now.getDate()
@@ -1061,7 +1083,9 @@ export class GLPIClient {
     const sessionToken = await this._initSession();
     const headers = this._authHeaders(sessionToken);
     try {
-      const formattedHtml = formatFollowupHtmlForGlpi(content);
+      const formattedHtml = formatFollowupHtmlForGlpi(content, {
+        includeAiDisclaimer: shouldIncludeDisclaimer,
+      });
       const payload = {
         input: {
           itemtype: "Ticket",

@@ -641,10 +641,16 @@
                   ></div>
 
                   <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);">
-                      <input type="checkbox" id="chk-mark-pending" class="rounded accent-[#0f4c43]" />
-                      <span>Mudar status para <strong>Pendente</strong> no GLPI</span>
-                    </label>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                      <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);">
+                        <input type="checkbox" id="chk-mark-pending" class="rounded accent-[#0f4c43]" />
+                        <span>Mudar status para <strong>Pendente</strong> no GLPI</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);" title="Adiciona rodapé discreto nas respostas públicas informando que a triagem inicial foi assistida por Agente de IA local">
+                        <input type="checkbox" id="chk-include-ai-disclaimer" class="rounded accent-[#0f4c43]" checked onchange="refreshDraftPreviewIfOpen()" />
+                        <span>Incluir aviso de <strong>IA local</strong> (respostas públicas)</span>
+                      </label>
+                    </div>
 
                     <div class="flex items-center gap-2">
                       <button onclick="sendFollowupToGLPI(true)" class="btn-counters-outline inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold">

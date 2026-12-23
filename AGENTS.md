@@ -421,6 +421,7 @@ Este arquivo garante que qualquer sessão do **Antigravity** (seja no Desktop ou
 6. **Formatação Rica HTML para Acompanhamentos no GLPI (`formatFollowupHtmlForGlpi` + Pré-visualização GLPI):**
    - Ao enviar respostas públicas ou notas privadas (`ITILFollowup`) para o GLPI em `src/glpiClient.js`, o texto em Markdown gerado pela IA/analista é automaticamente convertido para **HTML rico compatível com o GLPI 11 e e-mails SMTP** (parágrafos `<p>` espaçados, negrito `<strong>`, itálico `<em>`, listas nativas `<ol>`/`<ul>`, badges `<code>` estilizados, blocos `<pre><code>` para SQL em notas privadas, links `<a>` clicáveis em verde Unimed e escape seguro contra XSS) — eliminando asteriscos `**` e crases `` ` `` crus na linha do tempo do GLPI.
    - Na interface (`static/index.html` e `static/app.js`), o botão **`Pré-visualizar GLPI`** permite conferir em 1 clique exatamente como o andamento será exibido ao solicitante antes do envio, e o botão **`Copiar`** copia HTML rico + texto limpo sem marcações Markdown cruas.
+   - **Aviso Institucional de Transparência (IA Local):** Nas respostas públicas (`is_private = false`), inclui automaticamente por padrão (controlado pelo checkbox `#chk-include-ai-disclaimer`, marcado por padrão e refletido em tempo real na Pré-visualização GLPI) um rodapé discreto em HTML informando que a triagem inicial foi assistida por um **Agente de IA local da T.I. Unimed (processamento interno)** e pode conter equívocos — sem poluir Notas Privadas nem duplicar no aprendizado contínuo.
 
 
 

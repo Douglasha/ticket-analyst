@@ -310,6 +310,10 @@ app.post("/api/tickets/:ticketId/followup", async (req, res) => {
     const content = String(req.body?.content || "").trim();
     const isPrivate = Boolean(req.body?.is_private);
     const markPending = Boolean(req.body?.mark_pending);
+    const includeAiDisclaimer =
+      req.body?.include_ai_disclaimer === undefined
+        ? !isPrivate
+        : Boolean(req.body?.include_ai_disclaimer);
     const ticketMeta = req.body?.ticket_meta || null;
 
     if (!content) {
@@ -324,7 +328,8 @@ app.post("/api/tickets/:ticketId/followup", async (req, res) => {
       ticketId,
       content,
       isPrivate,
-      markPending
+      markPending,
+      includeAiDisclaimer
     );
 
     // Aprendizado Contínuo: grava como o analista respondeu a este tipo de chamado
