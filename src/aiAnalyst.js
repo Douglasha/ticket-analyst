@@ -2871,6 +2871,74 @@ export class AIAnalyst {
         `[PB-UNI-91] Após o aceite do setor na homologação (192.168.41.127), promover a versão para o GLPI de produção (192.168.41.125) e concluir o chamado.`
       ];
     } else if (
+      /\b(ascsac|whatsapp\s+corporativo)\b/i.test(normAll) &&
+      /\b(acesso|sem\s+acesso|senha|login|entrar|logar|resetar|redefinir|redefini[cç][aã]o|esqueci|bloquead|zap|agente|supervisor)\b/i.test(
+        normAll
+      ) &&
+      !/\b(wconect|roteador|wi-?fi|internet\s+caindo|disparo\s+de\s+cobran[cç]a|notifica[cç][oõ]es\s+whatsapp\s+glpi|atualiza[cç][aã]o\s+dos\s+bi)\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Acessos, Permissões e Contas (ASCSAC — WhatsApp Corporativo: Login, Perfil Agente/Supervisor e Senha)";
+      suggestedCategory = "T.I > ST > Acesso e Permissões > Redefinição de Senhas";
+      realUrgency = ticket.urgency_label || "Alta";
+      urgencyReason =
+        "Dificuldade de acesso ou redefinição de senha no sistema ASCSAC (WhatsApp Corporativo), exigindo identificação do perfil/login (Agente vs. Supervisor) para atendimento assertivo.";
+
+      const mentionsPasswordIntent =
+        /\b(senha|esqueci|resetar|redefinir|redefini[cç][aã]o|trocar\s+senha|credencial)\b/i.test(normAll);
+      const profileMatch = normAll.match(/\b(agente|supervisor|supervisora)\b/i);
+      const detectedProfile = profileMatch
+        ? /supervisor/i.test(profileMatch[1])
+          ? "Supervisor"
+          : "Agente"
+        : "";
+
+      const isCompleteAscsac = Boolean(mentionsPasswordIntent && detectedProfile);
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) relata dificuldade de acesso ao sistema **ASCSAC (WhatsApp Corporativo)**. ` +
+        (isCompleteAscsac
+          ? `Solicita redefinição de senha especificamente para o perfil **${detectedProfile}** no ASCSAC.`
+          : `A descrição veio resumida sem especificar se o problema é esquecimento/erro de senha ou falha após o login, e sem indicar qual login/perfil precisa de ajuste (já que colaboradores podem possuir dois logins no ASCSAC: **Agente** e **Supervisor**).`);
+
+      sufficiencyStatus = isCompleteAscsac ? "completo" : "parcial";
+      missingInfo = isCompleteAscsac
+        ? []
+        : [
+            "Confirmar se a dificuldade é de esquecimento/erro de senha na tela de login ou erro após entrar no painel do ASCSAC",
+            "Informar o login e o perfil desejado no ASCSAC (Agente ou Supervisor, caso possua ambos)",
+            "Mensagem de erro exibida na tela (caso não seja esquecimento de senha)"
+          ];
+
+      if (isCompleteAscsac) {
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos a sua solicitação referente à redefinição de senha do seu acesso de **${detectedProfile}** no **ASCSAC (WhatsApp Corporativo)**.\n\n` +
+          `Nossa equipe já está realizando a conferência e o reset da credencial para o perfil **${detectedProfile}** no painel do ASCSAC.\n\n` +
+          `Assim que a nova senha temporária estiver liberada para acesso, retornaremos por aqui!\n\n` +
+          `Permanecemos à disposição!`;
+      } else {
+        customPublicReply =
+          `Olá, ${firstName}! Tudo bem?\n\n` +
+          `Recebemos o seu chamado relatando dificuldade de acesso ao **ASCSAC (WhatsApp Corporativo)**.\n\n` +
+          `Para agilizarmos o atendimento e ajustarmos a conta correta logo de imediato, você poderia nos confirmar:\n` +
+          `1. Trata-se de **esquecimento/erro de senha** na tela de login ou aparece alguma mensagem de erro após tentar entrar?\n` +
+          `2. Qual **login e perfil** precisa de ajuste ou redefinição de senha? *(Caso você possua dois acessos no ASCSAC, informe se é o login de **Agente** ou o de **Supervisor**.)*\n\n` +
+          `*(Dica rápida: caso seja apenas esquecimento de senha, você também pode utilizar a opção **Esqueci minha senha** na própria tela de login do ASCSAC — e, por segurança, evite enviar prints com senhas visíveis no chamado.)*\n\n` +
+          `Assim que nos confirmar essas informações por aqui, faremos o ajuste imediatamente!\n\n` +
+          `Permanecemos à disposição!`;
+      }
+
+      customResolutionSteps = [
+        `[PB-UNI-92] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões > Redefinição de Senhas' (ID 77) após confirmar que se trata de credencial/senha.`,
+        detectedProfile
+          ? `[PB-UNI-92] Acessar o painel administrativo do ASCSAC, localizar especificamente o login com perfil '${detectedProfile}' de ${formattedRequester} (${ticket.requester_login || "verificar login"}) e redefinir a senha.`
+          : `[PB-UNI-92] Aguardar a confirmação por ${formattedRequester} sobre qual login/perfil no ASCSAC precisa de reset (Agente vs. Supervisor — evitando resetar o perfil errado ou precisar ligar para o solicitante).`,
+        `[PB-UNI-92] Validar o login no ASCSAC com o colaborador e, caso o chamado contenha print com senha exposta em texto claro, orientar a troca imediata da senha por segurança (LGPD).`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(

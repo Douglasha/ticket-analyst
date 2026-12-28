@@ -3398,5 +3398,36 @@
       "[PB-UNI-91] Após validação e aprovação do setor solicitante na base de homologação (192.168.41.127), promover a atualização para o ambiente de produção do GLPI (192.168.41.125) e encerrar o chamado."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação de melhoria na aplicação interna do **GLPI**.\n\nNossa equipe de Desenvolvimento já está analisando os detalhes informados para implementar o ajuste e disponibilizá-lo primeiro em nossa **base de testes (`http://192.168.41.127`)** para que você possa validar antes de liberarmos em produção.\n\nAssim que a atualização estiver pronta para testes, avisaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-92",
+    "domain": "Acessos, Permissões e Contas (ASCSAC — WhatsApp Corporativo: Login, Perfil Agente/Supervisor e Redefinição de Senha)",
+    "title": "Acesso, Login e Redefinição de Senha no Sistema ASCSAC (WhatsApp Corporativo)",
+    "keywords": [
+      "ascsac",
+      "ascsac corporativo",
+      "whatsapp corporativo",
+      "sem acesso a zap",
+      "sem acesso ao zap",
+      "sem acesso ao ascsac",
+      "senha ascsac",
+      "resetar senha ascsac",
+      "redefinir senha ascsac",
+      "login de agente",
+      "login de supervisor"
+    ],
+    "symptoms": "Colaborador relata estar sem acesso ao ASCSAC (WhatsApp Corporativo) — frequentemente de forma rasa como 'Continuo sem acesso a zap' (ex.: chamado #46053), sem especificar se é esquecimento de senha ou erro de fila, e sem indicar qual login/perfil precisa de ajuste (visto que coordenadores/líderes possuem dois logins no ASCSAC: Agente e Supervisor).",
+    "required_info": [
+      "Confirmar se a dificuldade é de login/esquecimento de senha ou erro após acessar o painel do ASCSAC",
+      "Informar o login afetado e qual perfil precisa de redefinição/ajuste (Agente ou Supervisor, caso possua ambos)",
+      "Mensagem de erro exibida ao tentar entrar (caso não seja esquecimento de senha)"
+    ],
+    "resolution_steps": [
+      "[PB-UNI-92] Reclassificar a categoria do chamado no GLPI para 'T.I > ST > Acesso e Permissões > Redefinição de Senhas' (ID 77) quando confirmado esquecimento/bloqueio de senha no ASCSAC.",
+      "[PB-UNI-92] Verificar no painel administrativo do ASCSAC se o colaborador possui múltiplos cadastros/logins (ex.: perfil Agente e perfil Supervisor) e confirmar qual login específico precisa de reset de senha.",
+      "[PB-UNI-92] Realizar a redefinição de senha do login correto no ASCSAC (ou orientar o uso do botão 'Esqueci minha senha' na tela de login) e validar o acesso com o colaborador.",
+      "[PB-UNI-92] Boa prática de segurança: orientar o usuário a não enviar prints com senhas visíveis (ícone do olho aberto) em chamados do GLPI."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos o seu chamado relatando dificuldade de acesso ao **ASCSAC (WhatsApp Corporativo)**.\n\nPara agilizarmos o atendimento e ajustarmos a conta correta, você poderia nos confirmar:\n1. Trata-se de **esquecimento/erro de senha** na tela de login ou de alguma falha após entrar no sistema?\n2. Qual **login e perfil** precisa de redefinição/liberação (caso você possua mais de um acesso no ASCSAC, informe se é o login de **Agente** ou de **Supervisor**)?\n\n*(Dica rápida: na própria tela de login do ASCSAC também existe a opção **Esqueci minha senha** para redefinição direta, se preferir.)*\n\nAssim que nos confirmar esses dados por aqui, realizaremos o ajuste imediatamente!\n\nPermanecemos à disposição!"
   }
 ]

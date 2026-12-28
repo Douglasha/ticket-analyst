@@ -665,6 +665,15 @@ export class KnowledgeEngine {
         normTicket
       );
 
+    const isAscsacAccessOrPassword =
+      /\b(ascsac|whatsapp\s+corporativo)\b/i.test(normTicket) &&
+      /\b(acesso|sem\s+acesso|senha|login|entrar|logar|resetar|redefinir|redefini[cç][aã]o|esqueci|bloquead|zap|agente|supervisor)\b/i.test(
+        normTicket
+      ) &&
+      !/\b(wconect|roteador|wi-?fi|internet\s+caindo|disparo\s+de\s+cobran[cç]a|notifica[cç][oõ]es\s+whatsapp\s+glpi|atualiza[cç][aã]o\s+dos\s+bi)\b/i.test(
+        normTicket
+      );
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1457,6 +1466,20 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-92 (Acesso/Senha no ASCSAC) quando não trata disso
+        if (
+          pb.id === "PB-UNI-92" &&
+          !isAscsacAccessOrPassword
+        ) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-06 (Wi-Fi celular), PB-UNI-21 (Internet/WhatsApp), PB-UNI-56 (WConect) e PB-UNI-61 (Disparo cobrança) quando trata de acesso/senha ASCSAC (PB-UNI-92)
+        if (
+          (pb.id === "PB-UNI-06" || pb.id === "PB-UNI-21" || pb.id === "PB-UNI-56" || pb.id === "PB-UNI-61") &&
+          isAscsacAccessOrPassword
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1845,6 +1868,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-91" &&
           isGlpiInternalAppEnhancement
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-92" &&
+          isAscsacAccessOrPassword
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2585,9 +2614,9 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
-        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88), ajuste PTU A500 pessoacontrato (PB-UNI-89), acesso/observador em chamado GLPI (PB-UNI-90) ou melhoria em aplicação/plugin do GLPI (PB-UNI-91)
+        // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88), ajuste PTU A500 pessoacontrato (PB-UNI-89), acesso/observador em chamado GLPI (PB-UNI-90), melhoria em aplicação/plugin do GLPI (PB-UNI-91) ou acesso/senha ASCSAC (PB-UNI-92)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement || isAscsacAccessOrPassword) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;
