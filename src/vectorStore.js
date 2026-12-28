@@ -410,7 +410,8 @@ class LocalVectorStore {
     if (!avail.ok) return [];
     if (idx.model && idx.model !== avail.model) return [];
 
-    const queryText = `${ticket.title || ""} | Categoria: ${ticket.category || ""} | ${stripBase64AndTrim(ticket.content || "", 1200)}`;
+    const ocrSnippet = ticket.ocr_text ? ` | Texto OCR dos Prints: ${stripBase64AndTrim(ticket.ocr_text, 700)}` : "";
+    const queryText = `${ticket.title || ""} | Categoria: ${ticket.category || ""} | ${stripBase64AndTrim(ticket.content || "", 1200)}${ocrSnippet}`;
     const ticketDomain = inferSystemDomain(queryText);
     const queryVec = await this.embedText(queryText, settings);
     if (!queryVec) return [];

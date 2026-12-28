@@ -1,10 +1,13 @@
 import os from "node:os";
-import { execFileSync } from "node:child_process";
 import {
   extractFormCreatorFields,
   loadPlaybooks,
   normalizeText,
 } from "./knowledgeEngine.js";
+import {
+  enrichTicketWithOcr,
+  runLocalOcrOnBase64,
+} from "./ocrEngine.js";
 
 export async function getOllamaRunningProcessInfo(baseUrl = "http://localhost:11434") {
   try {
@@ -31,69 +34,16 @@ export async function getOllamaRunningProcessInfo(baseUrl = "http://localhost:11
   }
 }
 
-const IMAGE_OCR_CACHE = new Map();
-
 export function runWindowsOcrOnBase64(base64Str, cacheKey = "") {
-  if (!base64Str || process.platform !== "win32") return "";
-  const key = cacheKey || base64Str.slice(0, 96);
-  if (IMAGE_OCR_CACHE.has(key)) {
-    return IMAGE_OCR_CACHE.get(key);
-  }
-  try {
-    const psScript = `
-[Console]::InputEncoding = [System.Text.Encoding]::UTF8
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$b64 = [Console]::In.ReadToEnd().Trim()
-if (-not $b64) { exit 0 }
-Add-Type -AssemblyName System.Runtime.WindowsRuntime
-$null = [Windows.Storage.Streams.IRandomAccessStream,Windows.Storage.Streams,ContentType=WindowsRuntime]
-$null = [Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
-$null = [Windows.Graphics.Imaging.BitmapDecoder,Windows.Foundation,ContentType=WindowsRuntime]
-function Await($op, $type) {
-  $m = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name.StartsWith('IAsyncOperation') })[0]
-  $m = $m.MakeGenericMethod($type)
-  $t = $m.Invoke($null, @($op))
-  $t.Wait()
-  return $t.Result
-}
-$bytes = [Convert]::FromBase64String($b64)
-$mem = New-Object System.IO.MemoryStream(,$bytes)
-$stream = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($mem)
-$decoder = Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
-$bitmap = Await ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-$engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
-$res = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
-Write-Output $res.Text
-`;
-    const out = execFileSync(
-      "powershell.exe",
-      ["-NoProfile", "-Command", psScript],
-      {
-        input: base64Str,
-        encoding: "utf8",
-        timeout: 6000,
-        stdio: ["pipe", "pipe", "ignore"],
-      }
-    );
-    const cleaned = (out || "").replace(/\s+/g, " ").trim();
-    IMAGE_OCR_CACHE.set(key, cleaned);
-    return cleaned;
-  } catch {
-    IMAGE_OCR_CACHE.set(key, "");
-    return "";
-  }
+  return runLocalOcrOnBase64(base64Str, cacheKey);
 }
 
 export function extractTicketImagesOcrText(ticket) {
-  const docs = (ticket?.documents || []).filter((d) => d.is_image && d.base64);
-  if (docs.length === 0) return "";
-  const texts = [];
-  for (const d of docs) {
-    const cacheKey = `${ticket.id || "t"}_${d.id || d.filename || ""}_${d.base64.slice(0, 32)}`;
-    const txt = runWindowsOcrOnBase64(d.base64, cacheKey);
-    if (txt) texts.push(txt);
+  if (!ticket) return "";
+  if (typeof ticket.ocr_text === "string" && ticket.ocr_text.trim()) {
+    return ticket.ocr_text;
   }
-  return texts.join("\n");
+  return enrichTicketWithOcr(ticket);
 }
 
 const SYSTEM_PROMPT = `Você é um Analista Sênior de T.I. da Unimed (Copiloto de Triagem GLPI).
@@ -519,6 +469,14 @@ export function buildUserPrompt(
     xmlAudits.length > 0
       ? `\n${xmlAudits.map((a) => a.summaryText).join("\n")}`
       : "";
+  const ocrTextRaw = String(ticket.ocr_text || "").trim();
+  const ocrAlerts = Array.isArray(ticket.ocr_alerts) ? ticket.ocr_alerts : [];
+  const ocrPromptTxt = ocrTextRaw
+    ? `\n  * TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL): "${ocrTextRaw.slice(0, 1200)}"${
+        ocrAlerts.length > 0 ? `\n  * ALERTAS DE SEGURANÇA NO PRINT: ${ocrAlerts.join(" | ")}` : ""
+      }`
+    : "";
+
   const docsTxt =
     docsList.length > 0
       ? `\n- Anexos do Chamado (${docsList.length}): ${docsList
@@ -530,9 +488,11 @@ export function buildUserPrompt(
           )
           .join(", ")}${
           imageDocs.length > 0
-            ? "\n  * EVIDÊNCIA VISUAL: Foram anexadas fotos/prints ao chamado. Analise os elementos visuais da imagem (periféricos ligados/desligados, cabos, códigos de erro na tela) para apoiar o diagnóstico técnico."
+            ? "\n  * EVIDÊNCIA VISUAL: Foram anexadas fotos/prints ao chamado. Analise os elementos visuais e o texto OCR extraído (telas de erro, nomes de sistema, códigos) para apoiar o diagnóstico técnico."
             : ""
-        }${xmlAuditTxt}`
+        }${ocrPromptTxt}${xmlAuditTxt}`
+      : ocrPromptTxt
+      ? `\n- Evidência Visual (OCR):${ocrPromptTxt}`
       : "";
 
   const reqCtx = ticket.requester_context || null;
@@ -603,6 +563,15 @@ export class AIAnalyst {
       .split(/\s+/)[0];
     const firstName =
       rawFirstName.charAt(0).toUpperCase() + rawFirstName.slice(1).toLowerCase();
+    if (
+      ticket &&
+      ticket.ocr_text === undefined &&
+      Array.isArray(ticket.documents) &&
+      ticket.documents.some((d) => d.is_image && d.base64)
+    ) {
+      enrichTicketWithOcr(ticket);
+    }
+
     const heuristic = this._buildSmartHeuristicAnalysis(
       ticket,
       matches,
@@ -619,12 +588,14 @@ export class AIAnalyst {
     let llmData = null;
     let providerLabel = "";
     let isFastpathHeuristic = false;
+    let ollamaModelUsed = this.settings.ollama_model || "qwen2.5:3b";
 
     const imageDocs = (ticket.documents || []).filter(
       (d) => d.is_image && d.base64
     );
     const rawBase64Images = imageDocs.map((d) => d.base64);
     const hasImages = rawBase64Images.length > 0;
+    const hasUsefulOcr = Boolean(ticket?.ocr_text && ticket.ocr_text.trim().length >= 15);
 
     try {
       if (provider === "gemini" && this.settings.gemini_api_key?.trim()) {
@@ -638,16 +609,33 @@ export class AIAnalyst {
           ? `OpenAI Vision (${this.settings.openai_model})`
           : `OpenAI (${this.settings.openai_model})`;
       } else if (provider === "ollama") {
+        const textModel = (this.settings.ollama_model || "qwen2.5:3b").trim();
         const visionModel = (this.settings.ollama_vision_model || "qwen2.5vl:3b").trim();
         if (heuristic.has_custom_reply && (!customInstruction || Boolean(heuristic.custom_reply_from_instruction))) {
           llmData = heuristic;
           isFastpathHeuristic = true;
-          providerLabel = `Copiloto Heurístico Instantâneo (${this.settings.ollama_model || "qwen2.5:3b"})`;
+          ollamaModelUsed = textModel;
+          providerLabel = `Copiloto Heurístico Instantâneo (${textModel})`;
+        } else if (hasImages && hasUsefulOcr) {
+          // Em servidores CPU-only, usar o modelo textual leve alimentado pelo OCR local é muito mais rápido e confiável que um VLM pesado
+          ollamaModelUsed = textModel;
+          llmData = await this._callOllama(userPrompt, [], textModel);
+          providerLabel = `Ollama Local + OCR (${textModel})`;
+        } else if (hasImages) {
+          try {
+            ollamaModelUsed = visionModel;
+            llmData = await this._callOllama(userPrompt, rawBase64Images, visionModel);
+            providerLabel = `Ollama Multimodal (${visionModel})`;
+          } catch {
+            // Fallback seguro para o modelo textual caso o modelo de visão não esteja instalado no Ollama
+            ollamaModelUsed = textModel;
+            llmData = await this._callOllama(userPrompt, [], textModel);
+            providerLabel = `Ollama Local (${textModel})`;
+          }
         } else {
-          llmData = await this._callOllama(userPrompt, rawBase64Images, visionModel);
-          providerLabel = hasImages
-            ? `Ollama Multimodal (${visionModel})`
-            : `Ollama Local (${this.settings.ollama_model})`;
+          ollamaModelUsed = textModel;
+          llmData = await this._callOllama(userPrompt, [], textModel);
+          providerLabel = `Ollama Local (${textModel})`;
         }
       }
     } catch (err) {
@@ -803,7 +791,7 @@ export class AIAnalyst {
       provider_type: isFastpathHeuristic ? "heuristic" : provider,
       model:
         provider === "ollama"
-          ? (hasImages ? (this.settings.ollama_vision_model || "qwen2.5vl:3b") : (this.settings.ollama_model || "qwen2.5:3b"))
+          ? ollamaModelUsed
           : provider === "gemini"
           ? (this.settings.gemini_model || "gemini-2.5-flash")
           : (this.settings.openai_model || "gpt-4o-mini"),
@@ -838,8 +826,10 @@ export class AIAnalyst {
       resolution_steps: llmData.resolution_steps || [],
       private_note_draft: llmData.private_note_draft || heuristic.private_note_draft,
       public_reply_draft: llmData.public_reply_draft || heuristic.public_reply_draft,
-      has_image_analysis: hasImages,
+      has_image_analysis: hasImages || hasUsefulOcr,
       analyzed_images_count: rawBase64Images.length,
+      ocr_extracted_chars: (ticket?.ocr_text || "").length,
+      ocr_alerts: Array.isArray(ticket?.ocr_alerts) ? ticket.ocr_alerts : [],
       telemetry,
     };
   }
@@ -1018,7 +1008,7 @@ export class AIAnalyst {
 
   _buildSmartHeuristicAnalysis(ticket, matches, customInstruction = null) {
     const formFields = extractFormCreatorFields(ticket.content);
-    const normAll = normalizeText(`${ticket.title} ${ticket.content}`);
+    const normAll = normalizeText(`${ticket.title} ${ticket.content} ${ticket.ocr_text || ""}`);
     const normCore = normalizeText(
       `${ticket.title} ${formFields.tipo} ${formFields.ativo} ${formFields.descricao}`
     );
@@ -2618,7 +2608,7 @@ export class AIAnalyst {
       urgencyReason =
         "Impedimento operacional na emissão de conta hospitalar no módulo Faturamento de Convênios do SGH Spdata ('Indicador de emissão não atualizado na conta'), resolvido via parâmetro nativo na tela de emissão (KB #112).";
 
-      const accountMatch = `${ticket.content || ""} ${ticket.title || ""}`.match(
+      const accountMatch = `${ticket.content || ""} ${ticket.title || ""} ${ticket.ocr_text || ""}`.match(
         /\bconta[:\s#]*0*(\d{5,9})\b/i
       );
       const accountLabel = accountMatch ? ` **${accountMatch[1]}**` : "";
@@ -7843,6 +7833,20 @@ export class AIAnalyst {
         ? `\n\nCONTEXTO ATIVO DO SOLICITANTE (GLPI):\n${activeCtxParts.join("\n")}`
         : "";
 
+    const ocrBlockParts = [];
+    if (ticket?.ocr_text && ticket.ocr_text.trim()) {
+      ocrBlockParts.push(
+        `LEITURA AUTOMÁTICA DE PRINTS (OCR LOCAL):\n  ${ticket.ocr_text.trim().slice(0, 650)}`
+      );
+    }
+    if (Array.isArray(ticket?.ocr_alerts) && ticket.ocr_alerts.length > 0) {
+      ocrBlockParts.push(
+        ticket.ocr_alerts.map((al) => `  ⚠️ ${al}`).join("\n")
+      );
+    }
+    const ocrPrivateBlock =
+      ocrBlockParts.length > 0 ? `\n\n${ocrBlockParts.join("\n")}` : "";
+
     const privateNote =
       `[TRATATIVA PRÉVIA - COPILOTO DE T.I.]\n` +
       `----------------------------------------\n` +
@@ -7853,7 +7857,7 @@ export class AIAnalyst {
       `TRIAGEM DE INFORMAÇÕES (${sufficiencyStatus.toUpperCase()}):\n` +
       `${missingTxt}\n\n` +
       `ROTEIRO DE RESOLUÇÃO SUGERIDO:\n` +
-      `${stepsTxt}${activeCtxBlock}`;
+      `${stepsTxt}${ocrPrivateBlock}${activeCtxBlock}`;
 
     return {
       has_custom_reply: Boolean(customPublicReply),

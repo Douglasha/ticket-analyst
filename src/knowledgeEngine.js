@@ -198,6 +198,7 @@ export class KnowledgeEngine {
       formFields.acessos,
       formFields.descricao,
       requesterFollowups,
+      ticket.ocr_text || "",
     ]
       .filter(Boolean)
       .join(" ");
