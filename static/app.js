@@ -2102,6 +2102,8 @@ async function loadSettingsData() {
     document.getElementById("cfg-ollama-model").value = s.ollama_model || "qwen2.5:3b";
     const visionEl = document.getElementById("cfg-ollama-vision-model");
     if (visionEl) visionEl.value = s.ollama_vision_model || "qwen2.5vl:3b";
+    const embedEl = document.getElementById("cfg-ollama-embed-model");
+    if (embedEl) embedEl.value = s.ollama_embed_model || "bge-m3";
     document.getElementById("cfg-org-context").value = s.org_context || "";
 
     const localUserEl = document.getElementById("cfg-auth-local-user");
@@ -2117,6 +2119,7 @@ function collectSettingsFromUI() {
   const localUserEl = document.getElementById("cfg-auth-local-user");
   const localPassEl = document.getElementById("cfg-auth-local-pass");
   const visionEl = document.getElementById("cfg-ollama-vision-model");
+  const embedEl = document.getElementById("cfg-ollama-embed-model");
 
   return {
     glpi_demo_mode: document.getElementById("cfg-demo-mode").checked,
@@ -2134,6 +2137,7 @@ function collectSettingsFromUI() {
     ollama_base_url: document.getElementById("cfg-ollama-url").value.trim(),
     ollama_model: document.getElementById("cfg-ollama-model").value.trim(),
     ollama_vision_model: visionEl ? visionEl.value.trim() : (state.settings?.ollama_vision_model || "qwen2.5vl:3b"),
+    ollama_embed_model: embedEl ? embedEl.value.trim() || "bge-m3" : (state.settings?.ollama_embed_model || "bge-m3"),
     org_context: document.getElementById("cfg-org-context").value.trim(),
     auth_local_user: localUserEl ? localUserEl.value.trim() || "admin" : "admin",
     auth_local_password:
@@ -2404,3 +2408,61 @@ async function runSystemRegressionTests() {
     }
   }
 }
+
+// ====================================================================
+// RAG VETORIAL LOCAL (OLLAMA EMBEDDINGS) — STATUS & RE-INDEXAÇÃO
+// ====================================================================
+async function refreshRagStatusBadge() {
+  const label = document.getElementById("rag-status-label");
+  const btn = document.getElementById("btn-sync-rag");
+  if (!label || !btn) return;
+  try {
+    const res = await apiFetch("/api/rag/status");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.is_indexing) {
+      label.textContent = "Indexando RAG...";
+    } else if (data.total_vectors > 0 && data.ollama_available) {
+      label.textContent = `RAG (${data.total_vectors})`;
+      btn.title = `RAG Semântico ATIVO (${data.embed_model}) • KBs: ${data.counts?.glpi_kb || 0} | Playbooks: ${data.counts?.local_playbook || 0} | Histórico: ${data.counts?.glpi_history || 0} | Memórias: ${data.counts?.learned_memory || 0}. Clique para sincronizar novidades.`;
+    } else if (data.ollama_available) {
+      label.textContent = "Indexar RAG";
+      btn.title = `Modelo ${data.embed_model} pronto no Ollama! Clique para indexar KBs do GLPI, Playbooks e Histórico.`;
+    } else {
+      label.textContent = "RAG IA";
+      btn.title = `${data.reason || "Embeddings offline"} • Usando busca lexical + playbooks.`;
+    }
+  } catch {
+    // silencioso
+  }
+}
+
+async function triggerRagReindex() {
+  const btn = document.getElementById("btn-sync-rag");
+  const label = document.getElementById("rag-status-label");
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = "Indexando...";
+  showToast("Indexando Base de Conhecimento GLPI, Playbooks e Histórico no RAG local...", "info");
+  try {
+    const res = await apiFetch("/api/rag/reindex", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ force_full: false }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || "Não foi possível indexar o RAG local.", "error");
+    } else {
+      showToast(data.message || `RAG atualizado (${data.total_vectors} vetores)!`, "success");
+    }
+  } catch (e) {
+    showToast("Erro ao indexar RAG: " + e.message, "error");
+  } finally {
+    if (btn) btn.disabled = false;
+    refreshRagStatusBadge();
+  }
+}
+
+setTimeout(() => {
+  if (typeof refreshRagStatusBadge === "function") refreshRagStatusBadge();
+}, 2500);

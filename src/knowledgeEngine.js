@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { PLAYBOOKS_FILE, loadLearnedFeedback } from "./config.js";
+import { vectorStore } from "./vectorStore.js";
 
 const STOPWORDS = new Set([
   "a", "ao", "aos", "aquela", "aquelas", "aquele", "aqueles", "aquilo", "as", "ate",
@@ -2657,6 +2658,39 @@ export class KnowledgeEngine {
           });
         }
       }
+    }
+
+    // 5ª Camada (Híbrida): Fusão com RAG Semântico Vetorial local (Ollama Embeddings — bge-m3)
+    // Degradação graciosa: se o índice ainda não existir ou Ollama estiver indisponível, retorna [] em < 1ms.
+    try {
+      const semanticMatches = await vectorStore.semanticSearch(ticket, 6, 0.62);
+      if (semanticMatches.length > 0) {
+        const hasDeterministicPlaybook = matches.some(
+          (m) => m.layer === "local_playbook" && m.score >= 0.98
+        );
+        const bySource = new Map(matches.map((m) => [m.source_id, m]));
+
+        for (const sem of semanticMatches) {
+          const existing = bySource.get(sem.source_id);
+          if (existing) {
+            existing.semantic_score = sem.semantic_score;
+            existing.score = Number(
+              Math.min(0.99, Math.max(existing.score, existing.score * 0.65 + sem.semantic_score * 0.35)).toFixed(4)
+            );
+            continue;
+          }
+
+          // Quando já há um playbook determinístico 0.99, o RAG enriquece com artigos da KB do GLPI (1ª camada) sem sobrescrever o playbook nem injetar memórias estranhas
+          if (hasDeterministicPlaybook && sem.layer !== "glpi_kb") {
+            continue;
+          }
+
+          matches.push(sem);
+          bySource.set(sem.source_id, sem);
+        }
+      }
+    } catch {
+      // falha silenciosa no RAG mantém 100% da busca lexical operando normalmente
     }
 
     const layerPriority = {

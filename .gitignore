@@ -6,6 +6,7 @@ node_modules/
 .env.*
 !.env.example
 data/settings.json
+data/vector_index.json
 
 # Logs e arquivos temporários do sistema operacional
 *.log

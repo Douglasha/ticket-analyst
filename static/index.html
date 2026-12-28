@@ -254,6 +254,11 @@
           <span class="material-symbols-outlined icon-sm text-amber-500" id="autotriage-icon">bolt</span>
           <span id="autotriage-label">Auto-Triagem: Off</span>
         </button>
+        <!-- Sincronização do RAG Vetorial Local -->
+        <button id="btn-sync-rag" onclick="triggerRagReindex()" class="btn-counters-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm" title="Indexar Base de Conhecimento GLPI, Playbooks e Histórico no RAG Semântico local (Ollama Embeddings)">
+          <span class="material-symbols-outlined icon-sm text-indigo-600">neurology</span>
+          <span class="hidden md:inline" id="rag-status-label">RAG IA</span>
+        </button>
         <!-- Teste de Regressão dos Playbooks -->
         <button onclick="runSystemRegressionTests()" class="btn-counters-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm" title="Executar teste de integridade dos 68 Playbooks da Unimed">
           <span class="material-symbols-outlined icon-sm text-teal-600">verified</span>
@@ -835,10 +840,15 @@
                 <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama (Texto Padrão)</label>
                 <input type="text" id="cfg-ollama-model" placeholder="qwen2.5:3b" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
               </div>
-              <div class="md:col-span-2">
+              <div>
                 <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama para Imagens / Visão (Multimodal)</label>
                 <input type="text" id="cfg-ollama-vision-model" placeholder="qwen2.5vl:3b" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-                <p class="text-[11px] mt-1" style="color: var(--text-muted);">Acionado automaticamente quando o chamado possuir imagens/fotos anexadas (ex: <code>qwen2.5vl:3b</code>).</p>
+                <p class="text-[11px] mt-1" style="color: var(--text-muted);">Acionado quando o chamado possuir imagens anexadas (ex: <code>qwen2.5vl:3b</code>).</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama para Embeddings (RAG Semântico)</label>
+                <input type="text" id="cfg-ollama-embed-model" placeholder="bge-m3" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                <p class="text-[11px] mt-1" style="color: var(--text-muted);">Indexa semanticamente KBs do GLPI, Playbooks e Histórico (recomendado em CPU: <code>bge-m3</code> ou <code>nomic-embed-text</code>).</p>
               </div>
             </div>
 

@@ -21,6 +21,7 @@ import {
   savePlaybooks,
 } from "./knowledgeEngine.js";
 import { AIAnalyst, getOllamaRunningProcessInfo } from "./aiAnalyst.js";
+import { vectorStore } from "./vectorStore.js";
 import { runRegressionTests } from "../scripts/test_playbook_regressions.js";
 import {
   COOKIE_NAME,
@@ -253,6 +254,13 @@ app.post("/api/tickets/:ticketId/analyze", async (req, res) => {
     const cache = loadAnalysesCache();
     if (!forceRefresh && !customInstruction && cache[String(ticketId)]) {
       return res.json({ analysis: cache[String(ticketId)], cached: true });
+    }
+
+    // Contexto ativo do solicitante no GLPI (grupos, últimos chamados e validação de IDs citados)
+    try {
+      ticket.requester_context = await client.fetchRequesterContext(ticket);
+    } catch {
+      ticket.requester_context = null;
     }
 
     const kbEngine = new KnowledgeEngine(client);
@@ -787,6 +795,39 @@ app.post("/api/system/auto-triage/toggle", async (req, res) => {
       ? "Auto-triagem em segundo plano ATIVADA (executa a cada 3 min)."
       : "Auto-triagem em segundo plano DESATIVADA.",
   });
+});
+
+// ====================================================================
+// RAG VETORIAL LOCAL (OLLAMA EMBEDDINGS — INDEXAÇÃO INCREMENTAL)
+// ====================================================================
+app.get("/api/rag/status", async (_req, res) => {
+  try {
+    const status = await vectorStore.getStatus();
+    res.json(status);
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+app.post("/api/rag/reindex", async (req, res) => {
+  try {
+    const forceFull = Boolean(req.body?.force_full);
+    const settings = loadSettings();
+    const client = new GLPIClient(settings);
+    const playbooks = loadPlaybooks();
+
+    const result = await vectorStore.reindexAll({
+      glpiClient: client,
+      playbooks,
+      forceFull,
+    });
+    if (!result.ok) {
+      return res.status(400).json({ detail: result.message, ...result });
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
 });
 
 // ====================================================================

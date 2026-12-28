@@ -535,11 +535,39 @@ export function buildUserPrompt(
         }${xmlAuditTxt}`
       : "";
 
+  const reqCtx = ticket.requester_context || null;
+  const reqCtxLines = [];
+  if (reqCtx) {
+    if (Array.isArray(reqCtx.requester_groups) && reqCtx.requester_groups.length > 0) {
+      reqCtxLines.push(`Grupos GLPI do solicitante: ${reqCtx.requester_groups.join(", ")}`);
+    }
+    if (Array.isArray(reqCtx.requester_profiles) && reqCtx.requester_profiles.length > 0) {
+      reqCtxLines.push(`Perfis GLPI do solicitante: ${reqCtx.requester_profiles.join(", ")}`);
+    }
+    if (Array.isArray(reqCtx.recent_tickets) && reqCtx.recent_tickets.length > 0) {
+      reqCtxLines.push(
+        `Últimos chamados do mesmo solicitante: ${reqCtx.recent_tickets
+          .slice(0, 4)
+          .map((t) => `#${t.id} (${t.status}) - ${t.title}`)
+          .join(" | ")}`
+      );
+    }
+    if (Array.isArray(reqCtx.referenced_tickets) && reqCtx.referenced_tickets.length > 0) {
+      reqCtxLines.push(
+        `Chamados citados no relato (verificação real na API): ${reqCtx.referenced_tickets
+          .map((rt) => `#${rt.id} => ${rt.state} (HTTP ${rt.http_status}: ${rt.title})`)
+          .join(" | ")}`
+      );
+    }
+  }
+  const reqCtxPromptTxt =
+    reqCtxLines.length > 0 ? `\n- Contexto Ativo do Solicitante no GLPI:\n  * ${reqCtxLines.join("\n  * ")}` : "";
+
   return `CHAMADO #${ticket.id}:
 - Título: ${ticket.title}
 - Solicitante: ${ticket.requester} (Primeiro Nome para saudação: ${firstName} | Setor: ${ticket.requester_department || "Não informado"})
 - Categoria GLPI: ${ticket.category} | Urgência: ${ticket.urgency_label}
-${extraFields ? `- Dados do Formulário: ${extraFields}\n` : ""}- Relato do Solicitante: "${cleanRelato.slice(0, 450)}"${triageHintsTxt}${docsTxt}
+${extraFields ? `- Dados do Formulário: ${extraFields}\n` : ""}- Relato do Solicitante: "${cleanRelato.slice(0, 450)}"${triageHintsTxt}${docsTxt}${reqCtxPromptTxt}
 - Acompanhamentos: ${followupsTxt}
 - Base Técnica Consultada:
 ${matchesTxt}${extra}`;
@@ -7788,6 +7816,33 @@ export class AIAnalyst {
       .map((step, idx) => `  ${idx + 1}. ${step}`)
       .join("\n");
 
+    const reqCtx = ticket.requester_context || null;
+    const activeCtxParts = [];
+    if (reqCtx) {
+      if (Array.isArray(reqCtx.requester_groups) && reqCtx.requester_groups.length > 0) {
+        activeCtxParts.push(`  - Grupos GLPI: ${reqCtx.requester_groups.join(", ")}`);
+      }
+      if (Array.isArray(reqCtx.recent_tickets) && reqCtx.recent_tickets.length > 0) {
+        activeCtxParts.push(
+          `  - Últimos chamados do solicitante: ${reqCtx.recent_tickets
+            .slice(0, 3)
+            .map((t) => `#${t.id} (${t.status}) ${t.title}`)
+            .join(" | ")}`
+        );
+      }
+      if (Array.isArray(reqCtx.referenced_tickets) && reqCtx.referenced_tickets.length > 0) {
+        activeCtxParts.push(
+          `  - Chamados citados verificados: ${reqCtx.referenced_tickets
+            .map((rt) => `#${rt.id} [${rt.state} - HTTP ${rt.http_status}]`)
+            .join(" | ")}`
+        );
+      }
+    }
+    const activeCtxBlock =
+      activeCtxParts.length > 0
+        ? `\n\nCONTEXTO ATIVO DO SOLICITANTE (GLPI):\n${activeCtxParts.join("\n")}`
+        : "";
+
     const privateNote =
       `[TRATATIVA PRÉVIA - COPILOTO DE T.I.]\n` +
       `----------------------------------------\n` +
@@ -7798,7 +7853,7 @@ export class AIAnalyst {
       `TRIAGEM DE INFORMAÇÕES (${sufficiencyStatus.toUpperCase()}):\n` +
       `${missingTxt}\n\n` +
       `ROTEIRO DE RESOLUÇÃO SUGERIDO:\n` +
-      `${stepsTxt}`;
+      `${stepsTxt}${activeCtxBlock}`;
 
     return {
       has_custom_reply: Boolean(customPublicReply),

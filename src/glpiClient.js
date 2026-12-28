@@ -1499,4 +1499,137 @@ export class GLPIClient {
     GLPIClient._resolvedCacheTime = now;
     return mergedList;
   }
+
+  /**
+   * Busca contexto ativo (read-only) no GLPI para enriquecer a triagem da IA:
+   * - Grupos e perfis reais do solicitante;
+   * - Últimos 5 chamados recentes do mesmo solicitante (ex.: "Continuo sem acesso...");
+   * - Validação de IDs de chamados citados na descrição/URL (200 existe, 403 outro setor, 404 inexistente).
+   */
+  async fetchRequesterContext(ticket) {
+    if (!ticket || this.settings.glpi_demo_mode) {
+      return null;
+    }
+
+    const ticketId = Number(ticket.id);
+    if (!ticketId) return null;
+
+    if (!GLPIClient._reqCtxCache) GLPIClient._reqCtxCache = new Map();
+    const cached = GLPIClient._reqCtxCache.get(ticketId);
+    if (cached && Date.now() - cached.ts < 300000) {
+      return cached.data;
+    }
+
+    const sessionToken = await this._initSession();
+    const headers = this._authHeaders(sessionToken);
+    const ctx = {
+      requester_user_id: null,
+      requester_groups: [],
+      requester_profiles: [],
+      recent_tickets: [],
+      referenced_tickets: [],
+    };
+
+    try {
+      // 1) Identifica o user_id do solicitante (type = 1) no chamado atual
+      const tuRes = await fetch(`${this.baseUrl}/Ticket/${ticketId}/Ticket_User`, { headers });
+      if (tuRes.ok) {
+        const tuList = await tuRes.json();
+        const reqUser = Array.isArray(tuList) ? tuList.find((u) => Number(u.type) === 1) : null;
+        if (reqUser && reqUser.users_id) {
+          ctx.requester_user_id = Number(reqUser.users_id);
+
+          // 2) Grupos e perfis do solicitante + últimos chamados dele em paralelo
+          const [gRes, pRes, histRes] = await Promise.all([
+            fetch(`${this.baseUrl}/User/${ctx.requester_user_id}/Group_User?expand_dropdowns=true`, { headers }).catch(() => null),
+            fetch(`${this.baseUrl}/User/${ctx.requester_user_id}/Profile_User?expand_dropdowns=true`, { headers }).catch(() => null),
+            fetch(
+              `${this.baseUrl}/search/Ticket?criteria[0][field]=4&criteria[0][searchtype]=equals&criteria[0][value]=${ctx.requester_user_id}&forcedisplay[0]=2&forcedisplay[1]=1&forcedisplay[2]=15&forcedisplay[3]=12&sort=15&order=DESC&range=0-6`,
+              { headers }
+            ).catch(() => null),
+          ]);
+
+          if (gRes && gRes.ok) {
+            const gData = await gRes.json();
+            if (Array.isArray(gData)) {
+              ctx.requester_groups = gData
+                .map((g) => String(g.groups_id || "").trim())
+                .filter(Boolean);
+            }
+          }
+          if (pRes && pRes.ok) {
+            const pData = await pRes.json();
+            if (Array.isArray(pData)) {
+              ctx.requester_profiles = [
+                ...new Set(pData.map((p) => String(p.profiles_id || "").trim()).filter(Boolean)),
+              ];
+            }
+          }
+          if (histRes && histRes.ok) {
+            const hData = await histRes.json();
+            const rows = Array.isArray(hData?.data) ? hData.data : [];
+            ctx.recent_tickets = rows
+              .filter((r) => Number(r["2"]) !== ticketId)
+              .slice(0, 5)
+              .map((r) => ({
+                id: Number(r["2"]),
+                title: cleanGlpiHtml(String(r["1"] || "")).slice(0, 120),
+                date: String(r["15"] || ""),
+                status: STATUS_MAP[Number(r["12"])] || String(r["12"] || ""),
+              }));
+          }
+        }
+      }
+
+      // 3) Valida IDs de chamados referenciados na descrição/URL (até 3 IDs)
+      const rawText = `${ticket.title || ""} ${ticket.content || ""}`;
+      const refIds = new Set();
+      for (const m of rawText.matchAll(/ticket\.f(?:or|ro)m\.php\?id=(\d{4,7})/gi)) {
+        const n = Number(m[1]);
+        if (n && n !== ticketId) refIds.add(n);
+      }
+      for (const m of rawText.matchAll(/\bchamado\s*#?(\d{4,7})\b/gi)) {
+        const n = Number(m[1]);
+        if (n && n !== ticketId) refIds.add(n);
+      }
+
+      for (const refId of [...refIds].slice(0, 3)) {
+        try {
+          const r = await fetch(`${this.baseUrl}/Ticket/${refId}`, { headers });
+          if (r.status === 200) {
+            const refData = await r.json();
+            ctx.referenced_tickets.push({
+              id: refId,
+              http_status: 200,
+              state: "exists",
+              title: cleanGlpiHtml(String(refData?.name || "")).slice(0, 120),
+            });
+          } else if (r.status === 403) {
+            ctx.referenced_tickets.push({
+              id: refId,
+              http_status: 403,
+              state: "restricted_other_group",
+              title: "Chamado existe, mas atribuído a outro grupo/setor sem visibilidade da chave T.I.",
+            });
+          } else {
+            ctx.referenced_tickets.push({
+              id: refId,
+              http_status: r.status,
+              state: "not_found",
+              title: "Chamado não encontrado na base do GLPI",
+            });
+          }
+        } catch {
+          // ignora erro individual
+        }
+      }
+    } catch {
+      // falha silenciosa para nunca interromper a triagem
+    } finally {
+      await this._killSession(sessionToken);
+    }
+
+    GLPIClient._reqCtxCache.set(ticketId, { ts: Date.now(), data: ctx });
+    return ctx;
+  }
 }
