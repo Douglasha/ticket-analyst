@@ -1204,7 +1204,16 @@ export class KnowledgeEngine {
         // Evita parear Playbook de Falha de Impressão (PB-SD-02) quando o chamado pede remanejamento físico de equipamento ou instalação de ponto de telefone/rede ou cadastro de e-mail/scan ou troca de toner/tintas/suprimentos ou instalação/fornecimento de nova impressora ou aplicativo de etiquetas/atalho ou desenvolvimento de painel de senhas
         if (
           (pb.id === "PB-SD-02" || pb.id === "PB-UNI-08") &&
-          (isQueueOrPainelSenhaDev || isRelocationOrPhoneInstall || isScanToEmail || isSupplyOrTonerRequest || isPrinterInstallOrNewRequest || isLabelAppOrDesktopShortcut || isGlpiOrSystemTagManagement)
+          (isQueueOrPainelSenhaDev ||
+            isRelocationOrPhoneInstall ||
+            isScanToEmail ||
+            isSupplyOrTonerRequest ||
+            isPrinterInstallOrNewRequest ||
+            isLabelAppOrDesktopShortcut ||
+            isGlpiOrSystemTagManagement ||
+            /\b(impressora\s+menor|impressora\s+mais\s+compacta|outra\s+(?:impressora\s+)?menor|muito\s+grande|espa[cç]o\s+(?:ser\s+)?pequeno|possibilidade\s+de\s+(?:uma\s+)?(?:outra\s+)?impressora)\b/i.test(
+              normTicket
+            ))
         ) {
           continue;
         }
@@ -2135,6 +2144,15 @@ export class KnowledgeEngine {
       for (const mem of learnedList) {
         if (mem.enabled === false) continue;
         if (String(mem.ticket_id) === String(ticket.id)) continue;
+        // Evita parear memórias de Scan-to-Email / Cadastrar e-mail na impressora (ex.: MEM-#42105) quando o chamado NÃO cita e-mail ou digitalização
+        if (
+          !/\b(e-?mail|digitaliza|scan|scanner|syncthru|catalogo\s+de\s+enderecos)\b/i.test(normTicket) &&
+          /\b(cadastrar\s+(?:meu\s+)?e-?mail\s+na\s+impressora|digitalizar\s+para\s+e-?mail|scan\s+to\s+e-?mail|syncthru)\b/i.test(
+            normalizeText(`${mem.title || ""} ${mem.problem_summary || ""} ${mem.reply_template || ""}`)
+          )
+        ) {
+          continue;
+        }
         // Evita parear memórias de Tags de Métricas / GTM no site (ex.: MEM-#44128) quando o chamado NÃO trata de tags/métricas no site
         if (
           !isSiteMetricsOrGtmTags &&

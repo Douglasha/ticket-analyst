@@ -3849,7 +3849,7 @@ export class AIAnalyst {
           `Permanecemos à disposição!`;
       }
     } else if (
-      !/\b(precisamos de (?:uma? )?impressora|instala[çc][ãa]o de impressora|instalar impressora|disponibilizar impressora|fornecer impressora|colocar (?:uma? )?impressora|nova impressora|impressora nova|solicito (?:uma? )?impressora|solicitamos (?:uma? )?impressora)\b/i.test(normAll) &&
+      !/\b(precisamos de (?:uma? )?impressora|instala[çc][ãa]o de impressora|instalar impressora|disponibilizar impressora|fornecer impressora|colocar (?:uma? )?impressora|nova impressora|impressora nova|solicito (?:uma? )?impressora|solicitamos (?:uma? )?impressora|impressora\s+menor|impressora\s+mais\s+compacta|outra\s+(?:impressora\s+)?menor|muito\s+grande|espa[cç]o\s+(?:ser\s+)?pequeno|possibilidade\s+de\s+(?:uma\s+)?(?:outra\s+)?impressora|trocar\s+(?:por\s+)?(?:uma\s+)?(?:outra\s+)?impressora|substituir\s+(?:por\s+)?(?:uma\s+)?(?:outra\s+)?impressora)\b/i.test(normAll) &&
       !/\b(aplicativo|app|software|atalho|[aá]rea de trabalho|desktop|etiquetas?)\b/i.test(normAll) &&
       (normCore.includes("impressora") ||
       normCore.includes("impressoras") ||
@@ -3857,7 +3857,11 @@ export class AIAnalyst {
       normCore.includes("imprimindo") ||
       normCore.includes("samsung") ||
       normCore.includes("m4080fx") ||
-      normCore.includes("spooler"))
+      normCore.includes("spooler")) &&
+      (/\b(nao\s+imprime|n[aã]o\s+imprime|nao\s+esta\s+imprimindo|n[aã]o\s+est[aá]\s+imprimindo|parou\s+de\s+imprimir|falha|erro|spooler|fila|travad|papel\s+preso|atolamento|offline|mancha|borrando|defeito|nao\s+funciona|n[aã]o\s+funciona|sem\s+imprimir|problema|lenta|desconectad|inoperante)\b/i.test(
+        normAll
+      ) ||
+        /\b(spooler|m4080fx)\b/i.test(normCore))
     ) {
       const explicitModel =
         formFields.ativo ||
