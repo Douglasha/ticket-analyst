@@ -92,7 +92,7 @@
               id="login-username"
               required
               autocomplete="username"
-              placeholder="Ex: damaral"
+              placeholder="Digite seu usuário do GLPI"
               class="w-full surface-sub rounded-xl pl-10 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-700/40"
               style="color: var(--text-main);"
             />
@@ -869,116 +869,193 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- TAB 3: CONFIGURAÇÕES (GLPI REST API & PROVEDOR IA)        -->
+      <!-- TAB 3: CONFIGURAÇÕES (100% LARGURA • 2 COLUNAS MODERNAS)  -->
       <!-- ========================================================= -->
-      <section id="tab-settings" class="hidden max-w-3xl">
-        <div class="surface-card rounded-2xl p-6 space-y-6 shadow-sm">
-          <div class="border-b pb-4 flex items-center gap-3" style="border-color: var(--border-color);">
-            <div class="w-9 h-9 rounded-lg flex items-center justify-center pill-brand-soft">
+      <section id="tab-settings" class="hidden space-y-5">
+        <!-- Cabeçalho da Tela de Configurações com Salvar no Topo -->
+        <div class="surface-card rounded-2xl px-6 py-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center pill-brand-soft">
               <span class="material-symbols-outlined icon-md">settings</span>
             </div>
             <div>
-              <h2 class="text-sm font-bold" style="color: var(--text-main);">Configurações do Sistema</h2>
-              <p class="text-xs" style="color: var(--text-muted);">Integração com a API REST do GLPI e credenciais do provedor de IA.</p>
+              <h2 class="text-base font-bold" style="color: var(--text-main);">Configurações do Sistema</h2>
+              <p class="text-xs" style="color: var(--text-muted);">Integração com a API REST do GLPI, modelos locais do Ollama, regras de triagem e segurança.</p>
             </div>
           </div>
 
-          <!-- Conexão GLPI -->
-          <div class="space-y-4">
-            <div class="flex items-center justify-between surface-sub rounded-xl p-4">
-              <div>
-                <div class="text-xs font-bold" style="color: var(--text-main);">Modo Simulação (Dados de Demonstração)</div>
-                <div class="text-[11px]" style="color: var(--text-muted);">Desative para conectar diretamente à API REST do GLPI da sua organização.</div>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="cfg-demo-mode" class="sr-only peer" />
-                <div class="w-10 h-5 bg-slate-400 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0f4c43]"></div>
-              </label>
-            </div>
+          <button onclick="saveSettingsUI()" class="btn-counters-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold shadow-sm">
+            <span class="material-symbols-outlined icon-sm">save</span>
+            <span>Salvar Configurações</span>
+          </button>
+        </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              <div class="md:col-span-2">
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">URL da API REST do GLPI (`apirest.php`)</label>
-                <input type="text" id="cfg-glpi-url" placeholder="https://glpi.suaempresa.com.br/apirest.php" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">GLPI User-Token</label>
-                <input type="password" id="cfg-glpi-user-token" placeholder="Chave de acesso remoto do usuário" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">GLPI App-Token (Opcional)</label>
-                <input type="password" id="cfg-glpi-app-token" placeholder="Token da aplicação no GLPI" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-            </div>
+        <!-- Grid Responsivo em 2 Colunas (100% da tela) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-            <div class="flex items-center gap-3">
-              <button onclick="testGlpiConnectionUI()" class="btn-counters-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium">
-                <span class="material-symbols-outlined icon-sm">lan</span>
-                <span>Testar Conexão GLPI</span>
-              </button>
-              <span id="glpi-test-result" class="text-xs"></span>
-            </div>
-          </div>
+          <!-- COLUNA ESQUERDA (~42%): GLPI + REGRAS T.I. + SEGURANÇA -->
+          <div class="xl:col-span-5 space-y-5">
 
-          <!-- Motor de IA -->
-          <div class="pt-4 border-t space-y-4" style="border-color: var(--border-color);">
-            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Provedor de IA (LLM)</h3>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Provedor Principal</label>
-                <select id="cfg-ai-provider" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none">
-                  <option value="gemini">Google Gemini API</option>
-                  <option value="openai">OpenAI API</option>
-                  <option value="ollama">Ollama Local (100% Privado)</option>
-                  <option value="heuristic">Motor Heurístico 3 Camadas (Offline)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Gemini</label>
-                <input type="text" id="cfg-gemini-model" placeholder="gemini-2.5-flash" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div class="md:col-span-2">
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Google Gemini API Key</label>
-                <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">OpenAI API Key</label>
-                <input type="password" id="cfg-openai-key" placeholder="sk-..." class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo OpenAI</label>
-                <input type="text" id="cfg-openai-model" placeholder="gpt-4o-mini" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">URL do Ollama Local</label>
-                <input type="text" id="cfg-ollama-url" placeholder="http://localhost:11434" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama (Texto Padrão)</label>
-                <input type="text" id="cfg-ollama-model" placeholder="qwen2.5:3b" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama para Imagens / Visão (Multimodal)</label>
-                <input type="text" id="cfg-ollama-vision-model" placeholder="qwen2.5vl:3b" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-                <p class="text-[11px] mt-1" style="color: var(--text-muted);">Acionado quando o chamado possuir imagens anexadas (ex: <code>qwen2.5vl:3b</code>).</p>
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama para Embeddings (RAG Semântico)</label>
-                <input type="text" id="cfg-ollama-embed-model" placeholder="bge-m3" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-                <p class="text-[11px] mt-1" style="color: var(--text-muted);">Indexa semanticamente KBs do GLPI, Playbooks e Histórico (recomendado em CPU: <code>bge-m3</code> ou <code>nomic-embed-text</code>).</p>
-              </div>
-            </div>
-
-            <!-- Painel de Modelos Locais no Ollama & Benchmark de Upgrade (Fase 3) -->
-            <div id="ollama-models-panel" class="surface-sub rounded-xl p-4 border border-white/10 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Card 1: Conexão GLPI -->
+            <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-color);">
                 <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">memory</span>
+                  <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">hub</span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-main);">Integração GLPI (API REST)</h3>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between surface-sub rounded-xl p-3.5 gap-3">
+                <div>
+                  <div class="text-xs font-bold" style="color: var(--text-main);">Modo Simulação (Demonstração)</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">Desative para conectar diretamente à API REST do GLPI.</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="cfg-demo-mode" class="sr-only peer" />
+                  <div class="w-10 h-5 bg-slate-400 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0f4c43]"></div>
+                </label>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">URL da API REST do GLPI (<code>apirest.php</code>)</label>
+                  <input type="text" id="cfg-glpi-url" placeholder="https://glpi.suaempresa.com.br/apirest.php" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div class="text-xs font-bold" style="color: var(--text-main);">Modelos Locais no Ollama & Benchmark de Upgrade</div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">GLPI User-Token</label>
+                    <input type="password" id="cfg-glpi-user-token" placeholder="Chave de acesso do usuário" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">GLPI App-Token (Opcional)</label>
+                    <input type="password" id="cfg-glpi-app-token" placeholder="Token da aplicação no GLPI" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button onclick="testGlpiConnectionUI()" class="btn-counters-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium">
+                  <span class="material-symbols-outlined icon-sm">lan</span>
+                  <span>Testar Conexão GLPI</span>
+                </button>
+                <span id="glpi-test-result" class="text-xs"></span>
+              </div>
+            </div>
+
+            <!-- Card 2: Contexto e Regras do Setor de T.I. -->
+            <div class="surface-card rounded-2xl p-5 shadow-sm space-y-3">
+              <div class="flex items-center gap-2 pb-2.5 border-b" style="border-color: var(--border-color);">
+                <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">rule</span>
+                <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-main);">Contexto e Regras do Setor de T.I.</h3>
+              </div>
+              <textarea id="cfg-org-context" rows="4" class="w-full surface-sub rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
+            </div>
+
+            <!-- Card 3: Segurança e Admin de Contingência -->
+            <div class="surface-card rounded-2xl p-5 shadow-sm space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">shield_person</span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-main);">Segurança & Admin Contingência</h3>
+                </div>
+                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">Login GLPI + Local</span>
+              </div>
+              <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
+                O acesso padrão utiliza o login/senha do GLPI (restrito aos perfis técnicos de T.I.). Defina abaixo a credencial local de contingência.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Usuário Admin Local</label>
+                  <input type="text" id="cfg-auth-local-user" placeholder="admin" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Senha Admin Local</label>
+                  <input type="password" id="cfg-auth-local-pass" placeholder="Senha de contingência" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA (~58%): PROVEDOR DE IA + BENCHMARK OLLAMA -->
+          <div class="xl:col-span-7 space-y-5">
+
+            <!-- Card 4: Motor de IA & Ollama -->
+            <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">psychology</span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-main);">Provedor de IA (LLM) & Ollama Local</h3>
+                </div>
+                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">100% On-Premise</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Provedor Principal</label>
+                  <select id="cfg-ai-provider" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none">
+                    <option value="gemini">Google Gemini API</option>
+                    <option value="openai">OpenAI API</option>
+                    <option value="ollama">Ollama Local (100% Privado)</option>
+                    <option value="heuristic">Motor Heurístico 3 Camadas (Offline)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">URL do Ollama Local</label>
+                  <input type="text" id="cfg-ollama-url" placeholder="http://ollama:11434" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama (Texto Padrão)</label>
+                  <input type="text" id="cfg-ollama-model" placeholder="qwen2.5:7b" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama para Embeddings (RAG Semântico)</label>
+                  <input type="text" id="cfg-ollama-embed-model" placeholder="bge-m3" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  <p class="text-[11px] mt-1" style="color: var(--text-muted);">Indexa semanticamente KBs, Playbooks e Histórico (ex.: <code>bge-m3</code>).</p>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Ollama para Imagens / Visão (Fallback Multimodal)</label>
+                  <input type="text" id="cfg-ollama-vision-model" placeholder="qwen2.5vl:3b" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  <p class="text-[11px] mt-1" style="color: var(--text-muted);">Usado como fallback quando o OCR local não extrair texto legível da imagem (ex.: <code>qwen2.5vl:3b</code>).</p>
+                </div>
+              </div>
+
+              <!-- Credenciais Cloud Opcionais (recolhidas para não poluir o uso On-Premise) -->
+              <details class="surface-sub rounded-xl px-4 py-3 border" style="border-color: var(--border-color);">
+                <summary class="cursor-pointer text-xs font-semibold flex items-center justify-between list-none" style="color: var(--text-secondary);">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">cloud</span>
+                    <span>Credenciais Cloud Opcionais (Google Gemini / OpenAI)</span>
+                  </span>
+                  <span class="material-symbols-outlined icon-sm">expand_more</span>
+                </summary>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-3 mt-3 border-t" style="border-color: var(--border-color);">
+                  <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo Gemini</label>
+                    <input type="text" id="cfg-gemini-model" placeholder="gemini-2.5-flash" class="w-full surface-card rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Google Gemini API Key</label>
+                    <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." class="w-full surface-card rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Modelo OpenAI</label>
+                    <input type="text" id="cfg-openai-model" placeholder="gpt-4o-mini" class="w-full surface-card rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">OpenAI API Key</label>
+                    <input type="password" id="cfg-openai-key" placeholder="sk-..." class="w-full surface-card rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <!-- Card 5: Modelos Locais no Ollama & Benchmark de Upgrade -->
+            <div id="ollama-models-panel" class="surface-card rounded-2xl p-5 shadow-sm space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">memory</span>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-main);">Modelos Locais no Ollama & Benchmark de Upgrade</div>
                     <div id="ollama-ram-summary" class="text-[11px]" style="color: var(--text-muted);">Consultando modelos instalados no Ollama...</div>
                   </div>
                 </div>
@@ -990,47 +1067,22 @@
 
               <div id="ollama-installed-list" class="space-y-2"></div>
 
-              <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
+              <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
                 <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Modelos Recomendados para Upgrade</div>
-                <div id="ollama-recommendations-list" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+                <div id="ollama-recommendations-list" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
               </div>
 
-              <div id="ollama-benchmark-result" class="hidden surface-card rounded-lg p-3 border border-emerald-500/25 space-y-1.5 text-xs"></div>
+              <div id="ollama-benchmark-result" class="hidden surface-sub rounded-xl p-3.5 border border-emerald-500/25 space-y-1.5 text-xs"></div>
             </div>
 
-            <div>
-              <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Contexto e Regras do Setor de T.I.</label>
-              <textarea id="cfg-org-context" rows="3" class="w-full surface-sub rounded-lg p-3 text-xs focus:outline-none"></textarea>
+            <div class="flex justify-end">
+              <button onclick="saveSettingsUI()" class="btn-counters-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold shadow-sm">
+                <span class="material-symbols-outlined icon-sm">save</span>
+                <span>Salvar Configurações</span>
+              </button>
             </div>
           </div>
 
-          <!-- Segurança e Admin de Contingência -->
-          <div class="pt-4 border-t space-y-4" style="border-color: var(--border-color);">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Segurança e Admin Local de Contingência</h3>
-              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">Login GLPI + Contingência</span>
-            </div>
-            <p class="text-[11px]" style="color: var(--text-muted);">
-              O acesso padrão é feito com o próprio usuário e senha do GLPI (restrito aos perfis técnicos de T.I.). Abaixo você pode definir o usuário e senha do Administrador Local de contingência.
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Usuário Admin Local</label>
-                <input type="text" id="cfg-auth-local-user" placeholder="admin" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Senha Admin Local</label>
-                <input type="password" id="cfg-auth-local-pass" placeholder="Senha de contingência" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t flex justify-end" style="border-color: var(--border-color);">
-            <button onclick="saveSettingsUI()" class="btn-counters-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-semibold">
-              <span class="material-symbols-outlined icon-sm">save</span>
-              <span>Salvar Configurações</span>
-            </button>
-          </div>
         </div>
       </section>
 
