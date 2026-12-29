@@ -166,6 +166,24 @@ body,
   color: var(--text-main) !important;
 }
 
+.input-counters {
+  background-color: var(--card-bg) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-main) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-counters:focus {
+  outline: none;
+  border-color: var(--brand-primary) !important;
+  box-shadow: 0 0 0 2px rgba(20, 108, 95, 0.25);
+}
+
+html.dark select,
+html.dark select option {
+  background-color: var(--card-bg);
+  color: var(--text-main);
+}
+
 .pill-brand-soft {
   background-color: var(--brand-soft-bg) !important;
   color: var(--brand-soft-text) !important;
