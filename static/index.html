@@ -766,76 +766,159 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- TAB 2: BASE EM 3 CAMADAS & PLAYBOOKS LOCAIS               -->
+      <!-- TAB 2: BASE EM 4 CAMADAS & PLAYBOOKS LOCAIS (EM ABAS 100%)-->
       <!-- ========================================================= -->
-      <section id="tab-knowledge" class="hidden space-y-5">
-        <div class="surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center pill-brand-soft">
-              <span class="material-symbols-outlined icon-lg">layers</span>
-            </div>
-            <div>
-              <h2 class="text-base font-bold" style="color: var(--text-main);">Fontes de Conhecimento em 3 Camadas</h2>
-              <p class="text-xs" style="color: var(--text-muted);">
-                Artigos oficiais da KB do GLPI, histórico de chamados solucionados e Playbooks locais do seu setor.
-              </p>
-            </div>
-          </div>
-          <button onclick="openPlaybookModal()" class="btn-counters-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold">
-            <span class="material-symbols-outlined icon-sm">add</span>
-            <span>Adicionar Playbook</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Camada 1 -->
-          <div class="surface-card rounded-2xl p-5 flex flex-col shadow-sm">
-            <div class="flex items-center justify-between mb-3 pb-3 border-b" style="border-color: var(--border-color);">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">library_books</span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">1ª Camada</span>
-                  <h3 class="text-xs font-bold" style="color: var(--text-main);">Base de Conhecimento GLPI</h3>
-                </div>
-              </div>
-              <span id="kb-layer1-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full pill-brand-soft">0</span>
-            </div>
-            <div id="kb-layer1-list" class="space-y-3 overflow-y-auto max-h-[560px] pr-1"></div>
-          </div>
-
-          <!-- Camada 2 -->
-          <div class="surface-card rounded-2xl p-5 flex flex-col shadow-sm">
-            <div class="flex items-center justify-between mb-3 pb-3 border-b" style="border-color: var(--border-color);">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">history</span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">2ª Camada</span>
-                  <h3 class="text-xs font-bold" style="color: var(--text-main);">Chamados Resolvidos</h3>
-                </div>
-              </div>
-              <span id="kb-layer2-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full pill-brand-soft">0</span>
-            </div>
-            <div id="kb-layer2-list" class="space-y-3 overflow-y-auto max-h-[560px] pr-1"></div>
-          </div>
-
-          <!-- Camada 3 -->
-          <div class="surface-card rounded-2xl p-5 flex flex-col shadow-sm">
-            <div class="flex items-center justify-between mb-3 pb-3 border-b" style="border-color: var(--border-color);">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">description</span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">3ª Camada</span>
-                  <h3 class="text-xs font-bold" style="color: var(--text-main);">Playbooks do Setor</h3>
-                </div>
-              </div>
-              <span id="kb-layer3-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full pill-brand-soft">0</span>
-            </div>
-            <div id="kb-layer3-list" class="space-y-3 overflow-y-auto max-h-[560px] pr-1"></div>
-          </div>
-        </div>
-
-        <!-- 4ª Camada: Memórias Aprendidas (Curadoria 👍 / 👎) -->
+      <section id="tab-knowledge" class="hidden space-y-4">
+        <!-- Cabeçalho + Barra de Abas das 4 Camadas -->
         <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center pill-brand-soft">
+                <span class="material-symbols-outlined icon-lg">layers</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold" style="color: var(--text-main);">Fontes de Conhecimento em 4 Camadas</h2>
+                <p class="text-xs" style="color: var(--text-muted);">
+                  Navegue por cada camada em tela cheia: Base de Conhecimento GLPI, Chamados Resolvidos, Playbooks e Curadoria de Memórias.
+                </p>
+              </div>
+            </div>
+            <button onclick="openPlaybookModal()" class="btn-counters-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold shadow-sm">
+              <span class="material-symbols-outlined icon-sm">add</span>
+              <span>Adicionar Playbook</span>
+            </button>
+          </div>
+
+          <!-- Seletor de Abas das 4 Camadas -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
+            <button
+              type="button"
+              id="kb-tab-btn-layer1"
+              onclick="switchKnowledgeLayerTab('layer1')"
+              class="kb-layer-tab-btn btn-counters-primary flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition"
+            >
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined icon-sm shrink-0">library_books</span>
+                <span class="truncate">1ª • Base KB GLPI</span>
+              </span>
+              <span id="kb-layer1-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/15 shrink-0">0</span>
+            </button>
+
+            <button
+              type="button"
+              id="kb-tab-btn-layer2"
+              onclick="switchKnowledgeLayerTab('layer2')"
+              class="kb-layer-tab-btn btn-counters-outline flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium transition"
+            >
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined icon-sm shrink-0">history</span>
+                <span class="truncate">2ª • Resolvidos</span>
+              </span>
+              <span id="kb-layer2-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full pill-brand-soft shrink-0">0</span>
+            </button>
+
+            <button
+              type="button"
+              id="kb-tab-btn-layer3"
+              onclick="switchKnowledgeLayerTab('layer3')"
+              class="kb-layer-tab-btn btn-counters-outline flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium transition"
+            >
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined icon-sm shrink-0">description</span>
+                <span class="truncate">3ª • Playbooks</span>
+              </span>
+              <span id="kb-layer3-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full pill-brand-soft shrink-0">0</span>
+            </button>
+
+            <button
+              type="button"
+              id="kb-tab-btn-layer4"
+              onclick="switchKnowledgeLayerTab('layer4')"
+              class="kb-layer-tab-btn btn-counters-outline flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium transition"
+            >
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined icon-sm shrink-0">psychology_alt</span>
+                <span class="truncate">4ª • Memórias (👍/👎)</span>
+              </span>
+              <span id="kb-layer4-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full pill-brand-soft shrink-0">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PAINEL CAMADA 1: BASE DE CONHECIMENTO GLPI (100%) -->
+        <div id="kb-panel-layer1" class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">library_books</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">1ª Camada • Artigos Oficiais</span>
+                <h3 class="text-xs font-bold" style="color: var(--text-main);">Base de Conhecimento GLPI</h3>
+              </div>
+            </div>
+            <div class="relative w-full sm:w-80">
+              <span class="material-symbols-outlined icon-sm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">search</span>
+              <input
+                id="kb-layer1-search"
+                type="text"
+                oninput="renderKnowledgeLayer1()"
+                placeholder="Buscar artigo KB, #ID ou palavra-chave..."
+                class="w-full surface-sub rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none"
+              />
+            </div>
+          </div>
+          <div id="kb-layer1-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- PAINEL CAMADA 2: CHAMADOS RESOLVIDOS (100%) -->
+        <div id="kb-panel-layer2" class="hidden surface-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">history</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">2ª Camada • Histórico Grupo T.I.</span>
+                <h3 class="text-xs font-bold" style="color: var(--text-main);">Chamados Resolvidos</h3>
+              </div>
+            </div>
+            <div class="relative w-full sm:w-80">
+              <span class="material-symbols-outlined icon-sm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">search</span>
+              <input
+                id="kb-layer2-search"
+                type="text"
+                oninput="renderKnowledgeLayer2()"
+                placeholder="Buscar chamado resolvido, #ID ou solução..."
+                class="w-full surface-sub rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none"
+              />
+            </div>
+          </div>
+          <div id="kb-layer2-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- PAINEL CAMADA 3: PLAYBOOKS DO SETOR (100%) -->
+        <div id="kb-panel-layer3" class="hidden surface-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">description</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">3ª Camada • Procedimentos Padronizados</span>
+                <h3 class="text-xs font-bold" style="color: var(--text-main);">Playbooks do Setor</h3>
+              </div>
+            </div>
+            <div class="relative w-full sm:w-80">
+              <span class="material-symbols-outlined icon-sm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">search</span>
+              <input
+                id="kb-layer3-search"
+                type="text"
+                oninput="renderKnowledgeLayer3()"
+                placeholder="Buscar playbook, PB-UNI-XX ou sintoma..."
+                class="w-full surface-sub rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none"
+              />
+            </div>
+          </div>
+          <div id="kb-layer3-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- PAINEL CAMADA 4: MEMÓRIAS APRENDIDAS — CURADORIA 👍/👎 (100%) -->
+        <div id="kb-panel-layer4" class="hidden surface-card rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2.5">
               <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">psychology_alt</span>
@@ -846,25 +929,28 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="kb-layer4-stats" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">0 ativas</span>
-              <input
-                id="memories-search-input"
-                type="text"
-                oninput="renderMemoriesList()"
-                placeholder="Buscar memória, #chamado ou sistema..."
-                class="surface-sub rounded-lg px-2.5 py-1 text-xs w-56 focus:outline-none"
-              />
-              <select id="memories-status-filter" onchange="renderMemoriesList()" class="surface-sub rounded-lg px-2 py-1 text-xs focus:outline-none">
+              <div class="relative">
+                <span class="material-symbols-outlined icon-sm absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">search</span>
+                <input
+                  id="memories-search-input"
+                  type="text"
+                  oninput="renderMemoriesList()"
+                  placeholder="Buscar memória, #chamado ou sistema..."
+                  class="surface-sub rounded-lg pl-8 pr-2.5 py-1.5 text-xs w-64 focus:outline-none"
+                />
+              </div>
+              <select id="memories-status-filter" onchange="renderMemoriesList()" class="surface-sub rounded-lg px-2.5 py-1.5 text-xs focus:outline-none">
                 <option value="all">Todas</option>
                 <option value="active">Somente Ativas</option>
                 <option value="disabled">Desativadas</option>
               </select>
-              <button onclick="loadMemoriesPanel()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium" title="Recarregar memórias">
+              <button onclick="loadMemoriesPanel()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium" title="Recarregar memórias">
                 <span class="material-symbols-outlined icon-sm">refresh</span>
                 <span>Atualizar</span>
               </button>
             </div>
           </div>
-          <div id="kb-layer4-memories-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+          <div id="kb-layer4-memories-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
         </div>
       </section>
 

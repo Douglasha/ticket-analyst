@@ -1833,110 +1833,185 @@ async function sendFollowupToGLPI(isPrivate) {
 }
 
 // ====================================================================
-// TAB 2: BASE EM 3 CAMADAS & PLAYBOOKS LOCAIS (BOTÕES ESTILO COUNTERS)
+// TAB 2: BASE EM 4 CAMADAS & PLAYBOOKS LOCAIS (ABAS EM TELA CHEIA)
 // ====================================================================
+function switchKnowledgeLayerTab(layerKey) {
+  const keys = ["layer1", "layer2", "layer3", "layer4"];
+  const target = keys.includes(layerKey) ? layerKey : "layer1";
+  state.activeKnowledgeLayer = target;
+
+  keys.forEach((k) => {
+    const panel = document.getElementById(`kb-panel-${k}`);
+    const btn = document.getElementById(`kb-tab-btn-${k}`);
+    const countEl = document.getElementById(`kb-${k}-count`);
+    const isActive = k === target;
+
+    if (panel) panel.classList.toggle("hidden", !isActive);
+    if (btn) {
+      btn.classList.toggle("btn-counters-primary", isActive);
+      btn.classList.toggle("font-semibold", isActive);
+      btn.classList.toggle("btn-counters-outline", !isActive);
+      btn.classList.toggle("font-medium", !isActive);
+    }
+    if (countEl) {
+      countEl.classList.toggle("bg-white/15", isActive);
+      countEl.classList.toggle("pill-brand-soft", !isActive);
+    }
+  });
+}
+
+function renderKnowledgeLayer1() {
+  const l1 = state.knowledge?.layer1_glpi_kb || [];
+  const q = (document.getElementById("kb-layer1-search")?.value || "").trim().toLowerCase();
+  const el = document.getElementById("kb-layer1-list");
+  if (!el) return;
+
+  const filtered = l1
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      if (!q) return true;
+      return `${item.id || ""} ${item.title || ""} ${item.category || ""} ${item.summary || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="col-span-full text-center py-8 text-xs" style="color: var(--text-muted);">Nenhum artigo da KB encontrado para a busca.</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered
+    .map(
+      ({ item, idx }) => `
+      <div class="surface-sub rounded-xl p-3.5 space-y-1.5 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] gap-2">
+            <span class="font-mono font-bold" style="color: var(--brand-soft-text);">${escapeHtml(item.id)}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="truncate max-w-[130px]" style="color: var(--text-muted);">${escapeHtml(item.category || "")}</span>
+              <button onclick="viewKbArticle(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium" title="Ler artigo completo da Base de Conhecimento do GLPI">
+                <span class="material-symbols-outlined" style="font-size: 13px;">visibility</span>
+                <span>Visualizar</span>
+              </button>
+            </div>
+          </div>
+          <h4 class="text-xs font-bold cursor-pointer hover:underline leading-snug" onclick="viewKbArticle(${idx})" style="color: var(--text-main);">${escapeHtml(item.title)}</h4>
+          <p class="text-[11px] leading-relaxed line-clamp-3" style="color: var(--text-secondary);">${escapeHtml(item.summary)}</p>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
+function renderKnowledgeLayer2() {
+  const l2 = state.knowledge?.layer2_glpi_history || [];
+  const q = (document.getElementById("kb-layer2-search")?.value || "").trim().toLowerCase();
+  const el = document.getElementById("kb-layer2-list");
+  if (!el) return;
+
+  const filtered = l2
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      if (!q) return true;
+      return `${item.id || ""} ${item.title || ""} ${item.summary || ""} ${item.category || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="col-span-full text-center py-8 text-xs" style="color: var(--text-muted);">Nenhum chamado resolvido encontrado para a busca.</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered
+    .map(
+      ({ item, idx }) => `
+      <div class="surface-sub rounded-xl p-3.5 space-y-1.5 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] gap-2">
+            <span class="font-mono font-bold" style="color: var(--brand-soft-text);">${escapeHtml(item.id)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+              <button onclick="viewHistoryItem(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" title="Visualizar solução completa do chamado">
+                <span class="material-symbols-outlined" style="font-size: 12px;">visibility</span>
+                <span>Visualizar</span>
+              </button>
+              <button onclick="createPlaybookFromHistoryItem(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" title="Criar um Playbook a partir desta solução">
+                <span class="material-symbols-outlined" style="font-size: 12px;">bookmark_add</span>
+                <span>Virar Playbook</span>
+              </button>
+            </div>
+          </div>
+          <h4 class="text-xs font-bold cursor-pointer hover:underline leading-snug" onclick="viewHistoryItem(${idx})" style="color: var(--text-main);">${escapeHtml(item.title)}</h4>
+          <p class="text-[11px] leading-relaxed line-clamp-3" style="color: var(--text-secondary);">${escapeHtml(item.summary)}</p>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
+function renderKnowledgeLayer3() {
+  const l3 = state.knowledge?.layer3_local_playbooks || [];
+  const q = (document.getElementById("kb-layer3-search")?.value || "").trim().toLowerCase();
+  const el = document.getElementById("kb-layer3-list");
+  if (!el) return;
+
+  const filtered = l3
+    .map((pb, idx) => ({ pb, idx }))
+    .filter(({ pb }) => {
+      if (!q) return true;
+      return `${pb.id || ""} ${pb.title || ""} ${pb.symptoms || ""} ${pb.category || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="col-span-full text-center py-8 text-xs" style="color: var(--text-muted);">Nenhum playbook encontrado para a busca.</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered
+    .map(
+      ({ pb, idx }) => `
+      <div class="surface-sub rounded-xl p-3.5 space-y-2 flex flex-col justify-between">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] gap-2">
+            <span class="font-mono font-bold" style="color: var(--brand-soft-text);">${escapeHtml(pb.id)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+              <button onclick="viewPlaybook(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium" title="Visualizar detalhes completos do Playbook">
+                <span class="material-symbols-outlined" style="font-size: 12px;">visibility</span>
+                <span>Visualizar</span>
+              </button>
+              <button onclick="editPlaybookByIndex(${idx})" class="btn-counters-primary inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium" title="Editar este Playbook">
+                <span class="material-symbols-outlined" style="font-size: 12px;">edit</span>
+                <span>Editar</span>
+              </button>
+              <button onclick="deletePlaybook('${escapeHtml(pb.id)}')" class="bg-[#dc2626] hover:bg-red-700 text-white inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium transition" title="Excluir Playbook">
+                <span>Excluir</span>
+              </button>
+            </div>
+          </div>
+          <h4 class="text-xs font-bold cursor-pointer hover:underline leading-snug" onclick="viewPlaybook(${idx})" style="color: var(--text-main);">${escapeHtml(pb.title)}</h4>
+          <p class="text-[11px] leading-relaxed line-clamp-3" style="color: var(--text-secondary);">${escapeHtml(pb.symptoms)}</p>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
 async function loadKnowledgeLayers() {
   try {
     const res = await apiFetch("/api/knowledge");
     const data = await res.json();
     state.knowledge = data;
 
-    const l1 = data.layer1_glpi_kb || [];
-    document.getElementById("kb-layer1-count").textContent = l1.length;
-    document.getElementById("kb-layer1-list").innerHTML = l1
-      .map(
-        (item, idx) => `
-      <div class="surface-sub rounded-xl p-3.5 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] gap-2">
-          <span class="font-mono font-bold" style="color: var(--brand-soft-text);">${escapeHtml(
-            item.id
-          )}</span>
-          <div class="flex items-center gap-1.5">
-            <span class="truncate max-w-[130px]" style="color: var(--text-muted);">${escapeHtml(
-              item.category || ""
-            )}</span>
-            <button onclick="viewKbArticle(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium" title="Ler artigo completo da Base de Conhecimento do GLPI">
-              <span class="material-symbols-outlined" style="font-size: 13px;">visibility</span>
-              <span>Visualizar</span>
-            </button>
-          </div>
-        </div>
-        <h4 class="text-xs font-bold cursor-pointer hover:underline" onclick="viewKbArticle(${idx})" style="color: var(--text-main);">${escapeHtml(
-          item.title
-        )}</h4>
-        <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(
-          item.summary
-        )}</p>
-      </div>`
-      )
-      .join("");
+    document.getElementById("kb-layer1-count").textContent = (data.layer1_glpi_kb || []).length;
+    document.getElementById("kb-layer2-count").textContent = (data.layer2_glpi_history || []).length;
+    document.getElementById("kb-layer3-count").textContent = (data.layer3_local_playbooks || []).length;
 
-    const l2 = data.layer2_glpi_history || [];
-    document.getElementById("kb-layer2-count").textContent = l2.length;
-    document.getElementById("kb-layer2-list").innerHTML = l2
-      .map(
-        (item, idx) => `
-      <div class="surface-sub rounded-xl p-3.5 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] gap-2">
-          <span class="font-mono font-bold" style="color: var(--brand-soft-text);">${escapeHtml(
-            item.id
-          )}</span>
-          <div class="flex items-center gap-1.5 flex-wrap justify-end">
-            <button onclick="viewHistoryItem(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" title="Visualizar solução completa do chamado">
-              <span class="material-symbols-outlined" style="font-size: 12px;">visibility</span>
-              <span>Visualizar</span>
-            </button>
-            <button onclick="createPlaybookFromHistoryItem(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" title="Criar um Playbook a partir desta solução">
-              <span class="material-symbols-outlined" style="font-size: 12px;">bookmark_add</span>
-              <span>Virar Playbook</span>
-            </button>
-          </div>
-        </div>
-        <h4 class="text-xs font-bold cursor-pointer hover:underline" onclick="viewHistoryItem(${idx})" style="color: var(--text-main);">${escapeHtml(
-          item.title
-        )}</h4>
-        <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(
-          item.summary
-        )}</p>
-      </div>`
-      )
-      .join("");
-
-    const l3 = data.layer3_local_playbooks || [];
-    document.getElementById("kb-layer3-count").textContent = l3.length;
-    document.getElementById("kb-layer3-list").innerHTML = l3
-      .map(
-        (pb, idx) => `
-      <div class="surface-sub rounded-xl p-3.5 space-y-2">
-        <div class="flex items-center justify-between text-[11px] gap-2">
-          <span class="font-mono font-bold" style="color: var(--brand-soft-text);">${escapeHtml(
-            pb.id
-          )}</span>
-          <div class="flex items-center gap-1.5 flex-wrap justify-end">
-            <button onclick="viewPlaybook(${idx})" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium" title="Visualizar detalhes completos do Playbook">
-              <span class="material-symbols-outlined" style="font-size: 13px;">visibility</span>
-              <span>Visualizar</span>
-            </button>
-            <button onclick="editPlaybookByIndex(${idx})" class="btn-counters-primary inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium" title="Editar este Playbook">
-              <span class="material-symbols-outlined" style="font-size: 13px;">edit</span>
-              <span>Editar</span>
-            </button>
-            <button onclick="deletePlaybook('${escapeHtml(
-              pb.id
-            )}')" class="bg-[#dc2626] hover:bg-red-700 text-white inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium transition" title="Excluir Playbook">
-              <span>Excluir</span>
-            </button>
-          </div>
-        </div>
-        <h4 class="text-xs font-bold cursor-pointer hover:underline" onclick="viewPlaybook(${idx})" style="color: var(--text-main);">${escapeHtml(
-          pb.title
-        )}</h4>
-        <p class="text-[11px]" style="color: var(--text-secondary);">${escapeHtml(
-          pb.symptoms
-        )}</p>
-      </div>`
-      )
-      .join("");
+    renderKnowledgeLayer1();
+    renderKnowledgeLayer2();
+    renderKnowledgeLayer3();
+    switchKnowledgeLayerTab(state.activeKnowledgeLayer || "layer1");
 
     loadMemoriesPanel();
   } catch (err) {
@@ -2756,6 +2831,8 @@ async function loadMemoriesPanel() {
     const data = await res.json();
     state.memories = data.memories || [];
     const st = data.stats || {};
+    const tabCountEl = document.getElementById("kb-layer4-count");
+    if (tabCountEl) tabCountEl.textContent = String(st.total ?? state.memories.length);
     if (statsEl) {
       statsEl.textContent = `${st.active ?? 0} ativas • ${st.disabled ?? 0} desativadas • 👍 ${st.upvotes_total ?? 0} • 👎 ${st.downvotes_total ?? 0}`;
     }
