@@ -7688,7 +7688,8 @@ export class AIAnalyst {
           ) {
             continue;
           }
-          const tagged = `[${m.source_id}] ${cleanSt}`;
+          const prefixTag = `[${m.source_id}]`;
+          const tagged = cleanSt.startsWith(prefixTag) ? cleanSt : `${prefixTag} ${cleanSt}`;
           if (cleanSt && !resolutionSteps.includes(tagged)) {
             resolutionSteps.push(tagged);
           }

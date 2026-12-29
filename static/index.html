@@ -230,45 +230,77 @@
   <!-- ========================================================= -->
   <div class="flex-1 flex flex-col min-w-0 main-content-area">
 
-    <!-- TOP PAGE HEADER -->
-    <header class="px-8 pt-6 pb-4 flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium pill-brand-soft mb-2">
-          <span class="material-symbols-outlined" style="font-size: 14px;">hub</span>
+    <!-- TOP PAGE HEADER (LIMPO E RESPONSIVO) -->
+    <header class="px-5 md:px-7 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3 border-b" style="border-color: var(--border-color);">
+      <div class="flex flex-wrap items-center gap-3 min-w-0">
+        <h1 class="text-lg md:text-xl font-bold tracking-tight truncate" style="color: var(--text-main);">Triagem e Tratativa de Chamados</h1>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium pill-brand-soft shrink-0">
+          <span class="material-symbols-outlined" style="font-size: 13px;">hub</span>
           <span id="connection-badge">Central GLPI • Modo Simulação</span>
         </div>
-        <h1 class="text-2xl font-bold tracking-tight" style="color: var(--text-main);">Triagem e Tratativa de Chamados</h1>
-        <p class="text-xs mt-0.5" style="color: var(--text-muted);">
-          Tradução técnica de solicitações, consulta em 3 camadas de conhecimento e respostas assistidas para o GLPI.
-        </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 pt-1">
-        <!-- Live System Telemetry Indicator -->
-        <div id="system-telemetry-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono surface-sub border border-white/10 shadow-sm" title="Uso de Memória RAM da Máquina e Status do Modelo LLM">
-          <span class="material-symbols-outlined text-xs text-emerald-500">memory</span>
-          <span id="system-telemetry-text">RAM: -- | LLM: --</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Menu Popover Compacto: Motor IA, RAG, Auto-Triagem, Playbooks e RAM -->
+        <div class="relative" id="ai-tools-menu-wrap">
+          <button
+            type="button"
+            id="btn-ai-tools-menu"
+            onclick="toggleAiToolsPopover(event)"
+            class="btn-counters-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm"
+            title="Status do servidor, RAG Semântico, Auto-Triagem e Teste de Playbooks"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">tune</span>
+            <span id="ai-tools-mini-label">Motor IA</span>
+            <span class="material-symbols-outlined" style="font-size: 15px;">expand_more</span>
+          </button>
+
+          <div
+            id="ai-tools-popover"
+            class="hidden absolute right-0 mt-2 w-80 max-w-[92vw] surface-card rounded-2xl p-3.5 shadow-xl border z-40 space-y-2.5"
+            style="border-color: var(--border-color);"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-wider px-1" style="color: var(--text-muted);">Monitoramento & Ferramentas de IA</div>
+
+            <!-- Live System Telemetry Indicator -->
+            <div id="system-telemetry-badge" class="flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-mono surface-sub border border-white/10" title="Uso de Memória RAM da Máquina e Status do Modelo LLM">
+              <span class="material-symbols-outlined text-sm text-emerald-500 shrink-0">memory</span>
+              <span id="system-telemetry-text" class="truncate">RAM: -- | LLM: --</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1.5">
+              <button id="btn-toggle-autotriage" onclick="toggleAutoTriage()" class="btn-counters-outline w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium" title="Ativar/desativar triagem periódica automática de novos chamados em segundo plano">
+                <span class="inline-flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-sm text-amber-500" id="autotriage-icon">bolt</span>
+                  <span id="autotriage-label">Auto-Triagem: Off</span>
+                </span>
+              </button>
+
+              <button id="btn-sync-rag" onclick="triggerRagReindex()" class="btn-counters-outline w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium" title="Indexar Base de Conhecimento GLPI, Playbooks e Histórico no RAG Semântico local (Ollama Embeddings)">
+                <span class="inline-flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-sm text-indigo-600">neurology</span>
+                  <span id="rag-status-label">RAG IA</span>
+                </span>
+                <span class="text-[10px]" style="color: var(--text-muted);">Reindexar</span>
+              </button>
+
+              <button onclick="runSystemRegressionTests()" class="btn-counters-outline w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium" title="Executar teste de integridade dos Playbooks da Unimed">
+                <span class="inline-flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-sm text-teal-600">verified</span>
+                  <span>Testar Playbooks</span>
+                </span>
+                <span class="text-[10px]" style="color: var(--text-muted);">44 testes</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <!-- Auto-Triage Toggle -->
-        <button id="btn-toggle-autotriage" onclick="toggleAutoTriage()" class="btn-counters-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm" title="Ativar/desativar triagem periódica automática de novos chamados em segundo plano">
-          <span class="material-symbols-outlined icon-sm text-amber-500" id="autotriage-icon">bolt</span>
-          <span id="autotriage-label">Auto-Triagem: Off</span>
-        </button>
-        <!-- Sincronização do RAG Vetorial Local -->
-        <button id="btn-sync-rag" onclick="triggerRagReindex()" class="btn-counters-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm" title="Indexar Base de Conhecimento GLPI, Playbooks e Histórico no RAG Semântico local (Ollama Embeddings)">
-          <span class="material-symbols-outlined icon-sm text-indigo-600">neurology</span>
-          <span class="hidden md:inline" id="rag-status-label">RAG IA</span>
-        </button>
-        <!-- Teste de Regressão dos Playbooks -->
-        <button onclick="runSystemRegressionTests()" class="btn-counters-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm" title="Executar teste de integridade dos 68 Playbooks da Unimed">
-          <span class="material-symbols-outlined icon-sm text-teal-600">verified</span>
-          <span class="hidden md:inline">Testar Playbooks</span>
-        </button>
-        <button onclick="loadTickets()" class="btn-counters-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium shadow-sm">
+
+        <button onclick="loadTickets()" class="btn-counters-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
           <span class="material-symbols-outlined icon-sm">sync</span>
           <span>Sincronizar</span>
         </button>
-        <button onclick="analyzeAllVisible()" id="btn-analyze-batch" class="btn-counters-primary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm">
+        <button onclick="analyzeAllVisible()" id="btn-analyze-batch" class="btn-counters-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-sm">
           <span class="material-symbols-outlined icon-sm">auto_awesome</span>
           <span>Analisar Fila</span>
         </button>
@@ -276,225 +308,265 @@
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-1 px-8 pb-8">
+    <main class="flex-1 px-5 md:px-7 py-5">
 
       <!-- ========================================================= -->
-      <!-- TAB 1: TRIAGEM DE CHAMADOS                                -->
+      <!-- TAB 1: TRIAGEM DE CHAMADOS (MODO FILA 100% ↔ MODO FOCO)   -->
       <!-- ========================================================= -->
-      <section id="tab-triage" class="surface-card rounded-2xl p-6 shadow-sm space-y-5">
+      <section id="tab-triage" class="space-y-4">
 
-        <!-- Section Header inside card -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">inbox</span>
-            <h2 class="text-base font-bold" style="color: var(--text-main);">Fila de Atendimento T.I.</h2>
-          </div>
+        <!-- ======================================================= -->
+        <!-- VISÃO 1: FILA DE CHAMADOS EM LARGURA TOTAL (100%)       -->
+        <!-- ======================================================= -->
+        <div id="queue-view-panel" class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
 
-          <!-- Filtros Rápidos -->
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="filter-group" onchange="loadTickets()" class="surface-sub rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none">
-              <option value="Todos">Todos os Grupos</option>
-            </select>
-            <select id="filter-status" onchange="loadTickets()" class="surface-sub rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none">
-              <option value="0">Todos os Status</option>
-              <option value="1">Status: Novo</option>
-              <option value="2">Status: Em atendimento</option>
-              <option value="4">Status: Pendente</option>
-            </select>
-          </div>
-        </div>
+          <!-- Barra Unificada: Título + KPIs Compactos em 1 linha + Filtros -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-color);">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-2 mr-1">
+                <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">inbox</span>
+                <h2 class="text-sm font-bold" style="color: var(--text-main);">Fila de Atendimento T.I.</h2>
+              </div>
 
-        <!-- 3 KPI CARDS (PADRÃO COUNTERS) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- KPI 1 -->
-          <div class="surface-card rounded-xl p-4 flex items-start justify-between">
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">CHAMADOS NA FILA</div>
-              <div id="kpi-total-tickets" class="text-2xl font-bold mt-2" style="color: var(--text-main);">0</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">abertos para o setor</div>
+              <!-- KPI Pills Compactos (substituem os 3 cards altos) -->
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full surface-sub font-medium" style="color: var(--text-main);" title="Chamados abertos para o setor">
+                  <span class="material-symbols-outlined" style="font-size: 14px; color: var(--brand-soft-text);">confirmation_number</span>
+                  <strong id="kpi-total-tickets" class="font-bold">0</strong>
+                  <span style="color: var(--text-muted);">na fila</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/15 font-medium" title="Relatos vagos ou incompletos">
+                  <span class="material-symbols-outlined" style="font-size: 14px;">help</span>
+                  <strong id="kpi-missing-info" class="font-bold">0</strong>
+                  <span>incompletos</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full pill-brand-soft font-medium" title="Tratativas prontas analisadas nas camadas">
+                  <span class="material-symbols-outlined" style="font-size: 14px;">fact_check</span>
+                  <strong id="kpi-ready-count" class="font-bold">0</strong>
+                  <span>prontas</span>
+                </span>
+              </div>
             </div>
-            <div class="w-9 h-9 rounded-lg flex items-center justify-center pill-brand-soft">
-              <span class="material-symbols-outlined icon-md">confirmation_number</span>
-            </div>
-          </div>
 
-          <!-- KPI 2 -->
-          <div class="surface-card rounded-xl p-4 flex items-start justify-between">
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">FALTAM INFORMAÇÕES</div>
-              <div id="kpi-missing-info" class="text-2xl font-bold mt-2" style="color: var(--text-main);">0</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">relatos vagos ou incompletos</div>
-            </div>
-            <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-rose-500/10 text-rose-500 border border-rose-500/15">
-              <span class="material-symbols-outlined icon-md">help</span>
-            </div>
-          </div>
-
-          <!-- KPI 3 -->
-          <div class="surface-card rounded-xl p-4 flex items-start justify-between">
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">TRATATIVAS PRONTAS</div>
-              <div id="kpi-ready-count" class="text-2xl font-bold mt-2" style="color: var(--text-main);">0</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">analisados nas 3 camadas</div>
-            </div>
-            <div class="w-9 h-9 rounded-lg flex items-center justify-center pill-brand-soft">
-              <span class="material-symbols-outlined icon-md">fact_check</span>
+            <!-- Filtros + Busca Integrados -->
+            <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+              <div class="relative flex-1 sm:w-64 min-w-[200px]">
+                <span class="material-symbols-outlined icon-sm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">search</span>
+                <input
+                  type="text"
+                  id="filter-search"
+                  oninput="debounceLoadTickets()"
+                  placeholder="Buscar #ID, solicitante ou assunto..."
+                  class="w-full surface-sub rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-700/30"
+                />
+              </div>
+              <select id="filter-group" onchange="loadTickets()" class="surface-sub rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none">
+                <option value="Todos">Todos os Grupos</option>
+              </select>
+              <select id="filter-status" onchange="loadTickets()" class="surface-sub rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none">
+                <option value="0">Todos os Status</option>
+                <option value="1">Status: Novo</option>
+                <option value="2">Status: Em atendimento</option>
+                <option value="4">Status: Pendente</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <!-- Barra de Busca Ampla (Padrão Counters) -->
-        <div class="relative">
-          <span class="material-symbols-outlined icon-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);">search</span>
-          <input
-            type="text"
-            id="filter-search"
-            oninput="debounceLoadTickets()"
-            placeholder="Buscar por #ID, nome do solicitante, assunto ou sintoma..."
-            class="w-full surface-card rounded-lg pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-700/30"
-          />
-        </div>
-
-        <!-- BANNER DE INCIDENTES EM MASSA (CLUSTERING) -->
-        <div id="incident-clusters-box" class="hidden rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-300">
-              <span class="material-symbols-outlined icon-sm animate-pulse">crisis_alert</span>
-              <span id="incident-clusters-title">Alerta de Incidentes em Massa Detectados</span>
+          <!-- BANNER DE INCIDENTES EM MASSA (CLUSTERING) -->
+          <div id="incident-clusters-box" class="hidden rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-300">
+                <span class="material-symbols-outlined icon-sm animate-pulse">crisis_alert</span>
+                <span id="incident-clusters-title">Alerta de Incidentes em Massa Detectados</span>
+              </div>
+              <button onclick="dismissIncidentClusters()" class="text-[11px] underline opacity-70 hover:opacity-100" style="color: var(--text-muted);">Dispensar Alerta</button>
             </div>
-            <button onclick="dismissIncidentClusters()" class="text-[11px] underline opacity-70 hover:opacity-100" style="color: var(--text-muted);">Dispensar Alerta</button>
+            <div id="incident-clusters-list" class="space-y-1.5"></div>
           </div>
-          <div id="incident-clusters-list" class="space-y-1.5"></div>
-        </div>
 
-        <!-- GRID PRINCIPAL: LISTA DE CHAMADOS (5 cols) + PAINEL DE TRATATIVA (7 cols) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-1">
-
-          <!-- COLUNA ESQUERDA: TABELA/LISTA DE CHAMADOS -->
-          <div class="lg:col-span-5 surface-card rounded-xl overflow-hidden">
-            <div class="table-header-bar px-4 py-2.5 grid grid-cols-12 text-[11px] font-semibold uppercase tracking-wider">
-              <div class="col-span-7">CHAMADO / SOLICITANTE</div>
-              <div class="col-span-5 text-right">TRATATIVA</div>
+          <!-- LISTA DE CHAMADOS EM LARGURA TOTAL -->
+          <div class="surface-card rounded-xl overflow-hidden border" style="border-color: var(--border-color);">
+            <div class="table-header-bar px-4 py-2.5 hidden md:grid md:grid-cols-12 gap-3 text-[11px] font-semibold uppercase tracking-wider">
+              <div class="col-span-6">CHAMADO / ASSUNTO</div>
+              <div class="col-span-3">SOLICITANTE & GRUPO</div>
+              <div class="col-span-3 text-right">URGÊNCIA / TRATATIVA</div>
             </div>
-            <div id="ticket-list" class="max-h-[620px] overflow-y-auto">
+            <div id="ticket-list" class="divide-y max-h-[calc(100vh-250px)] overflow-y-auto" style="border-color: var(--border-color);">
               <!-- Preenchido via JS -->
             </div>
           </div>
+        </div>
 
-          <!-- COLUNA DIREITA: WORKSPACE DO CHAMADO SELECIONADO -->
-          <div class="lg:col-span-7" id="ticket-workspace">
+        <!-- ======================================================= -->
+        <!-- VISÃO 2: MODO FOCO DO CHAMADO (100% DA TELA • 2 COLUNAS)-->
+        <!-- ======================================================= -->
+        <div id="focus-view-panel" class="hidden space-y-4">
 
-            <!-- Estado Vazio -->
-            <div id="empty-workspace" class="surface-sub rounded-xl p-14 text-center">
-              <span class="material-symbols-outlined mb-2" style="font-size: 34px; color: var(--text-muted);">inbox</span>
-              <h3 class="text-sm font-semibold mb-1" style="color: var(--text-main);">Selecione um chamado na lista</h3>
-              <p class="text-xs max-w-sm mx-auto" style="color: var(--text-muted);">
-                Clique em um chamado ao lado para ver a tradução técnica, o roteiro de resolução e enviar a resposta para o GLPI.
-              </p>
-            </div>
+          <!-- Estado Vazio (fallback de segurança) -->
+          <div id="empty-workspace" class="hidden surface-card rounded-2xl p-12 text-center">
+            <span class="material-symbols-outlined mb-2" style="font-size: 34px; color: var(--text-muted);">inbox</span>
+            <h3 class="text-sm font-semibold mb-1" style="color: var(--text-main);">Nenhum chamado selecionado</h3>
+            <button onclick="showQueueView()" class="mt-3 btn-counters-primary px-4 py-1.5 rounded-lg text-xs font-semibold">Voltar para a Fila</button>
+          </div>
 
-            <!-- Conteúdo do Chamado Selecionado -->
-            <div id="active-workspace" class="hidden space-y-4">
+          <!-- Conteúdo Ativo do Chamado em Modo Foco -->
+          <div id="active-workspace" class="space-y-4">
 
-              <!-- BLOCO 1: DADOS DO CHAMADO ORIGINAL -->
-              <div class="surface-card rounded-xl p-5 space-y-3.5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span id="detail-id" class="text-xs font-mono font-bold px-2 py-0.5 rounded pill-brand-soft">#0000</span>
-                      <span id="detail-status" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full">Status</span>
-                      <span id="detail-urgency" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full">Urgência</span>
-                      <span id="detail-group" class="text-[11px] px-2.5 py-0.5 rounded-full surface-sub font-medium">Grupo</span>
-                    </div>
-                    <h3 id="detail-title" class="text-base font-bold leading-snug pt-0.5" style="color: var(--text-main);">Título do Chamado</h3>
-                  </div>
+            <!-- BARRA SUPERIOR DE NAVEGAÇÃO DO MODO FOCO -->
+            <div class="surface-card rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="showQueueView()"
+                  class="btn-counters-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                  title="Voltar para a lista completa de chamados (Esc)"
+                >
+                  <span class="material-symbols-outlined icon-sm">arrow_back</span>
+                  <span>Voltar à Fila</span>
+                  <span id="focus-queue-count" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full pill-brand-soft">0</span>
+                </button>
 
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="toggleCustomPrompt()" class="btn-counters-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium" title="Orientar IA">
-                      <span class="material-symbols-outlined icon-sm">tune</span>
-                      <span>Orientar IA</span>
-                    </button>
-                    <button onclick="analyzeCurrentTicket(true)" id="btn-analyze-single" class="btn-counters-primary inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold">
-                      <span class="material-symbols-outlined icon-sm">auto_awesome</span>
-                      <span>Reanalisar</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Metadados do Solicitante -->
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" style="color: var(--text-muted);">
-                  <span class="inline-flex items-center gap-1">
-                    <span class="material-symbols-outlined icon-sm">person</span>
-                    <strong class="font-semibold" style="color: var(--text-main);" id="detail-requester">Solicitante</strong>
-                    <span id="detail-dept"></span>
-                  </span>
-                  <span class="inline-flex items-center gap-1">
-                    <span class="material-symbols-outlined icon-sm">folder</span>
-                    <span id="detail-category">-</span>
-                  </span>
-                  <span class="inline-flex items-center gap-1">
-                    <span class="material-symbols-outlined icon-sm">schedule</span>
-                    <span id="detail-date">-</span>
-                  </span>
-                </div>
-
-                <!-- Barra de instrução opcional (recolhida por padrão) -->
-                <div id="custom-instruction-bar" class="hidden flex items-start gap-2 surface-sub p-2.5 rounded-lg border border-teal-700/20">
-                  <span class="material-symbols-outlined icon-sm mt-1 shrink-0" style="color: var(--brand-soft-text);">edit_note</span>
-                  <textarea
-                    id="custom-instruction-input"
-                    rows="2"
-                    placeholder="Instrução adicional para o Copiloto (ex: Classifique como COMPLETO, informe que faremos vistoria presencial)..."
-                    class="flex-1 bg-transparent text-xs focus:outline-none resize-none leading-relaxed"
-                    style="color: var(--text-main);"
-                  ></textarea>
-                  <button onclick="analyzeCurrentTicket(true)" class="btn-counters-primary px-3 py-1.5 rounded-md text-xs font-semibold shrink-0 mt-0.5">
-                    Aplicar
+                <div class="inline-flex items-center surface-sub rounded-lg p-0.5 border" style="border-color: var(--border-color);">
+                  <button type="button" id="btn-prev-ticket" onclick="navigateTicket(-1)" class="px-2 py-1 rounded-md text-xs hover:opacity-80 disabled:opacity-35 inline-flex items-center gap-0.5" style="color: var(--text-main);" title="Chamado anterior">
+                    <span class="material-symbols-outlined icon-sm">chevron_left</span>
+                    <span class="hidden sm:inline">Anterior</span>
+                  </button>
+                  <span id="focus-ticket-pos" class="px-2 text-[11px] font-mono" style="color: var(--text-muted);">1 / 1</span>
+                  <button type="button" id="btn-next-ticket" onclick="navigateTicket(1)" class="px-2 py-1 rounded-md text-xs hover:opacity-80 disabled:opacity-35 inline-flex items-center gap-0.5" style="color: var(--text-main);" title="Próximo chamado">
+                    <span class="hidden sm:inline">Próximo</span>
+                    <span class="material-symbols-outlined icon-sm">chevron_right</span>
                   </button>
                 </div>
+              </div>
 
-                <!-- Texto Original do Usuário -->
-                <div class="surface-sub rounded-lg p-3.5">
-                  <div class="text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">RELATO DO SOLICITANTE</div>
-                  <p id="detail-content" class="text-xs whitespace-pre-line leading-relaxed" style="color: var(--text-main);"></p>
-                </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleCustomPrompt()" class="btn-counters-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium" title="Orientar IA">
+                  <span class="material-symbols-outlined icon-sm">tune</span>
+                  <span>Orientar IA</span>
+                </button>
+                <button onclick="analyzeCurrentTicket(true)" id="btn-analyze-single" class="btn-counters-primary inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm">
+                  <span class="material-symbols-outlined icon-sm">auto_awesome</span>
+                  <span>Reanalisar</span>
+                </button>
+              </div>
+            </div>
 
-                <!-- Histórico de Acompanhamentos -->
-                <div id="detail-followups-box" class="hidden pt-1">
-                  <div class="text-[10px] font-semibold uppercase tracking-wider mb-2 flex items-center gap-1" style="color: var(--text-muted);">
-                    <span class="material-symbols-outlined icon-sm">forum</span>
-                    <span>ACOMPANHAMENTOS NO GLPI</span>
+            <!-- CABEÇALHO COMPACTO DO CHAMADO + BARRA ORIENTAR IA -->
+            <div class="surface-card rounded-2xl px-5 py-4 shadow-sm space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="detail-id" class="text-xs font-mono font-bold px-2 py-0.5 rounded pill-brand-soft">#0000</span>
+                <span id="detail-status" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full">Status</span>
+                <span id="detail-urgency" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full">Urgência</span>
+                <span id="detail-group" class="text-[11px] px-2.5 py-0.5 rounded-full surface-sub font-medium">Grupo</span>
+              </div>
+
+              <h3 id="detail-title" class="text-base md:text-lg font-bold leading-snug" style="color: var(--text-main);">Título do Chamado</h3>
+
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" style="color: var(--text-muted);">
+                <span class="inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined icon-sm">person</span>
+                  <strong class="font-semibold" style="color: var(--text-main);" id="detail-requester">Solicitante</strong>
+                  <span id="detail-dept"></span>
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined icon-sm">folder</span>
+                  <span id="detail-category">-</span>
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined icon-sm">schedule</span>
+                  <span id="detail-date">-</span>
+                </span>
+              </div>
+
+              <!-- Barra de instrução opcional (recolhida por padrão) -->
+              <div id="custom-instruction-bar" class="hidden flex items-start gap-2 surface-sub p-2.5 rounded-xl border border-teal-700/25">
+                <span class="material-symbols-outlined icon-sm mt-1 shrink-0" style="color: var(--brand-soft-text);">edit_note</span>
+                <textarea
+                  id="custom-instruction-input"
+                  rows="2"
+                  placeholder="Instrução adicional para o Copiloto (ex: Classifique como COMPLETO, informe que faremos vistoria presencial)..."
+                  class="flex-1 bg-transparent text-xs focus:outline-none resize-none leading-relaxed"
+                  style="color: var(--text-main);"
+                ></textarea>
+                <button onclick="analyzeCurrentTicket(true)" class="btn-counters-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 mt-0.5">
+                  Aplicar
+                </button>
+              </div>
+            </div>
+
+            <!-- GRID 2 COLUNAS DO MODO FOCO: ESQUERDA (RELATO/EVIDÊNCIAS) | DIREITA (DIAGNÓSTICO & AÇÃO) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+              <!-- COLUNA ESQUERDA (~42%): RELATO, ANEXOS, OCR E ACOMPANHAMENTOS -->
+              <div class="xl:col-span-5 space-y-4">
+
+                <!-- Relato do Solicitante -->
+                <div class="surface-card rounded-2xl p-4 shadow-sm space-y-2">
+                  <div class="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-muted);">
+                    <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">article</span>
+                    <span>RELATO DO SOLICITANTE</span>
                   </div>
-                  <div id="detail-followups-list" class="space-y-2 max-h-36 overflow-y-auto"></div>
+                  <p id="detail-content" class="text-xs whitespace-pre-line leading-relaxed max-h-[340px] overflow-y-auto pr-1" style="color: var(--text-main);"></p>
                 </div>
 
-                <!-- Anexos e Evidências Visuais do Chamado -->
-                <div id="detail-attachments-box" class="hidden pt-1">
-                  <div class="text-[10px] font-semibold uppercase tracking-wider mb-2 flex items-center justify-between" style="color: var(--text-muted);">
-                    <div class="flex items-center gap-1">
-                      <span class="material-symbols-outlined icon-sm">image</span>
-                      <span>ANEXOS E EVIDÊNCIAS VISUAIS (<span id="detail-attachments-count">0</span>)</span>
+                <!-- Anexos e Evidências Visuais -->
+                <div id="detail-attachments-box" class="hidden surface-card rounded-2xl p-4 shadow-sm space-y-2.5">
+                  <div class="text-[10px] font-bold uppercase tracking-wider flex flex-wrap items-center justify-between gap-2" style="color: var(--text-muted);">
+                    <div class="flex items-center gap-1.5">
+                      <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">image</span>
+                      <span>ANEXOS E PRINTS (<span id="detail-attachments-count">0</span>)</span>
                     </div>
                     <span id="detail-multimodal-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1 border border-emerald-500/20">
                       <span class="material-symbols-outlined text-[13px]">visibility</span>
-                      <span>Analisado por IA Multimodal (Visão)</span>
+                      <span>Anexo Visual</span>
                     </span>
                   </div>
                   <div id="detail-attachments-list" class="flex flex-wrap gap-2.5"></div>
                 </div>
+
+                <!-- Card Compacto/Expansível: Texto Extraído dos Prints (OCR Local) -->
+                <div id="analysis-ocr-box" class="hidden surface-card rounded-2xl p-4 shadow-sm border border-emerald-500/25 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+                      <span class="material-symbols-outlined icon-sm">document_scanner</span>
+                      <span>Texto Extraído (OCR Local)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span id="analysis-ocr-chars" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">0 chars</span>
+                      <button type="button" id="btn-toggle-ocr-expand" onclick="toggleOcrExpand()" class="text-[11px] inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md surface-sub hover:opacity-85 transition" style="color: var(--text-muted);" title="Expandir ou recolher texto OCR">
+                        <span id="ocr-expand-label">Expandir</span>
+                      </button>
+                      <button type="button" onclick="copyOcrText()" class="text-[11px] inline-flex items-center gap-1 px-2 py-0.5 rounded-md surface-sub hover:opacity-85 transition" style="color: var(--text-muted);" title="Copiar texto extraído do print">
+                        <span class="material-symbols-outlined text-[13px]">content_copy</span>
+                        <span>Copiar</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="analysis-ocr-alerts" class="hidden rounded-lg p-2.5 text-[11px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 space-y-1"></div>
+                  <pre id="analysis-ocr-text" class="text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-words max-h-28 overflow-y-auto p-2.5 rounded-lg surface-sub border border-white/5 transition-all" style="color: var(--text-main);"></pre>
+                </div>
+
+                <!-- Histórico de Acompanhamentos no GLPI -->
+                <div id="detail-followups-box" class="hidden surface-card rounded-2xl p-4 shadow-sm space-y-2">
+                  <div class="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-muted);">
+                    <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">forum</span>
+                    <span>ACOMPANHAMENTOS NO GLPI</span>
+                  </div>
+                  <div id="detail-followups-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
               </div>
 
-              <!-- BLOCO 2: TRATATIVA PRÉVIA DO AGENTE -->
-              <div id="analysis-container" class="surface-card rounded-xl p-5 space-y-5">
+              <!-- COLUNA DIREITA (~58%): DIAGNÓSTICO TÉCNICO + ABAS (RESPOSTA | ROTEIRO & BASES) -->
+              <div id="analysis-container" class="xl:col-span-7 space-y-4">
 
-                <!-- 1. Entendimento Técnico -->
-                <div class="space-y-3">
+                <!-- CARD 1: DIAGNÓSTICO TÉCNICO + TELEMETRIA COMPACTA EM 1 LINHA -->
+                <div class="surface-card rounded-2xl p-5 shadow-sm space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">psychology</span>
-                      <h4 class="text-sm font-bold" style="color: var(--text-main);">Diagnóstico Técnico (Tradução do Chamado)</h4>
+                      <h4 class="text-sm font-bold" style="color: var(--text-main);">Diagnóstico Técnico</h4>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                       <span id="analysis-domain-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">Domínio</span>
                       <span id="analysis-real-urgency" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Prioridade</span>
                     </div>
@@ -502,7 +574,7 @@
 
                   <p id="analysis-intent" class="text-xs leading-relaxed font-medium" style="color: var(--text-main);"></p>
 
-                  <div class="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs" style="color: var(--text-muted);">
+                  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs" style="color: var(--text-muted);">
                     <span class="inline-flex items-center gap-1.5">
                       <span>Categoria sugerida: <strong id="analysis-suggested-cat" class="font-semibold" style="color: var(--text-main);"></strong></span>
                       <button onclick="toggleCategoryReclassBox(true)" id="btn-open-reclass" class="text-[11px] underline opacity-80 hover:opacity-100" style="color: var(--brand-soft-text);" title="Escolher ou alterar a categoria deste chamado no GLPI">Alterar</button>
@@ -510,56 +582,22 @@
                     <span>Motivo: <span id="analysis-urgency-reason"></span></span>
                   </div>
 
-                  <!-- CARD DE TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL) -->
-                  <div id="analysis-ocr-box" class="hidden surface-sub rounded-xl p-3 border border-emerald-500/25 space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div class="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
-                        <span class="material-symbols-outlined icon-sm">document_scanner</span>
-                        <span>Texto Extraído do(s) Print(s) (OCR Local)</span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <span id="analysis-ocr-chars" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">0 chars</span>
-                        <button onclick="copyOcrText()" class="text-[11px] inline-flex items-center gap-1 px-2 py-0.5 rounded-md surface-card border border-white/10 hover:border-emerald-500/40 transition" style="color: var(--text-muted);" title="Copiar texto extraído do print">
-                          <span class="material-symbols-outlined text-[13px]">content_copy</span>
-                          <span>Copiar</span>
-                        </button>
-                      </div>
+                  <!-- Barra Discreta de Telemetria em 1 Linha (substitui os 4 cards grandes) -->
+                  <div id="analysis-telemetry-box" class="surface-sub rounded-xl px-3 py-2 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono">
+                      <span class="inline-flex items-center gap-1 font-semibold" style="color: var(--brand-soft-text);" title="Provedor e modelo ativo">
+                        <span class="material-symbols-outlined" style="font-size: 14px;">speed</span>
+                        <span id="telemetry-model-name">-</span>
+                      </span>
+                      <span class="text-emerald-600 dark:text-emerald-400" title="Memória da LLM" id="telemetry-model-mem">-</span>
+                      <span class="hidden sm:inline" style="color: var(--text-muted);" title="Memória RAM do processo Node.js">Node: <span id="telemetry-process-ram">-</span></span>
+                      <span class="hidden md:inline" style="color: var(--text-muted);" title="RAM total em uso no servidor">Host: <span id="telemetry-host-ram">-</span></span>
                     </div>
-                    <div id="analysis-ocr-alerts" class="hidden rounded-lg p-2.5 text-[11px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 space-y-1"></div>
-                    <pre id="analysis-ocr-text" class="text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-words max-h-40 overflow-y-auto p-2.5 rounded-lg surface-card border border-white/5" style="color: var(--text-main);"></pre>
-                  </div>
-
-                  <!-- CARD DE TELEMETRIA DA INFERÊNCIA & CONSUMO DE HARDWARE -->
-                  <div id="analysis-telemetry-box" class="surface-sub rounded-xl p-3 border border-white/10 space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                      <div class="flex items-center gap-1.5 font-bold" style="color: var(--brand-soft-text);">
-                        <span class="material-symbols-outlined icon-sm">speed</span>
-                        <span>Telemetria de Hardware & Inferência da LLM</span>
-                      </div>
-                      <span id="telemetry-duration" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full surface-card" style="color: var(--brand-soft-text);">0.0s</span>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                      <div class="surface-card rounded-lg p-2 border border-white/5" title="Provedor ativo e modo de execução (Rede Neural vs Copiloto Heurístico)">
-                        <div class="text-[10px] uppercase font-semibold text-muted">Provedor / Modo</div>
-                        <div id="telemetry-model-name" class="font-semibold text-[11px] truncate mt-0.5" style="color: var(--text-main);">-</div>
-                      </div>
-                      <div class="surface-card rounded-lg p-2 border border-white/5" title="Consumo de VRAM na GPU ou RAM do modelo de IA">
-                        <div class="text-[10px] uppercase font-semibold text-muted">Memória da LLM</div>
-                        <div id="telemetry-model-mem" class="font-mono font-semibold text-[11px] mt-0.5 text-emerald-500">-</div>
-                      </div>
-                      <div class="surface-card rounded-lg p-2 border border-white/5" title="Memória RAM física específica alocada para o processo do Ticket Analyst executar esta análise">
-                        <div class="text-[10px] uppercase font-semibold text-muted">RAM do Processo (Node)</div>
-                        <div id="telemetry-process-ram" class="font-mono font-semibold text-[11px] mt-0.5 text-teal-600">-</div>
-                      </div>
-                      <div class="surface-card rounded-lg p-2 border border-white/5" title="Memória RAM global em uso por todo o computador (Windows + programas abertos)">
-                        <div class="text-[10px] uppercase font-semibold text-muted">RAM Total do PC</div>
-                        <div id="telemetry-host-ram" class="font-mono font-semibold text-[11px] mt-0.5" style="color: var(--text-main);">-</div>
-                      </div>
-                    </div>
+                    <span id="telemetry-duration" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full surface-card shrink-0" style="color: var(--brand-soft-text);">0.0s</span>
                   </div>
 
                   <!-- Card Interativo de Reclassificação de Categoria no GLPI -->
-                  <div id="category-reclass-box" class="hidden surface-sub rounded-lg p-3 border" style="border-color: var(--brand-primary);">
+                  <div id="category-reclass-box" class="hidden surface-sub rounded-xl p-3 border" style="border-color: var(--brand-primary);">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <div class="flex items-center gap-1.5 text-xs font-semibold" style="color: var(--brand-soft-text);">
                         <span class="material-symbols-outlined icon-sm">swap_horiz</span>
@@ -568,132 +606,152 @@
                       <span id="category-reclass-current" class="text-[11px] opacity-80" style="color: var(--text-muted);"></span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <select id="reclass-category-select" class="input-counters flex-1 min-w-[240px] rounded-lg px-2.5 py-1.5 text-xs">
+                      <select id="reclass-category-select" class="input-counters flex-1 min-w-[220px] rounded-lg px-2.5 py-1.5 text-xs">
                         <option value="">Carregando categorias do GLPI...</option>
                       </select>
                       <button onclick="applySuggestedCategory()" id="btn-apply-category" class="btn-counters-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold">
                         <span class="material-symbols-outlined icon-sm">check_circle</span>
-                        <span>Acatar e Alterar no GLPI</span>
+                        <span>Acatar no GLPI</span>
                       </button>
                       <button onclick="dismissCategorySuggestion()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium">
-                        <span>Manter Atual</span>
+                        <span>Manter</span>
                       </button>
                     </div>
                   </div>
 
-                  <!-- Banner de Alerta Amarelo (Idêntico ao aviso amarelo do Counters!) -->
-                  <div id="sufficiency-box" class="alert-counters-warning rounded-lg p-3.5">
-                    <div class="flex items-center gap-2 mb-1.5">
+                  <!-- Banner de Alerta Amarelo (Dados faltantes) -->
+                  <div id="sufficiency-box" class="hidden alert-counters-warning rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-1">
                       <span class="material-symbols-outlined icon-sm">warning</span>
                       <span id="sufficiency-badge" class="text-xs font-semibold">Informações faltantes no relato (solicitar ao usuário):</span>
                     </div>
-                    <ul id="missing-info-list" class="list-disc list-inside text-xs space-y-1 pl-1"></ul>
+                    <ul id="missing-info-list" class="list-disc list-inside text-xs space-y-0.5 pl-1"></ul>
                   </div>
                 </div>
 
-                <hr style="border-color: var(--border-color);" />
-
-                <!-- 2. Roteiro de Resolução e 3 Camadas -->
-                <div class="space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">checklist</span>
-                      <h4 class="text-sm font-bold" style="color: var(--text-main);">Processo de Resolução Sugerido</h4>
+                <!-- CARD 2: ABAS DE AÇÃO (RESPOSTA & ENVIO | ROTEIRO & BASES) -->
+                <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+                  <!-- Seletor de Abas -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-color);">
+                    <div class="inline-flex surface-sub p-1 rounded-xl gap-1">
+                      <button
+                        type="button"
+                        id="focus-tab-btn-reply"
+                        onclick="switchFocusActionTab('reply')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold btn-counters-primary transition"
+                      >
+                        <span class="material-symbols-outlined icon-sm">send</span>
+                        <span>Resposta & Envio</span>
+                      </button>
+                      <button
+                        type="button"
+                        id="focus-tab-btn-steps"
+                        onclick="switchFocusActionTab('steps')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition"
+                        style="color: var(--text-secondary);"
+                      >
+                        <span class="material-symbols-outlined icon-sm">checklist</span>
+                        <span>Roteiro & Bases</span>
+                        <span id="focus-steps-count" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full surface-card">0</span>
+                      </button>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
+
+                    <span id="analysis-provider-label" class="text-[11px] font-medium" style="color: var(--text-muted);">Motor</span>
+                  </div>
+
+                  <!-- ABA 1 (PADRÃO): RESPOSTA AO SOLICITANTE / NOTA PRIVADA -->
+                  <div id="focus-tab-panel-reply" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="inline-flex surface-sub p-1 rounded-lg">
+                        <button onclick="switchDraftMode('public')" id="draft-tab-public" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold btn-counters-primary">
+                          <span class="material-symbols-outlined icon-sm">chat_bubble</span>
+                          <span>Resposta ao Solicitante</span>
+                        </button>
+                        <button onclick="switchDraftMode('private')" id="draft-tab-private" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium" style="color: var(--text-secondary);">
+                          <span class="material-symbols-outlined icon-sm">lock</span>
+                          <span>Nota Privada (T.I.)</span>
+                        </button>
+                      </div>
+
+                      <div class="flex items-center gap-2">
+                        <button onclick="toggleDraftPreview()" id="btn-toggle-draft-preview" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium" title="Alternar entre edição de texto e pré-visualização formatada como aparecerá no GLPI">
+                          <span class="material-symbols-outlined icon-sm" id="draft-preview-icon">visibility</span>
+                          <span id="draft-preview-label">Pré-visualizar GLPI</span>
+                        </button>
+                        <button onclick="copyActiveDraft()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium">
+                          <span class="material-symbols-outlined icon-sm">content_copy</span>
+                          <span>Copiar</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <textarea
+                      id="draft-textarea"
+                      rows="7"
+                      class="w-full surface-sub rounded-xl p-3.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-700/30"
+                      style="color: var(--text-main);"
+                    ></textarea>
+
+                    <div
+                      id="draft-preview-box"
+                      class="hidden w-full rounded-xl p-4 text-xs leading-relaxed border overflow-y-auto"
+                      style="background: #ffffff; color: #1e293b; border-color: var(--border-main); min-height: 170px; max-height: 340px;"
+                    ></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                        <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);">
+                          <input type="checkbox" id="chk-mark-pending" class="rounded accent-[#0f4c43]" />
+                          <span>Mudar status para <strong>Pendente</strong></span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);" title="Adiciona rodapé discreto nas respostas públicas informando que a triagem inicial foi assistida por Agente de IA local">
+                          <input type="checkbox" id="chk-include-ai-disclaimer" class="rounded accent-[#0f4c43]" checked onchange="refreshDraftPreviewIfOpen()" />
+                          <span>Aviso de <strong>IA local</strong></span>
+                        </label>
+                      </div>
+
+                      <div class="flex items-center gap-2">
+                        <button onclick="sendFollowupToGLPI(true)" class="btn-counters-outline inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold">
+                          <span class="material-symbols-outlined icon-sm">lock</span>
+                          <span>Gravar Nota Privada</span>
+                        </button>
+                        <button onclick="sendFollowupToGLPI(false)" class="btn-counters-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold shadow-sm">
+                          <span class="material-symbols-outlined icon-sm">send</span>
+                          <span>Enviar Resposta no GLPI</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ABA 2: ROTEIRO DE RESOLUÇÃO & BASES CONSULTADAS (4 CAMADAS) -->
+                  <div id="focus-tab-panel-steps" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <span id="analysis-primary-source" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">Fonte</span>
                       <button onclick="createPlaybookFromCurrentTicket()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold" title="Transformar a tratativa deste chamado em um Playbook oficial do setor">
                         <span class="material-symbols-outlined" style="font-size: 14px;">bookmark_add</span>
                         <span>Virar Playbook</span>
                       </button>
                     </div>
-                  </div>
 
-                  <!-- Checklist -->
-                  <div id="resolution-steps-list" class="space-y-1"></div>
+                    <!-- Checklist -->
+                    <div id="resolution-steps-list" class="space-y-1.5"></div>
 
-                  <!-- Acordeão das 3 Camadas -->
-                  <div class="pt-1">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider mb-2 flex items-center gap-1.5" style="color: var(--text-muted);">
-                      <span class="material-symbols-outlined icon-sm">layers</span>
-                      <span>BASE CONSULTADA NAS 3 CAMADAS (CLIQUE PARA DETALHES)</span>
-                    </div>
-                    <div id="knowledge-matches-list" class="space-y-2"></div>
-                  </div>
-                </div>
-
-                <hr style="border-color: var(--border-color);" />
-
-                <!-- 3. Editor de Resposta / Nota Privada para o GLPI -->
-                <div class="space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="inline-flex surface-sub p-1 rounded-lg">
-                      <button onclick="switchDraftMode('public')" id="draft-tab-public" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold btn-counters-primary">
-                        <span class="material-symbols-outlined icon-sm">chat_bubble</span>
-                        <span>Resposta ao Solicitante</span>
-                      </button>
-                      <button onclick="switchDraftMode('private')" id="draft-tab-private" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium" style="color: var(--text-secondary);">
-                        <span class="material-symbols-outlined icon-sm">lock</span>
-                        <span>Nota Privada (T.I.)</span>
-                      </button>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                      <span id="analysis-provider-label" class="text-[11px] hidden sm:inline" style="color: var(--text-muted);">Motor</span>
-                      <button onclick="toggleDraftPreview()" id="btn-toggle-draft-preview" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium" title="Alternar entre edição de texto e pré-visualização formatada como aparecerá no GLPI">
-                        <span class="material-symbols-outlined icon-sm" id="draft-preview-icon">visibility</span>
-                        <span id="draft-preview-label">Pré-visualizar GLPI</span>
-                      </button>
-                      <button onclick="copyActiveDraft()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium">
-                        <span class="material-symbols-outlined icon-sm">content_copy</span>
-                        <span>Copiar</span>
-                      </button>
+                    <!-- Acordeão das 4 Camadas -->
+                    <div class="pt-2 border-t" style="border-color: var(--border-color);">
+                      <div class="text-[11px] font-semibold uppercase tracking-wider mb-2 flex items-center gap-1.5" style="color: var(--text-muted);">
+                        <span class="material-symbols-outlined icon-sm">layers</span>
+                        <span>BASES CONSULTADAS (KB, HISTÓRICO, PLAYBOOKS & MEMÓRIAS)</span>
+                      </div>
+                      <div id="knowledge-matches-list" class="space-y-2"></div>
                     </div>
                   </div>
 
-                  <textarea
-                    id="draft-textarea"
-                    rows="6"
-                    class="w-full surface-sub rounded-xl p-3.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-700/30"
-                    style="color: var(--text-main);"
-                  ></textarea>
-
-                  <div
-                    id="draft-preview-box"
-                    class="hidden w-full rounded-xl p-4 text-xs leading-relaxed border overflow-y-auto"
-                    style="background: #ffffff; color: #1e293b; border-color: var(--border-main); min-height: 150px; max-height: 320px;"
-                  ></div>
-
-                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                      <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);">
-                        <input type="checkbox" id="chk-mark-pending" class="rounded accent-[#0f4c43]" />
-                        <span>Mudar status para <strong>Pendente</strong> no GLPI</span>
-                      </label>
-                      <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-secondary);" title="Adiciona rodapé discreto nas respostas públicas informando que a triagem inicial foi assistida por Agente de IA local">
-                        <input type="checkbox" id="chk-include-ai-disclaimer" class="rounded accent-[#0f4c43]" checked onchange="refreshDraftPreviewIfOpen()" />
-                        <span>Incluir aviso de <strong>IA local</strong> (respostas públicas)</span>
-                      </label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                      <button onclick="sendFollowupToGLPI(true)" class="btn-counters-outline inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold">
-                        <span class="material-symbols-outlined icon-sm">lock</span>
-                        <span>Gravar Nota Privada</span>
-                      </button>
-                      <button onclick="sendFollowupToGLPI(false)" class="btn-counters-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold shadow-sm">
-                        <span class="material-symbols-outlined icon-sm">send</span>
-                        <span>Enviar Resposta no GLPI</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
               </div>
 
             </div>
           </div>
-
         </div>
       </section>
 

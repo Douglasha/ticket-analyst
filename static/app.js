@@ -4,6 +4,9 @@ let state = {
   analyses: {},
   groups: [],
   selectedTicketId: null,
+  viewMode: "queue", // 'queue' | 'focus'
+  focusActionTab: "reply", // 'reply' | 'steps'
+  ocrExpanded: false,
   activeDraftMode: "public", // 'public' | 'private'
   knowledge: {
     layer1_glpi_kb: [],
@@ -443,12 +446,15 @@ async function loadTickets(autoSelectFirst = false) {
 
     updateKpiCards();
     renderTicketList();
+    updateFocusNavBar();
 
     const stillExists = state.tickets.find((t) => t.id === state.selectedTicketId);
-    if (stillExists) {
+    if (state.viewMode === "focus" && stillExists) {
       renderTicketWorkspace(stillExists);
-    } else if (state.tickets.length > 0) {
-      await selectTicket(state.tickets[0].id);
+    } else if (state.viewMode === "focus" && !stillExists) {
+      showQueueView();
+    } else {
+      showQueueView();
     }
   } catch (err) {
     showToast("Erro ao carregar chamados: " + err.message, "error");
@@ -528,46 +534,50 @@ function renderTicketList() {
         }
       }
 
+      const urgBadgeCls = getUrgencyBadgeClass(t.urgency_label);
+      const hasAttachBadge = t.has_attachments
+        ? `<span class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded surface-sub shrink-0" style="color: var(--text-muted);" title="Chamado possui anexos/imagens"><span class="material-symbols-outlined" style="font-size: 12px;">attach_file</span></span>`
+        : "";
+      const telSnippet =
+        analysis && analysis.telemetry && analysis.telemetry.formatted_badge
+          ? `<span class="hidden sm:inline-flex items-center text-[10px] font-mono opacity-80 truncate max-w-[240px]" style="color: var(--brand-soft-text);" title="Duração: ${analysis.telemetry.duration_ms || 0}ms | Tokens: ${analysis.telemetry.tokens?.total_tokens || "--"}">${escapeHtml(analysis.telemetry.formatted_badge)}</span>`
+          : "";
+
       return `
         <div
           onclick="selectTicket(${t.id})"
-          class="ticket-row cursor-pointer px-4 py-3.5 ${isSelected ? "active" : ""}"
+          class="ticket-row group cursor-pointer px-4 py-3.5 transition ${isSelected ? "active" : ""}"
         >
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xs font-mono font-bold" style="color: var(--brand-soft-text);">#${
-                t.id
-              }</span>
-              <span class="text-xs font-semibold truncate" style="color: var(--text-main);">
-                ${escapeHtml(t.title)}
-              </span>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-3 items-center">
+            <!-- Coluna 1: #ID + Assunto + Telemetria -->
+            <div class="md:col-span-6 min-w-0 space-y-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded pill-brand-soft shrink-0">#${t.id}</span>
+                <span class="text-xs font-semibold truncate" style="color: var(--text-main);" title="${escapeHtml(t.title)}">
+                  ${escapeHtml(t.title)}
+                </span>
+                ${hasAttachBadge}
+              </div>
+              ${telSnippet ? `<div class="flex items-center gap-2 pl-0.5">${telSnippet}</div>` : ""}
             </div>
-            <div class="shrink-0">${statusPill}</div>
-          </div>
 
-          <div class="flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
-            <span class="truncate">${escapeHtml(t.requester)} • ${escapeHtml(
-        t.status_label
-      )}</span>
-            <span class="font-medium shrink-0">${escapeHtml(t.assigned_group)}</span>
+            <!-- Coluna 2: Solicitante + Status GLPI + Grupo -->
+            <div class="md:col-span-3 min-w-0 space-y-0.5 text-[11px]" style="color: var(--text-muted);">
+              <div class="font-medium truncate" style="color: var(--text-secondary);">${escapeHtml(t.requester)}</div>
+              <div class="flex items-center gap-1.5 truncate">
+                <span>${escapeHtml(t.status_label)}</span>
+                <span>•</span>
+                <span class="truncate font-medium">${escapeHtml(t.assigned_group)}</span>
+              </div>
+            </div>
+
+            <!-- Coluna 3: Urgência + Status da Tratativa + Seta -->
+            <div class="md:col-span-3 flex items-center md:justify-end gap-2 shrink-0">
+              <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${urgBadgeCls}">${escapeHtml(t.urgency_label || "Média")}</span>
+              ${statusPill}
+              <span class="material-symbols-outlined icon-sm opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition hidden md:inline" style="color: var(--brand-soft-text);">chevron_right</span>
+            </div>
           </div>
-          ${(() => {
-            if (analysis && analysis.telemetry) {
-              const tel = analysis.telemetry;
-              const bText = tel.formatted_badge || (tel.duration_ms ? `${tel.duration_ms}ms` : "");
-              if (bText) {
-                return `
-                  <div class="flex items-center justify-between text-[10px] font-mono mt-1 pt-1 border-t border-white/5 opacity-85" style="color: var(--brand-soft-text);">
-                    <span class="inline-flex items-center gap-1 truncate" title="Duração: ${tel.duration_ms || 0}ms | RAM Host: ${tel.system_ram_used_gb || '--'}GB | Tokens: ${tel.tokens?.total_tokens || '--'}">
-                      ${escapeHtml(bText)}
-                    </span>
-                    <span class="shrink-0 text-[9px] opacity-70 font-sans" style="color: var(--text-muted);">${tel.provider_type === "ollama" ? (tel.ollama_loaded ? "VRAM Ativa" : "RAM") : "Cloud"}</span>
-                  </div>
-                `;
-              }
-            }
-            return "";
-          })()}
         </div>
       `;
     })
@@ -576,7 +586,19 @@ function renderTicketList() {
 
 async function selectTicket(ticketId) {
   state.selectedTicketId = ticketId;
+  state.ocrExpanded = false;
+  const ocrPre = document.getElementById("analysis-ocr-text");
+  const ocrLbl = document.getElementById("ocr-expand-label");
+  if (ocrPre) {
+    ocrPre.classList.remove("max-h-[480px]");
+    ocrPre.classList.add("max-h-28");
+  }
+  if (ocrLbl) ocrLbl.textContent = "Expandir";
+
+  showFocusView();
+  switchFocusActionTab("reply");
   renderTicketList();
+  updateFocusNavBar();
 
   const ticket = state.tickets.find((t) => t.id === ticketId);
   if (!ticket) return;
@@ -605,6 +627,7 @@ async function selectTicket(ticketId) {
           state.tickets = state.tickets.filter((t) => t.id !== ticketId);
           updateKpiCards();
           renderTicketList();
+          updateFocusNavBar();
           showToast(
             `Chamado #${ticketId} já está ${liveTicket.status_label} no GLPI e saiu da fila.`,
             "info"
@@ -612,8 +635,7 @@ async function selectTicket(ticketId) {
           if (state.tickets.length > 0) {
             await selectTicket(state.tickets[0].id);
           } else {
-            document.getElementById("active-workspace").classList.add("hidden");
-            document.getElementById("empty-workspace").classList.remove("hidden");
+            showQueueView();
           }
           return;
         }
@@ -630,6 +652,122 @@ async function selectTicket(ticketId) {
     // mantém dados em memória caso ocorra falha momentânea de rede
   }
 }
+
+function showQueueView() {
+  state.viewMode = "queue";
+  const qPanel = document.getElementById("queue-view-panel");
+  const fPanel = document.getElementById("focus-view-panel");
+  if (qPanel) qPanel.classList.remove("hidden");
+  if (fPanel) fPanel.classList.add("hidden");
+  updateFocusNavBar();
+}
+
+function showFocusView() {
+  state.viewMode = "focus";
+  const qPanel = document.getElementById("queue-view-panel");
+  const fPanel = document.getElementById("focus-view-panel");
+  if (qPanel) qPanel.classList.add("hidden");
+  if (fPanel) fPanel.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateFocusNavBar() {
+  const countEl = document.getElementById("focus-queue-count");
+  const posEl = document.getElementById("focus-ticket-pos");
+  const prevBtn = document.getElementById("btn-prev-ticket");
+  const nextBtn = document.getElementById("btn-next-ticket");
+  const total = state.tickets.length;
+  if (countEl) countEl.textContent = String(total);
+  const idx = state.tickets.findIndex((t) => t.id === state.selectedTicketId);
+  if (posEl) posEl.textContent = idx >= 0 ? `${idx + 1} / ${total}` : `0 / ${total}`;
+  if (prevBtn) prevBtn.disabled = idx <= 0;
+  if (nextBtn) nextBtn.disabled = idx === -1 || idx >= total - 1;
+}
+
+function navigateTicket(delta) {
+  const idx = state.tickets.findIndex((t) => t.id === state.selectedTicketId);
+  if (idx === -1) return;
+  const target = state.tickets[idx + delta];
+  if (target) selectTicket(target.id);
+}
+
+function switchFocusActionTab(tab) {
+  state.focusActionTab = tab === "steps" ? "steps" : "reply";
+  const btnReply = document.getElementById("focus-tab-btn-reply");
+  const btnSteps = document.getElementById("focus-tab-btn-steps");
+  const panelReply = document.getElementById("focus-tab-panel-reply");
+  const panelSteps = document.getElementById("focus-tab-panel-steps");
+
+  if (state.focusActionTab === "reply") {
+    if (panelReply) panelReply.classList.remove("hidden");
+    if (panelSteps) panelSteps.classList.add("hidden");
+    if (btnReply) {
+      btnReply.classList.add("btn-counters-primary", "font-semibold");
+      btnReply.style.color = "";
+    }
+    if (btnSteps) {
+      btnSteps.classList.remove("btn-counters-primary", "font-semibold");
+      btnSteps.style.color = "var(--text-secondary)";
+    }
+  } else {
+    if (panelReply) panelReply.classList.add("hidden");
+    if (panelSteps) panelSteps.classList.remove("hidden");
+    if (btnSteps) {
+      btnSteps.classList.add("btn-counters-primary", "font-semibold");
+      btnSteps.style.color = "";
+    }
+    if (btnReply) {
+      btnReply.classList.remove("btn-counters-primary", "font-semibold");
+      btnReply.style.color = "var(--text-secondary)";
+    }
+  }
+}
+
+function toggleOcrExpand() {
+  state.ocrExpanded = !state.ocrExpanded;
+  const pre = document.getElementById("analysis-ocr-text");
+  const lbl = document.getElementById("ocr-expand-label");
+  if (pre) {
+    if (state.ocrExpanded) {
+      pre.classList.remove("max-h-28");
+      pre.classList.add("max-h-[480px]");
+    } else {
+      pre.classList.remove("max-h-[480px]");
+      pre.classList.add("max-h-28");
+    }
+  }
+  if (lbl) lbl.textContent = state.ocrExpanded ? "Recolher" : "Expandir";
+}
+
+function toggleAiToolsPopover(evt) {
+  if (evt) evt.stopPropagation();
+  const pop = document.getElementById("ai-tools-popover");
+  if (!pop) return;
+  pop.classList.toggle("hidden");
+}
+
+document.addEventListener("click", (evt) => {
+  const wrap = document.getElementById("ai-tools-menu-wrap");
+  const pop = document.getElementById("ai-tools-popover");
+  if (wrap && pop && !pop.classList.contains("hidden") && !wrap.contains(evt.target)) {
+    pop.classList.add("hidden");
+  }
+});
+
+document.addEventListener("keydown", (evt) => {
+  if (evt.key === "Escape") {
+    const pop = document.getElementById("ai-tools-popover");
+    if (pop && !pop.classList.contains("hidden")) {
+      pop.classList.add("hidden");
+      return;
+    }
+    const tag = (document.activeElement?.tagName || "").toUpperCase();
+    const anyModalOpen = document.querySelector("#playbook-modal:not(.hidden), #kb-view-modal:not(.hidden), #image-modal:not(.hidden)");
+    if (!anyModalOpen && !["INPUT", "TEXTAREA", "SELECT"].includes(tag) && state.viewMode === "focus") {
+      showQueueView();
+    }
+  }
+});
 
 function renderTicketWorkspace(ticket) {
   document.getElementById("empty-workspace").classList.add("hidden");
@@ -1295,9 +1433,14 @@ function renderAnalysisBox(analysis) {
     document.getElementById("chk-mark-pending").checked = false;
   }
 
-  // Fonte primária
+  // Fonte primária e contagem na aba Roteiro & Bases
   document.getElementById("analysis-primary-source").textContent =
     analysis.primary_knowledge_source || "Conhecimento Técnico T.I.";
+  const stepsCountEl = document.getElementById("focus-steps-count");
+  if (stepsCountEl) {
+    const totalItems = (analysis.knowledge_matches || []).length;
+    stepsCountEl.textContent = String(totalItems || (analysis.resolution_steps || []).length);
+  }
 
   // Passo a passo de resolução (Checklist)
   const stepsEl = document.getElementById("resolution-steps-list");
@@ -2361,6 +2504,10 @@ async function fetchSystemTelemetry() {
     }
 
     textEl.textContent = `RAM: ${usedGb}/${totalGb}GB (${usagePct}%) • ${provider}${llmDetail}`;
+    const miniLbl = document.getElementById("ai-tools-mini-label");
+    if (miniLbl) {
+      miniLbl.textContent = `Motor IA • ${usagePct}% RAM`;
+    }
     badgeEl.title = `Host RAM: ${usedGb} GB usados de ${totalGb} GB (${freeGb} GB livres, ${usagePct}% em uso)\nProcesso Node.js RSS: ${
       data.process_memory?.rss_mb || data.node_process_memory?.rss_mb || "--"
     } MB\nProvedor Ativo: ${provider}\nModelo: ${data.model || "--"}`;
