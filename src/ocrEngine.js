@@ -265,8 +265,9 @@ export function compactOcrForPrompt(rawOcr, maxChars = 680) {
   let internalFrameCount = 0;
 
   for (const line of lines) {
+    // Tolerante a ruídos típicos do Tesseract OCR (ex.: "Qnginstack", "engine.modules", "engine modules", "LegacyEvent dispatcn", "Interaction-run0")
     const isInternalFrameworkFrame =
-      /\b(ufs:\/engine_modules\/|@nginstack\/|LegacyEvent\.|ProcessManager\.|Interaction\.run|ControlChannel\.|Environment\.prompt|Process\.run|Process\.prompt|apply\(\)\[0,0\])\b/i.test(
+      /(?:ufs\s*:|engine[._\s-]+modules|[@q0]nginstack|web[\s._-]+framework|legacyevent|processmanager|interaction[\s._-]+run|controlchannel|environment[\s._-]+prompt|process[\s._-]+(?:run|prompt)|apply\s*\(\s*\)\s*\[\s*0|\bprocessma\b)/i.test(
         line
       ) && !/\b(Menu\/|activity_|Web\s*Sa[uú]de|Erro:|C[óo]digo\s+do\s+erro|FrameworkError|Ticket:)\b/i.test(line);
 

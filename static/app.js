@@ -789,22 +789,31 @@ function formatBytes(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
 }
 
+const BTN_ANALYZE_SINGLE_DEFAULT = `<span class="material-symbols-outlined icon-sm">auto_awesome</span><span>Reanalisar</span>`;
+const BTN_ANALYZE_BATCH_DEFAULT = `<span class="material-symbols-outlined icon-sm">auto_awesome</span><span>Analisar Fila</span>`;
+
 async function analyzeCurrentTicket(forceRefresh = false) {
   if (!state.selectedTicketId) return;
+  if (state.isAnalyzingSingle) return;
   const ticketId = state.selectedTicketId;
   const customInstruction = document
     .getElementById("custom-instruction-input")
     .value.trim();
 
   const btn = document.getElementById("btn-analyze-single");
-  const originalText = btn.innerHTML;
-  btn.innerHTML = `<span class="material-symbols-outlined icon-sm animate-spin-slow">progress_activity</span><span>Analisando...</span>`;
-  btn.disabled = true;
+  state.isAnalyzingSingle = true;
+  if (btn) {
+    btn.innerHTML = `<span class="material-symbols-outlined icon-sm animate-spin-slow">progress_activity</span><span>Analisando...</span>`;
+    btn.disabled = true;
+  }
 
+  const controller = new AbortController();
+  const abortTimer = setTimeout(() => controller.abort(), 180000);
   try {
     const res = await apiFetch(`/api/tickets/${ticketId}/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         force_refresh: forceRefresh,
         custom_instruction: customInstruction || null,
@@ -815,26 +824,39 @@ async function analyzeCurrentTicket(forceRefresh = false) {
       state.analyses[String(ticketId)] = data.analysis;
       updateKpiCards();
       renderTicketList();
-      renderAnalysisBox(data.analysis);
+      if (state.selectedTicketId === ticketId) {
+        renderAnalysisBox(data.analysis);
+      }
       fetchSystemTelemetry();
       if (forceRefresh) {
         showToast(`Tratativa do chamado #${ticketId} atualizada.`);
       }
     }
   } catch (err) {
-    showToast("Falha ao analisar chamado: " + err.message, "error");
+    const msg =
+      err.name === "AbortError"
+        ? "Tempo limite de análise excedido (180s). Tente novamente."
+        : err.message;
+    showToast("Falha ao analisar chamado: " + msg, "error");
   } finally {
-    btn.innerHTML = originalText;
-    btn.disabled = false;
+    clearTimeout(abortTimer);
+    state.isAnalyzingSingle = false;
+    if (btn) {
+      btn.innerHTML = BTN_ANALYZE_SINGLE_DEFAULT;
+      btn.disabled = false;
+    }
   }
 }
 
 async function analyzeAllVisible() {
   if (state.tickets.length === 0) return;
+  if (state.isAnalyzingBatch) return;
   const btn = document.getElementById("btn-analyze-batch");
-  const original = btn.innerHTML;
-  btn.innerHTML = `<span class="material-symbols-outlined icon-sm animate-spin-slow">progress_activity</span><span>Analisando...</span>`;
-  btn.disabled = true;
+  state.isAnalyzingBatch = true;
+  if (btn) {
+    btn.innerHTML = `<span class="material-symbols-outlined icon-sm animate-spin-slow">progress_activity</span><span>Analisando...</span>`;
+    btn.disabled = true;
+  }
 
   try {
     const ids = state.tickets.map((t) => t.id);
@@ -855,8 +877,11 @@ async function analyzeAllVisible() {
   } catch (err) {
     showToast("Erro ao analisar fila: " + err.message, "error");
   } finally {
-    btn.innerHTML = original;
-    btn.disabled = false;
+    state.isAnalyzingBatch = false;
+    if (btn) {
+      btn.innerHTML = BTN_ANALYZE_BATCH_DEFAULT;
+      btn.disabled = false;
+    }
   }
 }
 

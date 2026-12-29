@@ -429,7 +429,7 @@ export function buildUserPrompt(
   let matchesTxt = "";
   if (topMatches.length > 0) {
     topMatches.forEach((m, idx) => {
-      const stepsJoined = (m.steps || []).slice(0, 3).join(" | ");
+      const stepsJoined = (m.steps || []).slice(0, 3).join(" | ").slice(0, 240);
       matchesTxt += `[${idx + 1}] ${m.source_id} (${m.title}): ${stepsJoined}\n`;
     });
   } else {
@@ -471,7 +471,7 @@ export function buildUserPrompt(
       ? `\n${xmlAudits.map((a) => a.summaryText).join("\n")}`
       : "";
   const ocrTextRaw = String(ticket.ocr_text || "").trim();
-  const ocrForPrompt = compactOcrForPrompt(ocrTextRaw, 680);
+  const ocrForPrompt = compactOcrForPrompt(ocrTextRaw, 560);
   const ocrAlerts = Array.isArray(ticket.ocr_alerts) ? ticket.ocr_alerts : [];
   const ocrPromptTxt = ocrForPrompt
     ? `\n  * TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL): "${ocrForPrompt}"\n  * INSTRUÇÃO OBRIGATÓRIA SOBRE O PRINT: O solicitante já anexou o print acima e o conteúdo técnico foi extraído via OCR. NÃO peça print novamente e NÃO diga que a descrição é insuficiente; baseie o diagnóstico técnico (translated_intent) e a resposta pública (public_reply_draft) diretamente na mensagem de erro, sistema, usuário ou código identificado no print.${
