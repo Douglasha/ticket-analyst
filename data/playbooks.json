@@ -3429,5 +3429,33 @@
       "[PB-UNI-92] Boa prática de segurança: orientar o usuário a não enviar prints com senhas visíveis (ícone do olho aberto) em chamados do GLPI."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos o seu chamado relatando dificuldade de acesso ao **ASCSAC (WhatsApp Corporativo)**.\n\nPara agilizarmos o atendimento e ajustarmos a conta correta, você poderia nos confirmar:\n1. Trata-se de **esquecimento/erro de senha** na tela de login ou de alguma falha após entrar no sistema?\n2. Qual **login e perfil** precisa de redefinição/liberação (caso você possua mais de um acesso no ASCSAC, informe se é o login de **Agente** ou de **Supervisor**)?\n\n*(Dica rápida: na própria tela de login do ASCSAC também existe a opção **Esqueci minha senha** para redefinição direta, se preferir.)*\n\nAssim que nos confirmar esses dados por aqui, realizaremos o ajuste imediatamente!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-93",
+    "domain": "Sistemas Assistenciais / PEP Prontu+ (Configuração e Favoritamento de Questionários Preferenciais — KB #115)",
+    "title": "PEP Prontu+ — Configuração e Espelhamento de Questionários Preferenciais (Automáticos no Atendimento — KB #115)",
+    "keywords": [
+      "prontu+",
+      "prontu",
+      "pep",
+      "questionario preferencial",
+      "questionarios preferenciais",
+      "favoritar questionario",
+      "formularios do pep",
+      "mesmos formularios",
+      "espelhar pep",
+      "preferencias gerais",
+      "kb #115",
+      "promoprev"
+    ],
+    "symptoms": "Profissional de saúde (ex.: PromoPrev, Núcleo de Atenção à Saúde / NAS) solicita que seus formulários/questionários no PEP Prontu+ fiquem iguais aos de outro(a) colaborador(a) ou pergunta como favoritar questionários para aparecerem automaticamente ao iniciar o atendimento (chamado #46080 — KB #115).",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-93 / KB #115] Manter a categoria em 'T.I > ST > Acesso e Permissões' (para espelhamento pela T.I.) ou reclassificar para 'T.I > ST > Dúvidas e Orientações' (ID 160) quando for orientação de autosserviço.",
+      "[PB-UNI-93 / KB #115] Pelo perfil administrativo (ADM de Convênio / T.I.): acessar menu Ferramenta (chave inglesa) > Configurações > Segurança > Usuários > Contrato, localizar o usuário de referência e o usuário solicitante.",
+      "[PB-UNI-93 / KB #115] Em Questionários > Preferenciais, selecionar os mesmos questionários/formulários desejados e salvar no ícone de disquete (o próprio profissional também pode fazer em Menu de Perfil > Preferências > Gerais > Questionários > Preferenciais).",
+      "[PB-UNI-93 / KB #115] Atenção à Especialidade: confirmar se a especialidade cadastrada do profissional permite a visibilidade dos questionários marcados (questionários restritos a outra especialidade não aparecem mesmo como preferenciais)."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à configuração e padronização dos **formulários/questionários no PEP Prontu+**.\n\nNo PEP Prontu+, os questionários automáticos de atendimento são definidos em **Questionários > Preferenciais** (documentado com passo a passo ilustrado na **Base de Conhecimento do GLPI — Artigo #115**):\n- **Pela equipe de T.I. / ADM de Convênio:** já estamos conferindo os questionários preferenciais do usuário de referência e aplicando a mesma configuração no seu perfil via *Ferramenta > Configurações > Segurança > Usuários > Contrato > Questionários > Preferenciais* (validando também a especialidade cadastrada).\n- **Pelo seu próprio acesso (autonomia):** você também pode ajustar ou adicionar novos questionários preferenciais a qualquer momento em **Menu de Perfil (canto superior direito) > Preferências > Gerais > Questionários > Preferenciais** e clicar no ícone de disquete para salvar.\n\nAssim que a configuração for concluída, confirmaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

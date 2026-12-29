@@ -3016,6 +3016,46 @@ export class AIAnalyst {
         ];
       }
     } else if (
+      /\b(prontu\+|prontu|pep\s*\(colaboradores\s+do\s+n[uú]cleo\)|\bpep\b)\b/i.test(normAll) &&
+      /\b(question[aá]rios?|formul[aá]rios?|favoritar\s+question[aá]rio|preferenciais|mesma\s+estrutura\s+e\s+(?:os\s+)?mesmos\s+formul[aá]rios|espelhar\s+(?:o\s+)?pep)\b/i.test(
+        normAll
+      ) &&
+      !/\b(spdata|sgh|srpa|centro\s+cir[uú]rgico|prescri[cç][aã]o\s+padr[aã]o|agenda|hor[aá]rios?|grade\s+de\s+hor[aá]rios?)\b/i.test(
+        normAll
+      )
+    ) {
+      detectedDomain =
+        "Sistemas Assistenciais / PEP Prontu+ (Questionários Preferenciais e Espelhamento — KB #115)";
+      suggestedCategory = /d[uú]vida|como\s+favoritar|como\s+marcar/i.test(normAll)
+        ? "T.I > ST > Dúvidas e Orientações"
+        : "T.I > ST > Acesso e Permissões";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Configuração e padronização de questionários preferenciais automáticos no sistema PEP Prontu+ (KB #115).";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita a configuração/padronização de **questionários e formulários preferenciais no sistema PEP Prontu+** para que apareçam automaticamente ao iniciar os atendimentos. ` +
+        `Conforme procedimento homologado na **KB #115**, no PEP Prontu+ os questionários automáticos são configurados via **Questionários > Preferenciais** (tanto pelo próprio usuário em *Preferências > Gerais* quanto pelo ADM de Convênio/T.I. em *Ferramenta > Configurações > Segurança > Usuários > Contrato*), observando a compatibilidade de **especialidade** cadastrada.`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação referente à configuração e padronização dos **formulários/questionários no PEP Prontu+**.\n\n` +
+        `Nossa equipe técnica já está verificando os questionários preferenciais solicitados e aplicando a parametrização no seu cadastro (conferindo também a especialidade vinculada para garantir a visibilidade correta durante os atendimentos).\n\n` +
+        `*(Dica: você também pode gerenciar ou favoritar seus questionários automáticos a qualquer momento acessando **Menu de Perfil > Preferências > Gerais > Questionários > Preferenciais** e clicando no ícone de disquete para salvar — o passo a passo ilustrado está disponível na **Base de Conhecimento do GLPI — Artigo #115**.)*\n\n` +
+        `Assim que a configuração for concluída, confirmaremos por aqui!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-93 / KB #115] Manter em '${suggestedCategory}'.`,
+        `[PB-UNI-93 / KB #115] No PEP Prontu+ (perfil ADM de Convênio), acessar menu Ferramenta (chave inglesa) > Configurações > Segurança > Usuários > Contrato.`,
+        `[PB-UNI-93 / KB #115] Conferir os questionários marcados no usuário de referência (se citado) e aplicar a mesma seleção em Questionários > Preferenciais no cadastro de ${formattedRequester}, salvando no ícone de disquete.`,
+        `[PB-UNI-93 / KB #115] Validar se a especialidade cadastrada do profissional é compatível com os questionários selecionados (questionários restritos a outra especialidade não aparecem no menu auxiliar à direita).`,
+        `[PB-UNI-93 / KB #115] Confirmar com ${formattedRequester} que os questionários já carregam automaticamente ao iniciar um novo atendimento e encerrar o chamado.`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(

@@ -669,10 +669,19 @@ export class KnowledgeEngine {
 
     const isAscsacAccessOrPassword =
       /\b(ascsac|whatsapp\s+corporativo)\b/i.test(normTicket) &&
-      /\b(acesso|sem\s+acesso|senha|login|entrar|logar|resetar|redefinir|redefini[cç][aã]o|esqueci|bloquead|zap|agente|supervisor)\b/i.test(
+      /\b(acesso|acessar|sem\s+acesso|senha|login|entrar|logar|resetar|redefinir|redefini[cç][aã]o|esqueci|bloquead|zap|agente|supervisor|vers[aã]o\s+antiga|painel\s+cl[aá]ssico)\b/i.test(
         normTicket
       ) &&
       !/\b(wconect|roteador|wi-?fi|internet\s+caindo|disparo\s+de\s+cobran[cç]a|notifica[cç][oõ]es\s+whatsapp\s+glpi|atualiza[cç][aã]o\s+dos\s+bi)\b/i.test(
+        normTicket
+      );
+
+    const isPepProntuPreferredQuestionnaires =
+      /\b(prontu\+|prontu|pep\s*\(colaboradores\s+do\s+n[uú]cleo\)|\bpep\b)\b/i.test(normTicket) &&
+      /\b(question[aá]rios?|formul[aá]rios?|favoritar\s+question[aá]rio|preferenciais|mesma\s+estrutura\s+e\s+(?:os\s+)?mesmos\s+formul[aá]rios|espelhar\s+(?:o\s+)?pep)\b/i.test(
+        normTicket
+      ) &&
+      !/\b(spdata|sgh|srpa|centro\s+cir[uú]rgico|prescri[cç][aã]o\s+padr[aã]o|agenda|hor[aá]rios?|grade\s+de\s+hor[aá]rios?)\b/i.test(
         normTicket
       );
 
@@ -1491,6 +1500,17 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-93 (PEP Prontu+ Questionários Preferenciais — KB #115) quando não trata disso
+        if (pb.id === "PB-UNI-93" && !isPepProntuPreferredQuestionnaires) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-09 (Formulários SGH Hospital), PB-UNI-12 (Acesso Médico), PB-UNI-18 (Agenda Prontu+) e PB-UNI-29 (Formulários GLPI) quando trata de questionários do PEP Prontu+ (PB-UNI-93)
+        if (
+          (pb.id === "PB-UNI-09" || pb.id === "PB-UNI-12" || pb.id === "PB-UNI-18" || pb.id === "PB-UNI-29" || pb.id === "PB-UNI-70") &&
+          isPepProntuPreferredQuestionnaires
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1885,6 +1905,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-92" &&
           isAscsacAccessOrPassword
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-93" &&
+          isPepProntuPreferredQuestionnaires
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2637,7 +2663,7 @@ export class KnowledgeEngine {
         }
         // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88), ajuste PTU A500 pessoacontrato (PB-UNI-89), acesso/observador em chamado GLPI (PB-UNI-90), melhoria em aplicação/plugin do GLPI (PB-UNI-91) ou acesso/senha ASCSAC (PB-UNI-92)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement || isAscsacAccessOrPassword) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement || isAscsacAccessOrPassword || isPepProntuPreferredQuestionnaires) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;

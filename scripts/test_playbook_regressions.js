@@ -750,6 +750,25 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-06", "PB-UNI-21", "PB-UNI-56", "PB-UNI-61"],
     },
+    {
+      id: "TEST-45-PB-UNI-93",
+      name: "PEP Prontu+ — Configuração e Espelhamento de Questionários Preferenciais (KB #115 / #46080)",
+      ticket: {
+        id: 46080,
+        title: "Suporte Técnico e Service Desk > Acesso e Permissões > Vanessa Alves S Silva Pimenta",
+        content: "1) Tipo de Solicitação: Acesso e Permissões\n2) Setor Solicitante: Promoprev\n5) Acessos: PEP (Colaboradores do Núcleo)\n6) Observações: Solicito que seja realizada a configuração do meu PEP para que fique com a mesma estrutura e os mesmos formulários disponíveis no PEP da enfermeira Elaine do Núcleo de Atenção à Saúde.",
+        category: "T.I > ST > Acesso e Permissões",
+        urgency: 2,
+        urgency_label: "Baixa",
+        requester: "Vanessa Alves Salgado Silva Pimenta",
+        requester_login: "vsilva",
+        requester_department: "Unimed > Promoprev",
+        has_attachments: false,
+      },
+      expectedPlaybook: "PB-UNI-93",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-09", "PB-UNI-12", "PB-UNI-18", "PB-UNI-29", "PB-UNI-70"],
+    },
   ];
 
   const results = [];
