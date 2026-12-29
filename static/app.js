@@ -1305,7 +1305,28 @@ function renderAnalysisBox(analysis) {
         } else if (m.layer === "local_playbook") {
           iconName = "description";
           shortLayer = "3ª Camada • Playbook";
+        } else if (m.layer === "learned_memory") {
+          iconName = "psychology_alt";
+          shortLayer = "4ª Camada • Memória";
         }
+
+        const memTicketId =
+          m.layer === "learned_memory"
+            ? String(m.ticket_id || m.source_id || "").replace(/^MEM-#?/i, "").trim()
+            : "";
+        const curateButtonsHtml =
+          memTicketId
+            ? `
+            <div class="mt-2 flex flex-wrap items-center gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+              <span class="text-[10px] font-medium" style="color: var(--text-muted);">Curadoria desta memória:</span>
+              <button type="button" onclick="voteMemory('${escapeHtml(memTicketId)}', 'up', false, true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 transition" title="Confirmar que esta memória ajudou na triagem (aumenta confiança)">
+                <span>👍 Útil${Number(m.upvotes || 0) > 0 ? ` (${m.upvotes})` : ""}</span>
+              </button>
+              <button type="button" onclick="voteMemory('${escapeHtml(memTicketId)}', 'down', true, true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 hover:bg-rose-500/20 transition" title="Desativar esta memória para que não influencie chamados futuros">
+                <span>👎 Desativar Memória</span>
+              </button>
+            </div>`
+            : "";
 
         return `
           <details class="group surface-sub rounded-lg px-3.5 py-2">
@@ -1328,7 +1349,7 @@ function renderAnalysisBox(analysis) {
               <strong class="font-mono">${escapeHtml(m.source_id)}:</strong> ${escapeHtml(
           m.summary
         )}
-            </p>
+            </p>${curateButtonsHtml}
           </details>
         `;
       })
@@ -1748,6 +1769,8 @@ async function loadKnowledgeLayers() {
       </div>`
       )
       .join("");
+
+    loadMemoriesPanel();
   } catch (err) {
     showToast("Erro ao carregar camadas: " + err.message, "error");
   }
@@ -2181,6 +2204,8 @@ async function loadSettingsData() {
     const localPassEl = document.getElementById("cfg-auth-local-pass");
     if (localUserEl) localUserEl.value = s.auth_local_user || "admin";
     if (localPassEl) localPassEl.value = s.auth_local_password || "";
+
+    loadOllamaModelsPanel();
   } catch (err) {
     console.error("Erro ao carregar configurações:", err);
   }
@@ -2543,6 +2568,277 @@ async function copyOcrText() {
     showToast("Texto OCR copiado para a área de transferência!", "success");
   } catch {
     showToast("Não foi possível copiar o texto OCR.", "error");
+  }
+}
+
+// ====================================================================
+// FASE 3: CURADORIA DE MEMÓRIAS APRENDIDAS (👍 / 👎) & BENCHMARK OLLAMA
+// ====================================================================
+async function loadMemoriesPanel() {
+  const listEl = document.getElementById("kb-layer4-memories-list");
+  const statsEl = document.getElementById("kb-layer4-stats");
+  if (!listEl) return;
+  try {
+    const res = await apiFetch("/api/memories");
+    if (!res.ok) return;
+    const data = await res.json();
+    state.memories = data.memories || [];
+    const st = data.stats || {};
+    if (statsEl) {
+      statsEl.textContent = `${st.active ?? 0} ativas • ${st.disabled ?? 0} desativadas • 👍 ${st.upvotes_total ?? 0} • 👎 ${st.downvotes_total ?? 0}`;
+    }
+    renderMemoriesList();
+  } catch {
+    // silencioso
+  }
+}
+
+function renderMemoriesList() {
+  const listEl = document.getElementById("kb-layer4-memories-list");
+  if (!listEl) return;
+  const q = (document.getElementById("memories-search-input")?.value || "").trim().toLowerCase();
+  const statusFilter = document.getElementById("memories-status-filter")?.value || "all";
+
+  const items = (state.memories || []).filter((m) => {
+    const isEnabled = m.enabled !== false;
+    if (statusFilter === "active" && !isEnabled) return false;
+    if (statusFilter === "disabled" && isEnabled) return false;
+    if (!q) return true;
+    const hay = `${m.ticket_id || ""} ${m.title || ""} ${m.category || ""} ${m.custom_instruction || ""} ${m.problem_summary || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div class="col-span-full text-center py-6 text-xs" style="color: var(--text-muted);">Nenhuma memória encontrada para o filtro selecionado.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items
+    .map((m) => {
+      const tid = String(m.ticket_id || "");
+      const isEnabled = m.enabled !== false;
+      const up = Number(m.upvotes || 0);
+      const down = Number(m.downvotes || 0);
+      const summaryTxt = m.custom_instruction || m.problem_summary || m.reply_template || "Sem resumo registrado.";
+      return `
+      <div class="surface-sub rounded-xl p-3.5 space-y-2 border ${isEnabled ? "border-white/10" : "border-rose-500/30 opacity-65"}">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono font-bold" style="color: var(--brand-soft-text);">MEM-#${escapeHtml(tid)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${isEnabled ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/10 text-rose-600 dark:text-rose-400"}">
+              ${isEnabled ? "Ativa" : "Desativada"}
+            </span>
+          </div>
+          <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" onclick="voteMemory('${escapeHtml(tid)}', 'up', false)" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition" title="Confirmar memória (aumenta relevância)">👍 ${up}</button>
+            <button type="button" onclick="voteMemory('${escapeHtml(tid)}', 'down', false)" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition" title="Reduzir relevância desta memória">👎 ${down}</button>
+            <button type="button" onclick="toggleMemoryEnabled('${escapeHtml(tid)}', ${!isEnabled})" class="btn-counters-outline px-2 py-0.5 rounded-full text-[10px] font-semibold" title="${isEnabled ? "Desativar memória" : "Reativar memória"}">${isEnabled ? "Desativar" : "Reativar"}</button>
+            <button type="button" onclick="deleteMemory('${escapeHtml(tid)}')" class="bg-[#dc2626] hover:bg-red-700 text-white px-2 py-0.5 rounded-full text-[10px] font-semibold transition" title="Excluir memória permanentemente">Excluir</button>
+          </div>
+        </div>
+        <div class="text-xs font-bold leading-snug" style="color: var(--text-main);">${escapeHtml(m.title || `Chamado #${tid}`)}</div>
+        <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(m.category || "Sem categoria")}${m.curated_by ? ` • Curada por ${escapeHtml(m.curated_by)}` : ""}</div>
+        <p class="text-[11px] leading-relaxed line-clamp-3" style="color: var(--text-secondary);">${escapeHtml(summaryTxt.slice(0, 280))}</p>
+      </div>`;
+    })
+    .join("");
+}
+
+async function voteMemory(ticketId, vote, disable = false, offerReanalyze = false) {
+  try {
+    const res = await apiFetch(`/api/memories/${encodeURIComponent(ticketId)}/vote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vote, disable }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || "Falha ao registrar curadoria da memória.", "error");
+      return;
+    }
+    showToast(data.message || "Curadoria salva!", "success");
+    loadMemoriesPanel();
+    refreshRagStatusBadge();
+    if (offerReanalyze && disable && state.selectedTicketId) {
+      await analyzeCurrentTicket(true);
+    }
+  } catch (err) {
+    showToast("Erro ao votar na memória: " + err.message, "error");
+  }
+}
+
+async function toggleMemoryEnabled(ticketId, nextEnabled) {
+  try {
+    const res = await apiFetch(`/api/memories/${encodeURIComponent(ticketId)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: Boolean(nextEnabled) }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || "Erro ao atualizar memória.", "error");
+      return;
+    }
+    showToast(data.message || "Memória atualizada!", "success");
+    loadMemoriesPanel();
+    refreshRagStatusBadge();
+  } catch (err) {
+    showToast("Erro ao atualizar memória: " + err.message, "error");
+  }
+}
+
+async function deleteMemory(ticketId) {
+  if (!confirm(`Excluir permanentemente a memória MEM-#${ticketId}?`)) return;
+  try {
+    const res = await apiFetch(`/api/memories/${encodeURIComponent(ticketId)}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || "Erro ao excluir memória.", "error");
+      return;
+    }
+    showToast(data.message || "Memória excluída!", "success");
+    loadMemoriesPanel();
+    refreshRagStatusBadge();
+  } catch (err) {
+    showToast("Erro ao excluir memória: " + err.message, "error");
+  }
+}
+
+async function copySimpleText(text, msg = "Comando copiado!") {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(msg, "success");
+  } catch {
+    showToast("Não foi possível copiar.", "error");
+  }
+}
+
+async function loadOllamaModelsPanel() {
+  const ramEl = document.getElementById("ollama-ram-summary");
+  const instEl = document.getElementById("ollama-installed-list");
+  const recEl = document.getElementById("ollama-recommendations-list");
+  if (!instEl || !recEl) return;
+
+  try {
+    const res = await apiFetch("/api/ollama/models");
+    const data = await res.json();
+    if (ramEl) {
+      ramEl.textContent = data.ok
+        ? `Servidor: ${data.host_ram_free_gb} GB livres de ${data.host_ram_total_gb} GB RAM • Chat ativo: ${data.active_chat_model} • Embeddings: ${data.active_embed_model}`
+        : `Ollama indisponível (${data.error || "offline"}) • Servidor: ${data.host_ram_free_gb}/${data.host_ram_total_gb} GB RAM`;
+    }
+
+    const installed = data.installed || [];
+    if (installed.length === 0) {
+      instEl.innerHTML = `<div class="text-[11px] italic" style="color: var(--text-muted);">Nenhum modelo listado no Ollama no momento.</div>`;
+    } else {
+      instEl.innerHTML = installed
+        .map((m) => {
+          const roleBadge = m.is_embedding
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 font-semibold">Embeddings (RAG)</span>`
+            : m.is_vision
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-semibold">Visão</span>`
+            : m.is_active_chat
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-semibold">Chat Ativo</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-full pill-brand-soft font-semibold">Chat LLM</span>`;
+          const actions = m.is_embedding
+            ? ""
+            : `
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="runOllamaBenchmark('${escapeHtml(m.name)}')" class="btn-counters-outline px-2.5 py-1 rounded-lg text-[11px] font-medium">Testar (Benchmark)</button>
+              ${
+                m.is_active_chat
+                  ? ""
+                  : `<button type="button" onclick="activateOllamaModel('${escapeHtml(m.name)}')" class="btn-counters-primary px-2.5 py-1 rounded-lg text-[11px] font-semibold">Ativar</button>`
+              }
+            </div>`;
+          return `
+          <div class="surface-card rounded-lg px-3 py-2 border border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono font-bold" style="color: var(--text-main);">${escapeHtml(m.name)}</span>
+              ${roleBadge}
+              <span class="text-[11px] font-mono" style="color: var(--text-muted);">${m.size_gb} GB${m.parameter_size ? ` • ${escapeHtml(m.parameter_size)}` : ""}${m.quantization ? ` • ${escapeHtml(m.quantization)}` : ""}</span>
+            </div>
+            ${actions}
+          </div>`;
+        })
+        .join("");
+    }
+
+    const recs = data.recommendations || [];
+    recEl.innerHTML = recs
+      .map((r) => {
+        const actionBtn = r.installed
+          ? `<button type="button" onclick="runOllamaBenchmark('${escapeHtml(r.name)}')" class="btn-counters-outline w-full mt-2 px-2 py-1 rounded-lg text-[11px] font-medium">Rodar Benchmark</button>`
+          : `<button type="button" onclick="copySimpleText('${escapeHtml(r.pull_cmd)}', 'Comando docker pull copiado! Execute no servidor.')" class="btn-counters-outline w-full mt-2 px-2 py-1 rounded-lg text-[11px] font-medium" title="${escapeHtml(r.pull_cmd)}">Copiar comando de download</button>`;
+        return `
+        <div class="surface-card rounded-lg p-2.5 border border-white/5 flex flex-col justify-between text-[11px]">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono font-bold text-xs" style="color: var(--text-main);">${escapeHtml(r.name)}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${r.installed ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "surface-sub"}" style="${r.installed ? "" : "color: var(--text-muted);"}">${r.installed ? "Instalado" : `~${r.ram_needed_gb}GB RAM`}</span>
+            </div>
+            <div class="font-semibold" style="color: var(--brand-soft-text);">${escapeHtml(r.label)}</div>
+            <p class="leading-snug" style="color: var(--text-muted);">${escapeHtml(r.notes)}</p>
+          </div>
+          ${actionBtn}
+        </div>`;
+      })
+      .join("");
+  } catch (err) {
+    if (ramEl) ramEl.textContent = "Erro ao consultar Ollama: " + err.message;
+  }
+}
+
+async function activateOllamaModel(modelName) {
+  const input = document.getElementById("cfg-ollama-model");
+  if (input) input.value = modelName;
+  const prov = document.getElementById("cfg-ai-provider");
+  if (prov) prov.value = "ollama";
+  await saveSettingsUI();
+  loadOllamaModelsPanel();
+}
+
+async function runOllamaBenchmark(modelName) {
+  const box = document.getElementById("ollama-benchmark-result");
+  if (box) {
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="flex items-center gap-2 font-medium" style="color: var(--brand-soft-text);"><span class="material-symbols-outlined icon-sm animate-spin">progress_activity</span><span>Executando benchmark real de triagem no modelo <code>${escapeHtml(modelName)}</code> (aguarde alguns segundos em CPU)...</span></div>`;
+  }
+  try {
+    const res = await apiFetch("/api/ollama/benchmark", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: modelName }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      if (box) {
+        box.innerHTML = `<div class="text-rose-500 font-semibold">⚠️ ${escapeHtml(data.detail || "Falha no benchmark.")}</div>`;
+      }
+      return;
+    }
+    if (box) {
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-emerald-600 dark:text-emerald-400">✅ Benchmark concluído: <code>${escapeHtml(data.model)}</code></div>
+          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded-full surface-sub">${data.duration_sec}s total</span>
+            <span class="px-2 py-0.5 rounded-full surface-sub">${data.tokens_per_sec} tok/s</span>
+            ${data.ram_mb ? `<span class="px-2 py-0.5 rounded-full surface-sub">${data.ram_mb} MB RAM</span>` : ""}
+            <span class="px-2 py-0.5 rounded-full ${data.json_valid ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/15 text-rose-500"}">${data.json_valid ? "JSON Válido" : "JSON Inválido"}</span>
+          </div>
+        </div>
+        <div class="text-[11px]" style="color: var(--text-secondary);"><strong>Diagnóstico gerado:</strong> ${escapeHtml(data.sample_intent || "-")}</div>
+        ${data.sample_reply ? `<div class="text-[11px] p-2 rounded surface-sub" style="color: var(--text-main);"><strong>Amostra de resposta PT-BR:</strong> ${escapeHtml(data.sample_reply)}</div>` : ""}
+      `;
+    }
+  } catch (err) {
+    if (box) {
+      box.innerHTML = `<div class="text-rose-500 font-semibold">⚠️ Erro ao executar benchmark: ${escapeHtml(err.message)}</div>`;
+    }
   }
 }
 

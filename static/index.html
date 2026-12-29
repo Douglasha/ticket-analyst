@@ -765,6 +765,39 @@
             <div id="kb-layer3-list" class="space-y-3 overflow-y-auto max-h-[560px] pr-1"></div>
           </div>
         </div>
+
+        <!-- 4ª Camada: Memórias Aprendidas (Curadoria 👍 / 👎) -->
+        <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined icon-md" style="color: var(--brand-soft-text);">psychology_alt</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--brand-soft-text);">4ª Camada • Aprendizado Contínuo</span>
+                <h3 class="text-xs font-bold" style="color: var(--text-main);">Curadoria de Memórias Aprendidas (👍 / 👎)</h3>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="kb-layer4-stats" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full pill-brand-soft">0 ativas</span>
+              <input
+                id="memories-search-input"
+                type="text"
+                oninput="renderMemoriesList()"
+                placeholder="Buscar memória, #chamado ou sistema..."
+                class="surface-sub rounded-lg px-2.5 py-1 text-xs w-56 focus:outline-none"
+              />
+              <select id="memories-status-filter" onchange="renderMemoriesList()" class="surface-sub rounded-lg px-2 py-1 text-xs focus:outline-none">
+                <option value="all">Todas</option>
+                <option value="active">Somente Ativas</option>
+                <option value="disabled">Desativadas</option>
+              </select>
+              <button onclick="loadMemoriesPanel()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium" title="Recarregar memórias">
+                <span class="material-symbols-outlined icon-sm">refresh</span>
+                <span>Atualizar</span>
+              </button>
+            </div>
+          </div>
+          <div id="kb-layer4-memories-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
       </section>
 
       <!-- ========================================================= -->
@@ -869,6 +902,32 @@
                 <input type="text" id="cfg-ollama-embed-model" placeholder="bge-m3" class="w-full surface-sub rounded-lg px-3 py-2 text-xs focus:outline-none" />
                 <p class="text-[11px] mt-1" style="color: var(--text-muted);">Indexa semanticamente KBs do GLPI, Playbooks e Histórico (recomendado em CPU: <code>bge-m3</code> ou <code>nomic-embed-text</code>).</p>
               </div>
+            </div>
+
+            <!-- Painel de Modelos Locais no Ollama & Benchmark de Upgrade (Fase 3) -->
+            <div id="ollama-models-panel" class="surface-sub rounded-xl p-4 border border-white/10 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">memory</span>
+                  <div>
+                    <div class="text-xs font-bold" style="color: var(--text-main);">Modelos Locais no Ollama & Benchmark de Upgrade</div>
+                    <div id="ollama-ram-summary" class="text-[11px]" style="color: var(--text-muted);">Consultando modelos instalados no Ollama...</div>
+                  </div>
+                </div>
+                <button type="button" onclick="loadOllamaModelsPanel()" class="btn-counters-outline inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium">
+                  <span class="material-symbols-outlined icon-sm">refresh</span>
+                  <span>Atualizar Lista</span>
+                </button>
+              </div>
+
+              <div id="ollama-installed-list" class="space-y-2"></div>
+
+              <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
+                <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Modelos Recomendados para Upgrade</div>
+                <div id="ollama-recommendations-list" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+              </div>
+
+              <div id="ollama-benchmark-result" class="hidden surface-card rounded-lg p-3 border border-emerald-500/25 space-y-1.5 text-xs"></div>
             </div>
 
             <div>

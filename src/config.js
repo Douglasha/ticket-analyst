@@ -118,16 +118,58 @@ export function loadLearnedFeedback() {
   }
 }
 
+export function saveLearnedFeedbackList(list) {
+  const safeList = Array.isArray(list) ? list.slice(0, 300) : [];
+  fs.writeFileSync(LEARNED_FEEDBACK_FILE, JSON.stringify(safeList, null, 2), "utf-8");
+  return safeList;
+}
+
 export function saveLearnedFeedbackEntry(entry) {
   const list = loadLearnedFeedback();
   const idx = list.findIndex((item) => String(item.ticket_id) === String(entry.ticket_id));
   if (idx !== -1) {
-    list[idx] = { ...list[idx], ...entry, updated_at: new Date().toISOString() };
+    list[idx] = {
+      enabled: true,
+      upvotes: 0,
+      downvotes: 0,
+      ...list[idx],
+      ...entry,
+      updated_at: new Date().toISOString(),
+    };
   } else {
-    list.unshift({ ...entry, created_at: new Date().toISOString() });
+    list.unshift({
+      enabled: true,
+      upvotes: 0,
+      downvotes: 0,
+      ...entry,
+      created_at: new Date().toISOString(),
+    });
   }
-  fs.writeFileSync(LEARNED_FEEDBACK_FILE, JSON.stringify(list.slice(0, 300), null, 2), "utf-8");
-  return list;
+  return saveLearnedFeedbackList(list);
+}
+
+export function updateLearnedFeedbackEntry(ticketId, patch = {}) {
+  const list = loadLearnedFeedback();
+  const idx = list.findIndex((item) => String(item.ticket_id) === String(ticketId));
+  if (idx === -1) return null;
+  list[idx] = {
+    enabled: true,
+    upvotes: 0,
+    downvotes: 0,
+    ...list[idx],
+    ...patch,
+    updated_at: new Date().toISOString(),
+  };
+  saveLearnedFeedbackList(list);
+  return list[idx];
+}
+
+export function deleteLearnedFeedbackEntry(ticketId) {
+  const list = loadLearnedFeedback();
+  const next = list.filter((item) => String(item.ticket_id) !== String(ticketId));
+  if (next.length === list.length) return false;
+  saveLearnedFeedbackList(next);
+  return true;
 }
 
 

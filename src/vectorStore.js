@@ -317,9 +317,10 @@ class LocalVectorStore {
         }
       }
 
-      // 4ª Camada: Memórias Aprendidas
+      // 4ª Camada: Memórias Aprendidas (somente ativas)
       const learnedList = loadLearnedFeedback();
       for (const mem of learnedList || []) {
+        if (mem.enabled === false) continue;
         const docText = `[Memória #${mem.ticket_id}] ${mem.title || ""} | Categoria: ${mem.category || ""} | Resumo: ${mem.problem_summary || ""} | Diretriz: ${mem.custom_instruction || ""}`;
         docsToIndex.push({
           id: `learned_memory:MEM-#${mem.ticket_id}`,
@@ -397,6 +398,23 @@ class LocalVectorStore {
   }
 
   /**
+   * Remove imediatamente um item do índice vetorial em memória e disco (ex.: ao desativar ou excluir uma memória).
+   */
+  removeItemById(itemId) {
+    const idx = this._loadIndex();
+    if (!idx || !Array.isArray(idx.items)) return false;
+    const before = idx.items.length;
+    idx.items = idx.items.filter((it) => it.id !== itemId);
+    if (idx.items.length !== before) {
+      idx.updated_at = new Date().toISOString();
+      this.index = idx;
+      this._saveIndex();
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * Busca semântica rápida por cosseno com filtro rígido de domínio/sistema.
    */
   async semanticSearch(ticket, topK = 6, minSimilarity = 0.58) {
@@ -416,8 +434,18 @@ class LocalVectorStore {
     const queryVec = await this.embedText(queryText, settings);
     if (!queryVec) return [];
 
+    // Respeita em tempo real memórias desativadas/curadas
+    const learnedNow = loadLearnedFeedback();
+    const learnedStateMap = new Map(
+      (learnedNow || []).map((m) => [`MEM-#${m.ticket_id}`, m])
+    );
+
     const scored = [];
     for (const item of idx.items) {
+      if (item.layer === "learned_memory") {
+        const memMeta = learnedStateMap.get(item.source_id);
+        if (!memMeta || memMeta.enabled === false) continue;
+      }
       // Filtro anti-contaminação cruzada entre sistemas distintos
       if (
         ticketDomain !== "geral" &&
@@ -432,12 +460,22 @@ class LocalVectorStore {
         continue;
       }
 
-      const sim = cosineSimilarity(queryVec, item.vector);
+      let sim = cosineSimilarity(queryVec, item.vector);
+      if (item.layer === "learned_memory") {
+        const memMeta = learnedStateMap.get(item.source_id);
+        if (memMeta) {
+          const voteDelta =
+            Math.min(0.05, Number(memMeta.upvotes || 0) * 0.015) -
+            Math.min(0.18, Number(memMeta.downvotes || 0) * 0.05);
+          sim = Math.max(0, Math.min(0.99, sim + voteDelta));
+        }
+      }
       if (sim >= minSimilarity) {
         scored.push({
           layer: item.layer,
           layer_label: item.layer_label,
           source_id: item.source_id,
+          ticket_id: item.ticket_id,
           title: item.title,
           category: item.category,
           summary: item.summary,

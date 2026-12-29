@@ -5,12 +5,14 @@ import cors from "cors";
 
 import {
   STATIC_DIR,
+  deleteLearnedFeedbackEntry,
   loadAnalysesCache,
   loadLearnedFeedback,
   loadSettings,
   saveAnalysisToCache,
   saveLearnedFeedbackEntry,
   saveSettings,
+  updateLearnedFeedbackEntry,
 } from "./config.js";
 import { GLPIClient } from "./glpiClient.js";
 import {
@@ -537,6 +539,324 @@ app.delete("/api/playbooks/:playbookId", (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ detail: err.message });
+  }
+});
+
+// ====================================================================
+// FASE 3: CURADORIA E GOVERNANÇA DE MEMÓRIAS APRENDIDAS (👍 / 👎)
+// ====================================================================
+app.get("/api/memories", (_req, res) => {
+  try {
+    const list = loadLearnedFeedback().map((m) => ({
+      enabled: true,
+      upvotes: 0,
+      downvotes: 0,
+      ...m,
+    }));
+    const activeCount = list.filter((m) => m.enabled !== false).length;
+    const disabledCount = list.length - activeCount;
+    const upvotesTotal = list.reduce((acc, m) => acc + Number(m.upvotes || 0), 0);
+    const downvotesTotal = list.reduce((acc, m) => acc + Number(m.downvotes || 0), 0);
+    res.json({
+      ok: true,
+      stats: {
+        total: list.length,
+        active: activeCount,
+        disabled: disabledCount,
+        upvotes_total: upvotesTotal,
+        downvotes_total: downvotesTotal,
+      },
+      memories: list,
+    });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+app.post("/api/memories/:ticketId/vote", (req, res) => {
+  try {
+    const tid = String(req.params.ticketId || "").replace(/^MEM-#?/i, "").trim();
+    const vote = String(req.body?.vote || "").toLowerCase();
+    const disable = Boolean(req.body?.disable);
+    if (!tid || !["up", "down"].includes(vote)) {
+      return res.status(400).json({ detail: "Parâmetro 'vote' deve ser 'up' ou 'down'." });
+    }
+    const current = loadLearnedFeedback().find((m) => String(m.ticket_id) === tid);
+    if (!current) {
+      return res.status(404).json({ detail: `Memória MEM-#${tid} não encontrada.` });
+    }
+    const userObj = extractUserFromRequest(req);
+    const patch = {
+      upvotes: Number(current.upvotes || 0) + (vote === "up" ? 1 : 0),
+      downvotes: Number(current.downvotes || 0) + (vote === "down" ? 1 : 0),
+      curated_at: new Date().toISOString(),
+      curated_by: userObj?.username || userObj?.name || "analista",
+    };
+    if (vote === "up") {
+      patch.enabled = true;
+    } else if (disable) {
+      patch.enabled = false;
+    }
+    const updated = updateLearnedFeedbackEntry(tid, patch);
+    if (patch.enabled === false) {
+      vectorStore.removeItemById(`learned_memory:MEM-#${tid}`);
+    }
+    res.json({
+      ok: true,
+      memory: updated,
+      message:
+        vote === "up"
+          ? `Memória MEM-#${tid} confirmada (👍 ${updated.upvotes}).`
+          : disable
+          ? `Memória MEM-#${tid} marcada com 👎 e desativada imediatamente.`
+          : `Feedback negativo registrado na memória MEM-#${tid} (👎 ${updated.downvotes}).`,
+    });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+app.put("/api/memories/:ticketId", (req, res) => {
+  try {
+    const tid = String(req.params.ticketId || "").replace(/^MEM-#?/i, "").trim();
+    const body = req.body || {};
+    const userObj = extractUserFromRequest(req);
+    const patch = {
+      curated_at: new Date().toISOString(),
+      curated_by: userObj?.username || userObj?.name || "analista",
+    };
+    if (typeof body.enabled === "boolean") patch.enabled = body.enabled;
+    if (typeof body.title === "string") patch.title = body.title.trim();
+    if (typeof body.category === "string") patch.category = body.category.trim();
+    if (typeof body.custom_instruction === "string") patch.custom_instruction = body.custom_instruction.trim();
+    if (typeof body.reply_template === "string") patch.reply_template = body.reply_template.trim();
+
+    const updated = updateLearnedFeedbackEntry(tid, patch);
+    if (!updated) {
+      return res.status(404).json({ detail: `Memória MEM-#${tid} não encontrada.` });
+    }
+    if (updated.enabled === false) {
+      vectorStore.removeItemById(`learned_memory:MEM-#${tid}`);
+    }
+    res.json({
+      ok: true,
+      memory: updated,
+      message:
+        updated.enabled === false
+          ? `Memória MEM-#${tid} desativada e removida do índice RAG.`
+          : `Memória MEM-#${tid} atualizada com sucesso.`,
+    });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+app.delete("/api/memories/:ticketId", (req, res) => {
+  try {
+    const tid = String(req.params.ticketId || "").replace(/^MEM-#?/i, "").trim();
+    const deleted = deleteLearnedFeedbackEntry(tid);
+    if (!deleted) {
+      return res.status(404).json({ detail: `Memória MEM-#${tid} não encontrada.` });
+    }
+    vectorStore.removeItemById(`learned_memory:MEM-#${tid}`);
+    res.json({
+      ok: true,
+      message: `Memória MEM-#${tid} excluída permanentemente (e removida do RAG).`,
+    });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+// ====================================================================
+// FASE 3: LISTAGEM E BENCHMARK DE MODELOS LLM LOCAIS (OLLAMA)
+// ====================================================================
+app.get("/api/ollama/models", async (_req, res) => {
+  try {
+    const settings = loadSettings();
+    const baseUrl = String(settings.ollama_base_url || "http://localhost:11434").replace(/\/+$/, "");
+    const totalRamGb = Number((os.totalmem() / 1e9).toFixed(1));
+    const freeRamGb = Number((os.freemem() / 1e9).toFixed(1));
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    let installed = [];
+    let online = false;
+    let errorMsg = null;
+    try {
+      const tagsRes = await fetch(`${baseUrl}/api/tags`, { signal: controller.signal });
+      if (tagsRes.ok) {
+        online = true;
+        const data = await tagsRes.json();
+        installed = (data.models || []).map((m) => {
+          const name = String(m.name || m.model || "");
+          const isEmbedding = /\b(embed|bge-m3|nomic|mxbai|snowflake-arctic-embed)\b/i.test(name);
+          const isVision = /\b(vl|vision|llava|minicpm-v|moondream)\b/i.test(name);
+          return {
+            name,
+            size_gb: Number(((m.size || 0) / 1e9).toFixed(2)),
+            family: m.details?.family || "",
+            parameter_size: m.details?.parameter_size || "",
+            quantization: m.details?.quantization_level || "",
+            is_embedding: isEmbedding,
+            is_vision: isVision,
+            is_active_chat: name === settings.ollama_model || name === `${settings.ollama_model}:latest`,
+            is_active_embed: name === settings.ollama_embed_model || name === `${settings.ollama_embed_model}:latest`,
+          };
+        });
+      } else {
+        errorMsg = `Ollama HTTP ${tagsRes.status}`;
+      }
+    } catch (e) {
+      errorMsg = e.name === "AbortError" ? "Timeout ao conectar no Ollama" : e.message;
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    const running = online ? await getOllamaRunningProcessInfo(baseUrl) : null;
+    const installedSet = new Set(installed.map((m) => m.name.toLowerCase()));
+    const isInstalled = (name) =>
+      installedSet.has(name.toLowerCase()) || installedSet.has(`${name.toLowerCase()}:latest`);
+
+    const recommendations = [
+      {
+        name: "qwen2.5:3b",
+        label: "Rápido (Atual / Leve em CPU)",
+        ram_needed_gb: 2.5,
+        notes: "Excelente velocidade em CPU (~2 GB RAM). Ideal para triagem ágil.",
+        installed: isInstalled("qwen2.5:3b"),
+        pull_cmd: "docker exec -it ticket-analyst-ollama ollama pull qwen2.5:3b",
+      },
+      {
+        name: "qwen2.5:7b",
+        label: "Recomendado para 16GB RAM (Melhor Português & Raciocínio)",
+        ram_needed_gb: 5.5,
+        notes: "Salto forte na compreensão de chamados inéditos e erros de ERP (~4.7 GB em disco). Recomendado testar no Benchmark.",
+        installed: isInstalled("qwen2.5:7b"),
+        pull_cmd: "docker exec -it ticket-analyst-ollama ollama pull qwen2.5:7b",
+      },
+      {
+        name: "llama3.1:8b",
+        label: "Alternativa 8B (Redação Natural em PT-BR)",
+        ram_needed_gb: 6.0,
+        notes: "Boa redação corporativa em português (~4.9 GB em disco).",
+        installed: isInstalled("llama3.1:8b"),
+        pull_cmd: "docker exec -it ticket-analyst-ollama ollama pull llama3.1:8b",
+      },
+    ];
+
+    res.json({
+      ok: online,
+      ollama_base_url: baseUrl,
+      active_chat_model: settings.ollama_model || "qwen2.5:3b",
+      active_embed_model: settings.ollama_embed_model || "bge-m3",
+      running_model: running?.model || null,
+      host_ram_total_gb: totalRamGb,
+      host_ram_free_gb: freeRamGb,
+      installed,
+      recommendations,
+      error: errorMsg,
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, detail: err.message });
+  }
+});
+
+app.post("/api/ollama/benchmark", async (req, res) => {
+  try {
+    const settings = loadSettings();
+    const baseUrl = String(settings.ollama_base_url || "http://localhost:11434").replace(/\/+$/, "");
+    const model = String(req.body?.model || settings.ollama_model || "qwen2.5:3b").trim();
+
+    const samplePrompt = `CHAMADO #99999 (BENCHMARK):
+- Título: Suporte Técnico > Erros de Sistema > Timeout no HRP
+- Solicitante: Maria Silva (Faturamento)
+- Relato: "Ao abrir a tela de faturamento no HRP apareceu erro de tempo máximo de espera atingido (FrameworkError.TIMEOUT)."
+Responda APENAS JSON válido com: translated_intent (1 frase técnica), urgency_reason (1 frase curta) e public_reply_draft (resposta cordial em PT-BR com até 3 frases).`;
+
+    const started = performance.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+    try {
+      const r = await fetch(`${baseUrl}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model,
+          stream: false,
+          format: {
+            type: "object",
+            properties: {
+              translated_intent: { type: "string" },
+              urgency_reason: { type: "string" },
+              public_reply_draft: { type: "string" },
+            },
+            required: ["translated_intent", "urgency_reason", "public_reply_draft"],
+          },
+          options: { temperature: 0.2, num_ctx: 2048 },
+          messages: [
+            {
+              role: "system",
+              content:
+                "Você é um Analista Sênior de T.I. da Unimed. Responda estritamente em JSON válido em Português do Brasil.",
+            },
+            { role: "user", content: samplePrompt },
+          ],
+        }),
+      });
+      const durationMs = Math.round(performance.now() - started);
+      if (!r.ok) {
+        const errText = await r.text().catch(() => "");
+        const notFound = r.status === 404 || /not found/i.test(errText);
+        return res.status(notFound ? 404 : 502).json({
+          ok: false,
+          model,
+          not_installed: notFound,
+          detail: notFound
+            ? `Modelo '${model}' ainda não foi baixado no Ollama. Rode no servidor: docker exec -it ticket-analyst-ollama ollama pull ${model}`
+            : `Erro HTTP ${r.status} do Ollama: ${errText.slice(0, 180)}`,
+        });
+      }
+      const data = await r.json();
+      const rawText = data?.message?.content || "";
+      let parsed = null;
+      let jsonValid = false;
+      try {
+        parsed = JSON.parse(rawText);
+        jsonValid = Boolean(parsed && parsed.translated_intent && parsed.public_reply_draft);
+      } catch {
+        jsonValid = false;
+      }
+      const evalCount = Number(data?.eval_count || 0);
+      const evalDurationSec = data?.eval_duration ? data.eval_duration / 1e9 : durationMs / 1000;
+      const tokensPerSec =
+        evalCount > 0 && evalDurationSec > 0
+          ? Number((evalCount / evalDurationSec).toFixed(1))
+          : 0;
+      const running = await getOllamaRunningProcessInfo(baseUrl);
+
+      res.json({
+        ok: true,
+        model,
+        duration_ms: durationMs,
+        duration_sec: Number((durationMs / 1000).toFixed(1)),
+        prompt_tokens: Number(data?.prompt_eval_count || 0),
+        completion_tokens: evalCount,
+        tokens_per_sec: tokensPerSec,
+        json_valid: jsonValid,
+        ram_mb: running?.size_mb || null,
+        sample_intent: parsed?.translated_intent || rawText.slice(0, 200),
+        sample_reply: parsed?.public_reply_draft || "",
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      detail: err.name === "AbortError" ? "Benchmark excedeu 120s (modelo muito pesado para CPU)." : err.message,
+    });
   }
 });
 

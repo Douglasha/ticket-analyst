@@ -2133,6 +2133,7 @@ export class KnowledgeEngine {
     if (!isRoutine) {
       const learnedList = loadLearnedFeedback();
       for (const mem of learnedList) {
+        if (mem.enabled === false) continue;
         if (String(mem.ticket_id) === String(ticket.id)) continue;
         // Evita parear memórias de Tags de Métricas / GTM no site (ex.: MEM-#44128) quando o chamado NÃO trata de tags/métricas no site
         if (
@@ -2635,18 +2636,23 @@ export class KnowledgeEngine {
         const cleanMemKws = (mem.keywords || []).filter(
           (k) => !STOPWORDS.has(normalizeText(k))
         );
-        const score = computeRelevance(
+        const rawScore = computeRelevance(
           fullTicketText,
           ticketTokens,
           mem.title || "",
           `${mem.problem_summary || ""} ${mem.custom_instruction || ""}`,
           cleanMemKws
         );
+        const upvotes = Number(mem.upvotes || 0);
+        const downvotes = Number(mem.downvotes || 0);
+        const voteDelta = Math.min(0.08, upvotes * 0.02) - Math.min(0.24, downvotes * 0.06);
+        const score = Number(Math.max(0, Math.min(0.99, rawScore + voteDelta)).toFixed(4));
         if (score >= 0.65) {
           matches.push({
             layer: "learned_memory",
             layer_label: "Memória Contínua • Aprendido com o Analista",
             source_id: `MEM-#${mem.ticket_id}`,
+            ticket_id: mem.ticket_id,
             title: mem.title || `Padrão aprendido no Chamado #${mem.ticket_id}`,
             category: mem.category || "Aprendizado Contínuo",
             summary: mem.reply_template || mem.custom_instruction || "",
@@ -2655,6 +2661,8 @@ export class KnowledgeEngine {
             required_info: mem.required_info || [],
             sufficiency_status: mem.sufficiency_status || "",
             custom_instruction: mem.custom_instruction || "",
+            upvotes,
+            downvotes,
             score,
           });
         }
