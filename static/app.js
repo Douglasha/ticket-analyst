@@ -378,13 +378,30 @@ async function loadTickets(autoSelectFirst = false) {
     const res = await apiFetch(`/api/tickets?${params.toString()}`);
     const data = await res.json();
 
-    state.tickets = (data.tickets || []).filter(
-      (t) =>
-        t.status_id !== 5 &&
-        t.status_id !== 6 &&
-        !t.is_closed_or_solved &&
-        !/solucionado|fechado/i.test(t.status_label || "")
-    );
+    const prevTicketsMap = new Map((state.tickets || []).map((t) => [t.id, t]));
+    state.tickets = (data.tickets || [])
+      .filter(
+        (t) =>
+          t.status_id !== 5 &&
+          t.status_id !== 6 &&
+          !t.is_closed_or_solved &&
+          !/solucionado|fechado/i.test(t.status_label || "")
+      )
+      .map((t) => {
+        const prev = prevTicketsMap.get(t.id);
+        if (!prev) return t;
+        // Preserva anexos/imagens e acompanhamentos já carregados para o chamado selecionado (evita sumir no refresh)
+        const hasNewDocs = Array.isArray(t.documents) && t.documents.length > 0;
+        const hasPrevDocs = Array.isArray(prev.documents) && prev.documents.length > 0;
+        const hasNewFollowups = Array.isArray(t.followups) && t.followups.length > 0;
+        const hasPrevFollowups = Array.isArray(prev.followups) && prev.followups.length > 0;
+        return {
+          ...t,
+          documents: hasNewDocs ? t.documents : hasPrevDocs ? prev.documents : t.documents || [],
+          has_attachments: hasNewDocs || hasPrevDocs || Boolean(t.has_attachments),
+          followups: hasNewFollowups ? t.followups : hasPrevFollowups ? prev.followups : t.followups || [],
+        };
+      });
 
     // Aplica filtro por cluster de incidente se ativo
     if (Array.isArray(state.clusterFilterTicketIds) && state.clusterFilterTicketIds.length > 0) {
@@ -688,6 +705,16 @@ function renderTicketWorkspace(ticket) {
       if (mBadge) {
         if (hasImages) {
           mBadge.classList.remove("hidden");
+          const curAnalysis = state.analyses[String(ticket.id)];
+          if (curAnalysis && Number(curAnalysis.ocr_extracted_chars || 0) > 0) {
+            mBadge.innerHTML = `<span class="material-symbols-outlined icon-xs">document_scanner</span> OCR Local (${curAnalysis.ocr_extracted_chars} chars)`;
+            mBadge.title = curAnalysis.ocr_text_preview
+              ? `Texto extraído do(s) print(s) via OCR local:\n${curAnalysis.ocr_text_preview}`
+              : "Texto extraído automaticamente do print via OCR local.";
+          } else {
+            mBadge.innerHTML = `<span class="material-symbols-outlined text-[13px]">visibility</span><span>Anexo Visual (OCR/Visão)</span>`;
+            mBadge.title = "Imagem anexada ao chamado";
+          }
         } else {
           mBadge.classList.add("hidden");
         }
@@ -1063,12 +1090,47 @@ function renderAnalysisBox(analysis) {
     analysis.provider_used;
 
   const mBadge = document.getElementById("detail-multimodal-badge");
-  if (mBadge && Number(analysis.ocr_extracted_chars || 0) > 0) {
+  const ocrChars = Number(analysis.ocr_extracted_chars || 0);
+  const ocrPreview = String(analysis.ocr_text_preview || "").trim();
+  const ocrAlerts = Array.isArray(analysis.ocr_alerts) ? analysis.ocr_alerts : [];
+
+  if (mBadge && ocrChars > 0) {
     mBadge.classList.remove("hidden");
-    mBadge.innerHTML = `<span class="material-symbols-outlined icon-xs">document_scanner</span> OCR Local (${analysis.ocr_extracted_chars} chars)`;
-    mBadge.title = analysis.ocr_text_preview
-      ? `Texto extraído do(s) print(s) via OCR local:\n${analysis.ocr_text_preview}`
+    mBadge.innerHTML = `<span class="material-symbols-outlined icon-xs">document_scanner</span> OCR Local (${ocrChars} chars)`;
+    mBadge.title = ocrPreview
+      ? `Texto extraído do(s) print(s) via OCR local:\n${ocrPreview}`
       : "Texto extraído automaticamente do print via OCR local.";
+  }
+
+  // Bloco fixo de texto extraído dos prints (OCR Local) dentro do card Diagnóstico Técnico
+  const ocrBox = document.getElementById("analysis-ocr-box");
+  const ocrCharsEl = document.getElementById("analysis-ocr-chars");
+  const ocrTextEl = document.getElementById("analysis-ocr-text");
+  const ocrAlertsEl = document.getElementById("analysis-ocr-alerts");
+  if (ocrBox && ocrTextEl) {
+    if (ocrChars > 0 && ocrPreview) {
+      ocrBox.classList.remove("hidden");
+      if (ocrCharsEl) ocrCharsEl.textContent = `${ocrChars} chars`;
+      ocrTextEl.textContent = ocrPreview;
+      if (ocrAlertsEl) {
+        if (ocrAlerts.length > 0) {
+          ocrAlertsEl.classList.remove("hidden");
+          ocrAlertsEl.innerHTML = ocrAlerts
+            .map((a) => `<div>⚠️ ${escapeHtml(a)}</div>`)
+            .join("");
+        } else {
+          ocrAlertsEl.classList.add("hidden");
+          ocrAlertsEl.innerHTML = "";
+        }
+      }
+    } else {
+      ocrBox.classList.add("hidden");
+      ocrTextEl.textContent = "";
+      if (ocrAlertsEl) {
+        ocrAlertsEl.classList.add("hidden");
+        ocrAlertsEl.innerHTML = "";
+      }
+    }
   }
 
   // 0. Atualiza Telemetria & Recursos de Hardware da Inferência
@@ -2469,6 +2531,18 @@ async function triggerRagReindex() {
   } finally {
     if (btn) btn.disabled = false;
     refreshRagStatusBadge();
+  }
+}
+
+async function copyOcrText() {
+  const el = document.getElementById("analysis-ocr-text");
+  const text = (el?.textContent || "").trim();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("Texto OCR copiado para a área de transferência!", "success");
+  } catch {
+    showToast("Não foi possível copiar o texto OCR.", "error");
   }
 }
 
