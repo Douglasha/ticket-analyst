@@ -49,6 +49,10 @@ app.use(
     },
   })
 );
+app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
+  res.type("image/svg+xml");
+  res.sendFile(path.join(STATIC_DIR, "favicon.svg"));
+});
 
 // ====================================================================
 // ROTAS DE AUTENTICAÇÃO (LOGIN GLPI + ADMIN LOCAL DE CONTINGÊNCIA)

@@ -274,11 +274,11 @@ function applySidebarState(collapsed) {
 
   if (collapsed) {
     sidebar.classList.add("collapsed");
-    if (icon) icon.textContent = "chevron_right";
+    if (icon) icon.textContent = "left_panel_open";
     if (btn) btn.title = "Expandir menu lateral (Alt+B)";
   } else {
     sidebar.classList.remove("collapsed");
-    if (icon) icon.textContent = "chevron_left";
+    if (icon) icon.textContent = "left_panel_close";
     if (btn) btn.title = "Recolher menu lateral (Alt+B)";
   }
 }
@@ -298,15 +298,15 @@ function applyTheme(theme) {
     document.documentElement.classList.add("dark");
     document.documentElement.style.colorScheme = "dark";
     if (metaScheme) metaScheme.setAttribute("content", "dark");
-    if (iconEl) iconEl.textContent = "light_mode";
-    if (labelEl) labelEl.textContent = "Claro";
+    if (iconEl) iconEl.textContent = "contrast";
+    if (labelEl) labelEl.textContent = "Tema claro";
   } else {
     document.documentElement.classList.remove("dark");
     document.documentElement.style.colorScheme = "only light";
     if (metaScheme) metaScheme.setAttribute("content", "only light");
     document.querySelectorAll("style.darkreader").forEach((el) => el.remove());
-    if (iconEl) iconEl.textContent = "dark_mode";
-    if (labelEl) labelEl.textContent = "Escuro";
+    if (iconEl) iconEl.textContent = "contrast";
+    if (labelEl) labelEl.textContent = "Tema escuro";
   }
 }
 

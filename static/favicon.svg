@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#02685a"/>
+      <stop offset="100%" stop-color="#013e36"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#34d399" stroke-opacity="0.28" stroke-width="2"/>
+  <!-- Headset / Support Agent Silhouette -->
+  <path d="M18 33a14 14 0 0 1 28 0" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+  <rect x="14" y="31" width="7" height="13" rx="3.5" fill="#ffffff"/>
+  <rect x="43" y="31" width="7" height="13" rx="3.5" fill="#ffffff"/>
+  <path d="M46 44c0 5-4 8-10 8h-3" fill="none" stroke="#a7f3d0" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="31" cy="52" r="2.8" fill="#34d399"/>
+  <!-- AI Sparkle Badge -->
+  <path d="M49 11l1.8 4.2L55 17l-4.2 1.8L49 23l-1.8-4.2L43 17l4.2-1.8z" fill="url(#spark)"/>
+</svg>
