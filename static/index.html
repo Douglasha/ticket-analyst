@@ -914,6 +914,19 @@
               />
             </div>
           </div>
+
+          <!-- Sugestões Automáticas de Novos Playbooks (Fase 4 — Auto-Aprendizado) -->
+          <div id="playbook-suggestions-box" class="hidden surface-sub rounded-xl p-3.5 border border-emerald-500/25 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <span class="material-symbols-outlined icon-sm">lightbulb</span>
+                <span>Sugestões de Novos Playbooks (Padrões Recorrentes nos Resolvidos)</span>
+              </div>
+              <span id="playbook-suggestions-count" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0</span>
+            </div>
+            <div id="playbook-suggestions-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+          </div>
+
           <div id="kb-layer3-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
         </div>
 
@@ -1025,6 +1038,72 @@
                   <span>Testar Conexão GLPI</span>
                 </button>
                 <span id="glpi-test-result" class="text-xs"></span>
+              </div>
+            </div>
+
+            <!-- Card 1.5: Autonomia Silenciosa (Fase 4 — Risco Zero) -->
+            <div id="autonomy-phase4-card" class="surface-card rounded-2xl p-5 shadow-sm space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined icon-md text-emerald-500">smart_toy</span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-main);">Autonomia Silenciosa (Fase 4)</h3>
+                </div>
+                <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Risco Zero • Só Interno</span>
+              </div>
+
+              <div id="autonomy-stats-line" class="text-[11px] font-mono surface-sub rounded-lg px-3 py-2" style="color: var(--text-secondary);">
+                Carregando estatísticas de autonomia...
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <label class="flex items-start justify-between gap-3 surface-sub rounded-xl p-3 cursor-pointer">
+                  <div>
+                    <div class="font-bold" style="color: var(--text-main);">Triagem Autônoma em Segundo Plano (3 min)</div>
+                    <div class="text-[11px]" style="color: var(--text-muted);">Analisa automaticamente novos chamados abertos do grupo T.I. (até 5 por ciclo).</div>
+                  </div>
+                  <input type="checkbox" id="cfg-auto-triage" class="mt-1 rounded accent-[#0f4c43] shrink-0" />
+                </label>
+
+                <label class="flex items-start justify-between gap-3 surface-sub rounded-xl p-3 cursor-pointer">
+                  <div>
+                    <div class="font-bold" style="color: var(--text-main);">Nota Privada Automática no GLPI</div>
+                    <div class="text-[11px]" style="color: var(--text-muted);">Grava Diagnóstico + OCR + Roteiro em <strong>Nota Privada</strong> (visível só para a T.I., nunca envia e-mail ao usuário).</div>
+                  </div>
+                  <input type="checkbox" id="cfg-auto-private-note" class="mt-1 rounded accent-[#0f4c43] shrink-0" checked />
+                </label>
+
+                <label class="flex items-start justify-between gap-3 surface-sub rounded-xl p-3 cursor-pointer">
+                  <div>
+                    <div class="font-bold" style="color: var(--text-main);">Reclassificação Automática Segura</div>
+                    <div class="text-[11px]" style="color: var(--text-muted);">Corrige categoria no GLPI apenas se a atual for genérica (ex.: <em>Solicitação Diversa</em>) e a confiança for ≥ 85%.</div>
+                  </div>
+                  <input type="checkbox" id="cfg-auto-reclassify" class="mt-1 rounded accent-[#0f4c43] shrink-0" />
+                </label>
+
+                <label class="flex items-start justify-between gap-3 surface-sub rounded-xl p-3 cursor-pointer">
+                  <div>
+                    <div class="font-bold" style="color: var(--text-main);">Auto-Aprendizado RAG a cada 6 horas</div>
+                    <div class="text-[11px]" style="color: var(--text-muted);">Sincroniza novos chamados Solucionados e atualiza embeddings (<code>bge-m3</code>) incrementalmente.</div>
+                  </div>
+                  <input type="checkbox" id="cfg-auto-rag-sync" class="mt-1 rounded accent-[#0f4c43] shrink-0" checked />
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" id="btn-run-autonomy-now" onclick="runAutonomyCycleNow()" class="btn-counters-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                  <span class="material-symbols-outlined icon-sm">play_arrow</span>
+                  <span>Executar Ciclo Agora</span>
+                </button>
+                <button type="button" id="btn-run-autonomy-rag" onclick="runAutonomyRagSyncNow()" class="btn-counters-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium">
+                  <span class="material-symbols-outlined icon-sm">neurology</span>
+                  <span>Sincronizar RAG</span>
+                </button>
+              </div>
+
+              <!-- Trilha de Auditoria Recente -->
+              <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-color);">
+                <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Auditoria Recente da Autonomia</div>
+                <div id="autonomy-audit-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-[11px]"></div>
               </div>
             </div>
 

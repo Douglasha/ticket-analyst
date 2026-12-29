@@ -2014,6 +2014,7 @@ async function loadKnowledgeLayers() {
     switchKnowledgeLayerTab(state.activeKnowledgeLayer || "layer1");
 
     loadMemoriesPanel();
+    loadPlaybookSuggestions();
   } catch (err) {
     showToast("Erro ao carregar camadas: " + err.message, "error");
   }
@@ -2448,7 +2449,17 @@ async function loadSettingsData() {
     if (localUserEl) localUserEl.value = s.auth_local_user || "admin";
     if (localPassEl) localPassEl.value = s.auth_local_password || "";
 
+    const atEl = document.getElementById("cfg-auto-triage");
+    const apnEl = document.getElementById("cfg-auto-private-note");
+    const arEl = document.getElementById("cfg-auto-reclassify");
+    const arsEl = document.getElementById("cfg-auto-rag-sync");
+    if (atEl) atEl.checked = Boolean(s.auto_triage_enabled);
+    if (apnEl) apnEl.checked = s.auto_private_note_enabled !== false;
+    if (arEl) arEl.checked = Boolean(s.auto_reclassify_enabled);
+    if (arsEl) arsEl.checked = s.auto_rag_sync_enabled !== false;
+
     loadOllamaModelsPanel();
+    loadAutonomyPanel();
   } catch (err) {
     console.error("Erro ao carregar configurações:", err);
   }
@@ -2477,6 +2488,18 @@ function collectSettingsFromUI() {
     ollama_model: document.getElementById("cfg-ollama-model").value.trim(),
     ollama_vision_model: visionEl ? visionEl.value.trim() : (state.settings?.ollama_vision_model || "qwen2.5vl:3b"),
     ollama_embed_model: embedEl ? embedEl.value.trim() || "bge-m3" : (state.settings?.ollama_embed_model || "bge-m3"),
+    auto_triage_enabled: document.getElementById("cfg-auto-triage")
+      ? document.getElementById("cfg-auto-triage").checked
+      : Boolean(state.settings?.auto_triage_enabled),
+    auto_private_note_enabled: document.getElementById("cfg-auto-private-note")
+      ? document.getElementById("cfg-auto-private-note").checked
+      : state.settings?.auto_private_note_enabled !== false,
+    auto_reclassify_enabled: document.getElementById("cfg-auto-reclassify")
+      ? document.getElementById("cfg-auto-reclassify").checked
+      : Boolean(state.settings?.auto_reclassify_enabled),
+    auto_rag_sync_enabled: document.getElementById("cfg-auto-rag-sync")
+      ? document.getElementById("cfg-auto-rag-sync").checked
+      : state.settings?.auto_rag_sync_enabled !== false,
     org_context: document.getElementById("cfg-org-context").value.trim(),
     auth_local_user: localUserEl ? localUserEl.value.trim() || "admin" : "admin",
     auth_local_password:
@@ -2517,6 +2540,8 @@ async function saveSettingsUI() {
   const data = await res.json();
   if (data.ok) {
     showToast(data.message);
+    if (typeof loadAutonomyPanel === "function") loadAutonomyPanel();
+    if (typeof fetchAutoTriageStatus === "function") fetchAutoTriageStatus();
     await loadTickets(true);
   }
 }
@@ -3094,3 +3119,169 @@ async function runOllamaBenchmark(modelName) {
 setTimeout(() => {
   if (typeof refreshRagStatusBadge === "function") refreshRagStatusBadge();
 }, 2500);
+
+// ====================================================================
+// FASE 4: AUTONOMIA SILENCIOSA (PAINEL, AUDITORIA & SUGESTÕES PLAYBOOK)
+// ====================================================================
+async function loadAutonomyPanel() {
+  const statsEl = document.getElementById("autonomy-stats-line");
+  const listEl = document.getElementById("autonomy-audit-list");
+  if (!statsEl && !listEl) return;
+
+  try {
+    const res = await apiFetch("/api/autonomy/status");
+    if (!res.ok) return;
+    const d = await res.json();
+    if (statsEl) {
+      const lastRunStr = d.last_run
+        ? new Date(d.last_run).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "nunca";
+      statsEl.textContent = `${d.enabled ? "🟢 ATIVA" : "⚪ PAUSADA"} • Notas Privadas: ${d.total_private_notes_sent || 0} • Reclassificados: ${d.total_reclassified || 0} • Último ciclo: ${lastRunStr}`;
+    }
+    if (listEl) {
+      const events = d.recent_events || [];
+      if (events.length === 0) {
+        listEl.innerHTML = `<div class="italic py-2" style="color: var(--text-muted);">Nenhuma ação autônoma registrada ainda. Clique em "Executar Ciclo Agora" para testar em modo seguro.</div>`;
+      } else {
+        listEl.innerHTML = events
+          .slice(0, 12)
+          .map((ev) => {
+            const ts = ev.at
+              ? new Date(ev.at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+              : "";
+            const badgeCls =
+              ev.status === "error"
+                ? "text-rose-500"
+                : ev.type === "auto_reclassify"
+                ? "text-amber-500"
+                : "text-emerald-500";
+            const typeLabel =
+              ev.type === "auto_private_note"
+                ? "Nota Privada"
+                : ev.type === "auto_reclassify"
+                ? "Reclassificação"
+                : "Auto-RAG";
+            return `
+            <div class="surface-sub rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold ${badgeCls}">${escapeHtml(typeLabel)}${ev.ticket_id ? ` • #${ev.ticket_id}` : ""}</div>
+                <div class="truncate" style="color: var(--text-secondary);" title="${escapeHtml(ev.details || "")}">${escapeHtml(ev.details || ev.title || "")}</div>
+              </div>
+              <span class="font-mono text-[10px] shrink-0" style="color: var(--text-muted);">${escapeHtml(ts)}</span>
+            </div>`;
+          })
+          .join("");
+      }
+    }
+  } catch {
+    // silencioso
+  }
+}
+
+async function runAutonomyCycleNow() {
+  const btn = document.getElementById("btn-run-autonomy-now");
+  if (btn) btn.disabled = true;
+  showToast("Executando ciclo silencioso (análise + Nota Privada interna no GLPI)...", "info");
+  try {
+    const res = await apiFetch("/api/autonomy/run-now", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      showToast(data.detail || "Falha ao executar ciclo autônomo.", "error");
+    } else {
+      showToast(data.message || "Ciclo silencioso concluído!", "success");
+    }
+    loadAutonomyPanel();
+    loadTickets();
+  } catch (err) {
+    showToast("Erro no ciclo autônomo: " + err.message, "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function runAutonomyRagSyncNow() {
+  const btn = document.getElementById("btn-run-autonomy-rag");
+  if (btn) btn.disabled = true;
+  showToast("Sincronizando novos chamados resolvidos no RAG local (bge-m3)...", "info");
+  try {
+    const res = await apiFetch("/api/autonomy/sync-rag", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      showToast(data.detail || data.message || "Falha ao sincronizar RAG.", "error");
+    } else {
+      showToast(data.message || "RAG atualizado com sucesso!", "success");
+    }
+    loadAutonomyPanel();
+    refreshRagStatusBadge();
+  } catch (err) {
+    showToast("Erro ao sincronizar RAG: " + err.message, "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function loadPlaybookSuggestions() {
+  const box = document.getElementById("playbook-suggestions-box");
+  const listEl = document.getElementById("playbook-suggestions-list");
+  const countEl = document.getElementById("playbook-suggestions-count");
+  if (!box || !listEl) return;
+
+  try {
+    const res = await apiFetch("/api/autonomy/suggestions");
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = data.suggestions || [];
+    state.playbookSuggestions = items;
+
+    if (items.length === 0) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    box.classList.remove("hidden");
+    if (countEl) countEl.textContent = `${items.length} padrão(ões)`;
+    listEl.innerHTML = items
+      .map(
+        (s, idx) => `
+      <div class="surface-card rounded-xl p-3 border border-white/10 flex flex-col justify-between gap-2">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold truncate" style="color: var(--text-main);" title="${escapeHtml(s.topic)}">${escapeHtml(s.topic)}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full pill-brand-soft shrink-0">${s.occurrences}x</span>
+          </div>
+          <div class="text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(s.category)}</div>
+          <div class="text-[10px] font-mono" style="color: var(--brand-soft-text);">Exemplos: ${escapeHtml((s.sample_tickets || []).join(", "))}</div>
+        </div>
+        <button type="button" onclick="createPlaybookFromSuggestion(${idx})" class="btn-counters-primary w-full py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined" style="font-size: 14px;">bookmark_add</span>
+          <span>Criar Playbook</span>
+        </button>
+      </div>`
+      )
+      .join("");
+  } catch {
+    // silencioso
+  }
+}
+
+function createPlaybookFromSuggestion(idx) {
+  const s = (state.playbookSuggestions || [])[idx];
+  if (!s) return;
+  openPlaybookModal(
+    {
+      id: nextPlaybookId(),
+      domain: s.category || "Suporte Técnico Geral / Service Desk",
+      title: s.topic,
+      keywords: s.suggested_keywords || extractSuggestedKeywords(s.topic),
+      symptoms: `Demanda recorrente detectada em ${s.occurrences} chamados resolvidos (${(s.sample_tickets || []).join(", ")}): ${s.topic}`,
+      required_info: [],
+      resolution_steps:
+        Array.isArray(s.sample_solutions) && s.sample_solutions.length > 0
+          ? s.sample_solutions
+          : [`Executar tratativa padrão para "${s.topic}" conforme histórico da equipe de T.I.`],
+      reply_template: `Olá, {solicitante}! Tudo bem?\n\nRecebemos sua solicitação referente a **${s.topic}** e nossa equipe de T.I. já iniciou o atendimento.\n\nAssim que concluído, confirmaremos por aqui!\n\nPermanecemos à disposição!`,
+    },
+    false
+  );
+  showToast(`Rascunho de Playbook pré-preenchido para "${s.topic}"!`, "info");
+}

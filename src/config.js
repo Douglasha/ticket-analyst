@@ -20,6 +20,7 @@ export const PLAYBOOKS_FILE = path.join(DATA_DIR, "playbooks.json");
 export const RESOLVED_HISTORY_FILE = path.join(DATA_DIR, "resolved_history.json");
 export const LEARNED_FEEDBACK_FILE = path.join(DATA_DIR, "learned_feedback.json");
 export const VECTOR_INDEX_FILE = path.join(DATA_DIR, "vector_index.json");
+export const AUTONOMY_LOG_FILE = path.join(DATA_DIR, "autonomy_log.json");
 
 dotenv.config({ path: path.join(BASE_DIR, ".env") });
 
@@ -48,6 +49,11 @@ export function loadSettings() {
     ollama_embed_model: process.env.OLLAMA_EMBED_MODEL || "bge-m3",
     ollama_vision_model: process.env.OLLAMA_VISION_MODEL || "qwen2.5vl:3b",
     rag_enabled: (process.env.RAG_ENABLED || "true").toLowerCase() === "true",
+    auto_triage_enabled: (process.env.AUTO_TRIAGE_ENABLED || "false").toLowerCase() === "true",
+    auto_triage_interval_sec: Number(process.env.AUTO_TRIAGE_INTERVAL_SEC || 180),
+    auto_private_note_enabled: (process.env.AUTO_PRIVATE_NOTE_ENABLED || "true").toLowerCase() === "true",
+    auto_reclassify_enabled: (process.env.AUTO_RECLASSIFY_ENABLED || "false").toLowerCase() === "true",
+    auto_rag_sync_enabled: (process.env.AUTO_RAG_SYNC_ENABLED || "true").toLowerCase() === "true",
     org_context: DEFAULT_ORG_CONTEXT,
     auth_local_user: process.env.AUTH_LOCAL_USER || "admin",
     auth_local_password: process.env.AUTH_LOCAL_PASSWORD || "admin123",

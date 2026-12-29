@@ -25,6 +25,12 @@ import {
 import { AIAnalyst, getOllamaRunningProcessInfo } from "./aiAnalyst.js";
 import { vectorStore } from "./vectorStore.js";
 import { enrichTicketWithOcr, getOcrEngineStatus } from "./ocrEngine.js";
+import {
+  detectPlaybookSuggestions,
+  getAutonomyStatusSnapshot,
+  runAutoRagSync,
+  runSilentAutonomyCycle,
+} from "./autonomyEngine.js";
 import { runRegressionTests } from "../scripts/test_playbook_regressions.js";
 import {
   COOKIE_NAME,
@@ -873,6 +879,7 @@ app.get("/api/settings", (_req, res) => {
 app.put("/api/settings", (req, res) => {
   try {
     const saved = saveSettings(req.body || {});
+    syncAutonomySchedulers();
     res.json({
       ok: true,
       message: "Configurações salvas com sucesso!",
@@ -1060,79 +1067,109 @@ app.get("/api/tickets/incident-clusters", async (_req, res) => {
 });
 
 // ====================================================================
-// TRIAGEM AUTOMÁTICA EM SEGUNDO PLANO (BACKGROUND AUTO-TRIAGE)
+// FASE 4: AUTONOMIA SILENCIOSA (NOTA PRIVADA + RECLASSIFICAÇÃO + AUTO-RAG)
 // ====================================================================
-const autoTriageState = {
-  enabled: false,
-  timerId: null,
-  lastRun: null,
-  lastCount: 0,
-  totalAnalyzed: 0,
-};
+let autoTriageTimerId = null;
+let autoRagSyncTimerId = null;
 
-async function executeAutoTriageRun() {
-  if (!autoTriageState.enabled) return;
-  try {
-    const settings = loadSettings();
-    const client = new GLPIClient(settings);
-    const kbEngine = new KnowledgeEngine(client);
-    const analyst = new AIAnalyst(settings);
+function syncAutonomySchedulers({ runImmediateIfEnabled = false } = {}) {
+  const settings = loadSettings();
 
-    const openTickets = await client.listTickets();
-    const cache = loadAnalysesCache();
-    let analyzedThisRun = 0;
-
-    for (const ticket of openTickets) {
-      if (!cache[String(ticket.id)]) {
-        const matches = await kbEngine.searchAllLayers(ticket, 4);
-        const analysis = await analyst.analyzeTicket(ticket, matches);
-        saveAnalysisToCache(analysis);
-        analyzedThisRun += 1;
-        autoTriageState.totalAnalyzed += 1;
-      }
+  if (autoTriageTimerId) {
+    clearInterval(autoTriageTimerId);
+    autoTriageTimerId = null;
+  }
+  if (settings.auto_triage_enabled) {
+    const intervalMs = Math.max(60, Number(settings.auto_triage_interval_sec || 180)) * 1000;
+    if (runImmediateIfEnabled) {
+      runSilentAutonomyCycle({ force: false });
     }
+    autoTriageTimerId = setInterval(() => {
+      runSilentAutonomyCycle({ force: false });
+    }, intervalMs);
+  }
 
-    autoTriageState.lastRun = new Date().toISOString();
-    autoTriageState.lastCount = analyzedThisRun;
-    if (analyzedThisRun > 0) {
-      console.log(`[AutoTriage] Triagem em segundo plano analisou ${analyzedThisRun} novos chamados.`);
-    }
-  } catch (err) {
-    console.error("[AutoTriage] Erro na execução da auto-triagem:", err.message);
+  if (autoRagSyncTimerId) {
+    clearInterval(autoRagSyncTimerId);
+    autoRagSyncTimerId = null;
+  }
+  if (settings.auto_rag_sync_enabled !== false) {
+    // Auto-aprendizado RAG incremental a cada 6 horas
+    autoRagSyncTimerId = setInterval(() => {
+      runAutoRagSync({ force: false });
+    }, 6 * 60 * 60 * 1000);
   }
 }
 
 app.get("/api/system/auto-triage/status", (_req, res) => {
-  res.json({
-    enabled: autoTriageState.enabled,
-    last_run: autoTriageState.lastRun,
-    last_count: autoTriageState.lastCount,
-    total_auto_analyzed: autoTriageState.totalAnalyzed,
-  });
+  res.json(getAutonomyStatusSnapshot());
 });
 
 app.post("/api/system/auto-triage/toggle", async (req, res) => {
-  const desired = typeof req.body?.enabled === "boolean" ? req.body.enabled : !autoTriageState.enabled;
-  autoTriageState.enabled = desired;
+  try {
+    const current = loadSettings();
+    const desired =
+      typeof req.body?.enabled === "boolean"
+        ? req.body.enabled
+        : !current.auto_triage_enabled;
+    saveSettings({ auto_triage_enabled: desired });
+    syncAutonomySchedulers({ runImmediateIfEnabled: desired });
 
-  if (autoTriageState.enabled) {
-    if (autoTriageState.timerId) clearInterval(autoTriageState.timerId);
-    executeAutoTriageRun();
-    autoTriageState.timerId = setInterval(executeAutoTriageRun, 180000); // a cada 3 minutos
-  } else {
-    if (autoTriageState.timerId) {
-      clearInterval(autoTriageState.timerId);
-      autoTriageState.timerId = null;
-    }
+    const snap = getAutonomyStatusSnapshot();
+    res.json({
+      ok: true,
+      ...snap,
+      message: desired
+        ? "Autonomia Silenciosa ATIVADA (executa a cada 3 min: análise + Nota Privada no GLPI)."
+        : "Autonomia Silenciosa DESATIVADA.",
+    });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
   }
+});
 
-  res.json({
-    ok: true,
-    enabled: autoTriageState.enabled,
-    message: autoTriageState.enabled
-      ? "Auto-triagem em segundo plano ATIVADA (executa a cada 3 min)."
-      : "Auto-triagem em segundo plano DESATIVADA.",
-  });
+app.get("/api/autonomy/status", (_req, res) => {
+  res.json(getAutonomyStatusSnapshot());
+});
+
+app.post("/api/autonomy/run-now", async (_req, res) => {
+  try {
+    const result = await runSilentAutonomyCycle({ force: true, maxPerCycle: 5 });
+    res.json({
+      ...result,
+      status: getAutonomyStatusSnapshot(),
+      message: result.skipped
+        ? result.reason
+        : `Ciclo silencioso concluído: ${result.analyzed || 0} analisado(s), ${result.private_notes_sent || 0} Nota(s) Privada(s) gravada(s) e ${result.reclassified || 0} reclassificado(s).`,
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, detail: err.message });
+  }
+});
+
+app.post("/api/autonomy/sync-rag", async (_req, res) => {
+  try {
+    const result = await runAutoRagSync({ force: true });
+    res.json({
+      ...result,
+      status: getAutonomyStatusSnapshot(),
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, detail: err.message });
+  }
+});
+
+app.get("/api/autonomy/suggestions", (_req, res) => {
+  try {
+    const suggestions = detectPlaybookSuggestions(3, 6);
+    res.json({
+      ok: true,
+      count: suggestions.length,
+      suggestions,
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, detail: err.message });
+  }
 });
 
 // ====================================================================
@@ -1191,4 +1228,5 @@ app.listen(PORT, HOST, () => {
   console.log(
     `GLPI Ticket Analyst (Node.js) rodando em http://${HOST}:${PORT}`
   );
+  syncAutonomySchedulers({ runImmediateIfEnabled: false });
 });
