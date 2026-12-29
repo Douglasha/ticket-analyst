@@ -55,13 +55,13 @@ export function probeTesseract() {
   return _tesseractProbeCache;
 }
 
-function runTesseractOnBuffer(imgBuffer, langArg) {
-  const args = ["stdin", "stdout", "--psm", "6"];
+function runTesseractSinglePass(imgBuffer, langArg, psm = "3") {
+  const args = ["stdin", "stdout", "--psm", String(psm)];
   if (langArg) args.push("-l", langArg);
   const out = execFileSync("tesseract", args, {
     input: imgBuffer,
     encoding: "utf8",
-    timeout: 8000,
+    timeout: 10000,
     maxBuffer: 4 * 1024 * 1024,
     stdio: ["pipe", "pipe", "ignore"],
   });
@@ -70,6 +70,17 @@ function runTesseractOnBuffer(imgBuffer, langArg) {
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function runTesseractOnBuffer(imgBuffer, langArg) {
+  // PSM 3 (segmentação automática) funciona melhor em prints de telas completas, tabelas e caixas de erro de ERP
+  let text = runTesseractSinglePass(imgBuffer, langArg, "3");
+  if (text.length < 15) {
+    // Fallback para bloco único de texto (prints recortados pequenos)
+    const fallback = runTesseractSinglePass(imgBuffer, langArg, "6");
+    if (fallback.length > text.length) text = fallback;
+  }
+  return text;
 }
 
 function runWindowsMediaOcr(base64Str) {

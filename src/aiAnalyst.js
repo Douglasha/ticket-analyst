@@ -472,7 +472,7 @@ export function buildUserPrompt(
   const ocrTextRaw = String(ticket.ocr_text || "").trim();
   const ocrAlerts = Array.isArray(ticket.ocr_alerts) ? ticket.ocr_alerts : [];
   const ocrPromptTxt = ocrTextRaw
-    ? `\n  * TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL): "${ocrTextRaw.slice(0, 1200)}"${
+    ? `\n  * TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL): "${ocrTextRaw.slice(0, 1500)}"\n  * INSTRUÇÃO OBRIGATÓRIA SOBRE O PRINT: O solicitante já anexou o print acima e o conteúdo técnico foi extraído via OCR. NÃO peça print novamente e NÃO diga que a descrição é insuficiente; baseie o diagnóstico técnico (translated_intent) e a resposta pública (public_reply_draft) diretamente na mensagem de erro, sistema, usuário ou código identificado no print.${
         ocrAlerts.length > 0 ? `\n  * ALERTAS DE SEGURANÇA NO PRINT: ${ocrAlerts.join(" | ")}` : ""
       }`
     : "";
@@ -731,6 +731,17 @@ export class AIAnalyst {
         .map((step, idx) => `  ${idx + 1}. ${step}`)
         .join("\n");
 
+      const llmOcrParts = [];
+      if (ticket?.ocr_text && ticket.ocr_text.trim()) {
+        llmOcrParts.push(
+          `LEITURA AUTOMÁTICA DE PRINTS (OCR LOCAL):\n  ${ticket.ocr_text.trim().slice(0, 650)}`
+        );
+      }
+      if (Array.isArray(ticket?.ocr_alerts) && ticket.ocr_alerts.length > 0) {
+        llmOcrParts.push(ticket.ocr_alerts.map((al) => `  ⚠️ ${al}`).join("\n"));
+      }
+      const llmOcrBlock = llmOcrParts.length > 0 ? `\n\n${llmOcrParts.join("\n")}` : "";
+
       llmData.private_note_draft =
         `[TRATATIVA PRÉVIA - COPILOTO DE T.I.]\n` +
         `----------------------------------------\n` +
@@ -741,7 +752,7 @@ export class AIAnalyst {
         `TRIAGEM DE INFORMAÇÕES (${String(llmData.sufficiency_status).toUpperCase()}):\n` +
         `${missingTxt}\n\n` +
         `ROTEIRO DE RESOLUÇÃO SUGERIDO:\n` +
-        `${stepsTxt}`;
+        `${stepsTxt}${llmOcrBlock}`;
     }
 
     const now = new Date();
@@ -829,6 +840,7 @@ export class AIAnalyst {
       has_image_analysis: hasImages || hasUsefulOcr,
       analyzed_images_count: rawBase64Images.length,
       ocr_extracted_chars: (ticket?.ocr_text || "").length,
+      ocr_text_preview: String(ticket?.ocr_text || "").trim().slice(0, 600),
       ocr_alerts: Array.isArray(ticket?.ocr_alerts) ? ticket.ocr_alerts : [],
       telemetry,
     };
@@ -964,7 +976,7 @@ export class AIAnalyst {
       keep_alive: "30m",
       options: {
         temperature: 0.2,
-        num_ctx: hasImages ? 4096 : 2048,
+        num_ctx: hasImages || userPrompt.length > 2200 ? 4096 : 2048,
       },
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
@@ -1091,6 +1103,7 @@ export class AIAnalyst {
       sufficiencyStatus = "completo";
       missingInfo = [];
     } else if (
+      !(ticket?.ocr_text && ticket.ocr_text.trim().length >= 20) &&
       !matches.some((m) => m.id === "PB-UNI-77" || m.source_id === "PB-UNI-77") &&
       !(
         /\b(teclado|teclados|mouse|mouses)\b/i.test(normAll) &&
@@ -1207,6 +1220,7 @@ export class AIAnalyst {
         `[PB-UNI-53] Após a resposta do solicitante com os detalhes, reclassificar o chamado se necessário e executar a resolução técnica.`,
       ];
 
+      const hasAttachedImage = Array.isArray(ticket.documents) && ticket.documents.some((d) => d.is_image);
       customPublicReply =
         `Olá, ${firstName}! Tudo bem?\n\n` +
         `Recebemos o seu chamado, porém a descrição foi informada de forma resumida apenas como **"${displayDesc}"**, sem maiores detalhes da situação ocorrida.\n\n` +
@@ -1216,7 +1230,9 @@ export class AIAnalyst {
               sectorName.toLowerCase().startsWith("a") ? "a" : "o"
             } **${sectorName}**? (Ex.: é uma nova instalação/configuração, dificuldade de login ou acesso à plataforma de atendimento do setor como o **AscSac**, mensagens que não estão sendo enviadas ou algum erro específico?)\n`
           : `1. O que está acontecendo ou o que você precisa que seja feito? (Ex.: é uma nova instalação/configuração, dificuldade de login/acesso, mensagens de erro na tela ou alguma falha específica?)\n`) +
-        `2. Caso esteja aparecendo alguma mensagem de erro ou tela travada, você poderia nos enviar um print da tela?\n` +
+        (hasAttachedImage
+          ? `2. Notamos que há uma imagem anexada ao chamado — você poderia confirmar em texto qual operação estava realizando no momento em que a tela ocorreu?\n`
+          : `2. Caso esteja aparecendo alguma mensagem de erro ou tela travada, você poderia nos enviar um print da tela?\n`) +
         `3. Qual o **ID do HopToDesk** do computador${assetInfo} ou ramal para contato da equipe de T.I.?\n\n` +
         `Assim que nos enviar esses detalhes por aqui, daremos sequência imediata ao seu atendimento!\n\n` +
         `Permanecemos à disposição!`;
@@ -5418,11 +5434,14 @@ export class AIAnalyst {
       sufficiencyStatus = "completo";
       missingInfo = [];
     } else if (
-      normAll.includes("evento") ||
-      (normAll.includes("projetor") && normAll.includes("notebook")) ||
-      normAll.includes("reserva") ||
-      normAll.includes("emprestimo") ||
-      normAll.includes("empréstimo")
+      (normAll.includes("evento") ||
+        (normAll.includes("projetor") && normAll.includes("notebook")) ||
+        normAll.includes("reserva") ||
+        normAll.includes("emprestimo") ||
+        normAll.includes("empréstimo")) &&
+      !/\b(eventos?\s+de\s+erro|frameworkerror|erros?\s+de\s+sistema|visualizador\s+de\s+eventos|log\s+de\s+eventos|tempo\s+m[aá]ximo\s+de\s+espera|stack\b|exception\b)\b/i.test(
+        normAll
+      )
     ) {
       if (
         normAll.includes("medico") ||
@@ -5631,7 +5650,7 @@ export class AIAnalyst {
         }
       }
     } else if (
-      !/\b(item no glpi|itens no glpi|formul[aá]rio(s)? no glpi|formcreator|criar novos? itens?|criar novos? formul[aá]rios?|inser[cç][aã]o da op[cç][aã]o de inserir documentos|inserir documentos nos chamados)\b/i.test(
+      !/\b(item no glpi|itens no glpi|formul[aá]rio(s)? no glpi|formcreator|criar novos? itens?|criar novos? formul[aá]rios?|inser[cç][aã]o da op[cç][aã]o de inserir documentos|inserir documentos nos chamados|eventos?\s+de\s+erro|frameworkerror|tempo\s+m[aá]ximo\s+de\s+espera|erros?\s+de\s+sistema|stack\b|exception\b|timeout\b)\b/i.test(
         normAll
       ) &&
       ((/\b(clinicas?|16\d{6})\b/i.test(normAll) &&
@@ -7559,10 +7578,16 @@ export class AIAnalyst {
               .replace(/\{titulo\}/g, ticket.title);
           }
         } else {
-          translatedIntent =
-            `${fallbackSolPrefix} **${ticket.requester}** (${sectorName}) abriu o chamado solicitando: "${resumoDesc}".`;
-          sufficiencyStatus = hasConcreteIdentifiers ? "completo" : "parcial";
-          missingInfo = hasConcreteIdentifiers ? [] : ["Informar os dados complementares para atendimento"];
+          const ocrSnippetMem = String(ticket?.ocr_text || "").trim();
+          const hasOcrMem = ocrSnippetMem.length >= 20;
+          translatedIntent = hasOcrMem
+            ? `${fallbackSolPrefix} **${ticket.requester}** (${sectorName}) abriu o chamado relatando "${resumoDesc}" e anexou evidência em imagem cuja leitura OCR identificou: "${ocrSnippetMem.slice(0, 280)}".`
+            : `${fallbackSolPrefix} **${ticket.requester}** (${sectorName}) abriu o chamado solicitando: "${resumoDesc}".`;
+          sufficiencyStatus = hasConcreteIdentifiers || hasOcrMem ? "completo" : "parcial";
+          missingInfo =
+            hasConcreteIdentifiers || hasOcrMem
+              ? []
+              : ["Informar os dados complementares para atendimento"];
         }
       } else if (!looksLikeError && hasConcreteIdentifiers && !matchedPb) {
         const isFallbackMale = /^(diego|frederico|rafael|humberto|walisson|douglas|lucas|joao|pedro|bruno|gabriel|felipe|rodrigo|marcos|tiago|thiago|gustavo|matheus|leonardo|andre|vitor|victor|tarcisio|claudio|carlos|jose|antonio|francisco|paulo|luiz|luis|renato|sergio|eduardo|fabio|flavio|guilherme|henrique|igor|leandro|marcelo|marcio|mauricio|murilo|otavio|ricardo|roberto|rogério|rogerio|samuel|sandro|vinicius|wagner|wanderson|weberson|wellington|wesley|willian|william)\b/i.test(
@@ -7579,11 +7604,16 @@ export class AIAnalyst {
           firstName
         );
         const fallbackSolPrefix = isFallbackMale ? "O solicitante" : "A solicitante";
-        translatedIntent =
-          `${fallbackSolPrefix} ${ticket.requester} (${sectorName}) abriu o chamado relatando: "${resumoDesc}". ` +
-          "A solicitação requer validação técnica inicial para atendimento.";
-        sufficiencyStatus = "parcial";
-        missingInfo = matchedPb
+        const ocrSnippet = String(ticket?.ocr_text || "").trim();
+        const hasOcrEvidence = ocrSnippet.length >= 20;
+        translatedIntent = hasOcrEvidence
+          ? `${fallbackSolPrefix} **${ticket.requester}** (${sectorName}) abriu o chamado relatando "${resumoDesc}" e anexou evidência em imagem cuja leitura OCR identificou: "${ocrSnippet.slice(0, 280)}".`
+          : `${fallbackSolPrefix} ${ticket.requester} (${sectorName}) abriu o chamado relatando: "${resumoDesc}". ` +
+            "A solicitação requer validação técnica inicial para atendimento.";
+        sufficiencyStatus = hasOcrEvidence ? "completo" : "parcial";
+        missingInfo = hasOcrEvidence
+          ? []
+          : matchedPb
           ? matchedPb.required_info || []
           : looksLikeError
           ? [
@@ -7691,6 +7721,7 @@ export class AIAnalyst {
       publicReply = customPublicReply;
     } else if (matchedMemory?.reply_template) {
       const isVagueDesc = (() => {
+        if (ticket?.ocr_text && ticket.ocr_text.trim().length >= 20) return false;
         const rawD = (formFields.descricao || formFields.problema || "")
           .replace(/▸[^\n]+/g, "")
           .replace(/\d+\)\s*[^:\n]+:[^\n]*/g, "")

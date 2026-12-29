@@ -1062,6 +1062,15 @@ function renderAnalysisBox(analysis) {
   document.getElementById("analysis-provider-label").textContent =
     analysis.provider_used;
 
+  const mBadge = document.getElementById("detail-multimodal-badge");
+  if (mBadge && Number(analysis.ocr_extracted_chars || 0) > 0) {
+    mBadge.classList.remove("hidden");
+    mBadge.innerHTML = `<span class="material-symbols-outlined icon-xs">document_scanner</span> OCR Local (${analysis.ocr_extracted_chars} chars)`;
+    mBadge.title = analysis.ocr_text_preview
+      ? `Texto extraído do(s) print(s) via OCR local:\n${analysis.ocr_text_preview}`
+      : "Texto extraído automaticamente do print via OCR local.";
+  }
+
   // 0. Atualiza Telemetria & Recursos de Hardware da Inferência
   let tel = analysis.telemetry;
   if (!tel && analysis.analyzed_at) {

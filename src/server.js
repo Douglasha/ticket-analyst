@@ -219,7 +219,8 @@ app.post("/api/tickets/analyze-batch", async (req, res) => {
     const results = {};
     for (const rawId of ticketIds) {
       const tid = Number(rawId);
-      const ticket = openMap.get(tid) || (await client.getTicket(tid));
+      // Usa getTicket(tid) para carregar também anexos/imagens e acompanhamentos (listTickets não baixa binários)
+      const ticket = (await client.getTicket(tid)) || openMap.get(tid);
       if (!ticket) continue;
       try {
         enrichTicketWithOcr(ticket);
