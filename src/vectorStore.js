@@ -170,11 +170,11 @@ class LocalVectorStore {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      // Endpoint moderno do Ollama (>= 0.3): /api/embed
+      // Endpoint moderno do Ollama (>= 0.3): /api/embed (mantém bge-m3 residente junto ao modelo de chat)
       const res = await fetch(`${baseUrl}/api/embed`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: avail.model, input: cleanInput }),
+        body: JSON.stringify({ model: avail.model, input: cleanInput, keep_alive: "30m" }),
         signal: controller.signal,
       });
       if (res.ok) {

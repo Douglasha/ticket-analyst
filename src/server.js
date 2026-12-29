@@ -691,7 +691,7 @@ app.get("/api/ollama/models", async (_req, res) => {
         installed = (data.models || []).map((m) => {
           const name = String(m.name || m.model || "");
           const isEmbedding = /\b(embed|bge-m3|nomic|mxbai|snowflake-arctic-embed)\b/i.test(name);
-          const isVision = /\b(vl|vision|llava|minicpm-v|moondream)\b/i.test(name);
+          const isVision = /(?:vl\b|vision|llava|minicpm-v|moondream)/i.test(name);
           return {
             name,
             size_gb: Number(((m.size || 0) / 1e9).toFixed(2)),

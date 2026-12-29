@@ -29,8 +29,8 @@ echo "⬇️ [2/4] Sincronizando com o repositório remoto..."
 git checkout -- . 2>/dev/null || true
 git pull origin main || git reset --hard origin/main
 
-echo "🐳 [3/4] Recompilando e reiniciando o container da aplicação..."
-docker compose up -d --build app
+echo "🐳 [3/4] Recompilando e reiniciando os containers da aplicação..."
+docker compose up -d --build
 
 echo "🩺 [4/4] Verificando integridade dos serviços..."
 sleep 3

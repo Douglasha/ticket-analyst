@@ -5,6 +5,7 @@ import {
   normalizeText,
 } from "./knowledgeEngine.js";
 import {
+  compactOcrForPrompt,
   enrichTicketWithOcr,
   runLocalOcrOnBase64,
 } from "./ocrEngine.js";
@@ -470,9 +471,10 @@ export function buildUserPrompt(
       ? `\n${xmlAudits.map((a) => a.summaryText).join("\n")}`
       : "";
   const ocrTextRaw = String(ticket.ocr_text || "").trim();
+  const ocrForPrompt = compactOcrForPrompt(ocrTextRaw, 680);
   const ocrAlerts = Array.isArray(ticket.ocr_alerts) ? ticket.ocr_alerts : [];
-  const ocrPromptTxt = ocrTextRaw
-    ? `\n  * TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL): "${ocrTextRaw.slice(0, 1500)}"\n  * INSTRUÇÃO OBRIGATÓRIA SOBRE O PRINT: O solicitante já anexou o print acima e o conteúdo técnico foi extraído via OCR. NÃO peça print novamente e NÃO diga que a descrição é insuficiente; baseie o diagnóstico técnico (translated_intent) e a resposta pública (public_reply_draft) diretamente na mensagem de erro, sistema, usuário ou código identificado no print.${
+  const ocrPromptTxt = ocrForPrompt
+    ? `\n  * TEXTO EXTRAÍDO DOS PRINTS (OCR LOCAL): "${ocrForPrompt}"\n  * INSTRUÇÃO OBRIGATÓRIA SOBRE O PRINT: O solicitante já anexou o print acima e o conteúdo técnico foi extraído via OCR. NÃO peça print novamente e NÃO diga que a descrição é insuficiente; baseie o diagnóstico técnico (translated_intent) e a resposta pública (public_reply_draft) diretamente na mensagem de erro, sistema, usuário ou código identificado no print.${
         ocrAlerts.length > 0 ? `\n  * ALERTAS DE SEGURANÇA NO PRINT: ${ocrAlerts.join(" | ")}` : ""
       }`
     : "";
@@ -976,7 +978,8 @@ export class AIAnalyst {
       keep_alive: "30m",
       options: {
         temperature: 0.2,
-        num_ctx: hasImages || userPrompt.length > 2200 ? 4096 : 2048,
+        num_ctx: hasImages ? 4096 : userPrompt.length > 3400 ? 3072 : 2048,
+        num_predict: 420,
       },
       messages: [
         { role: "system", content: SYSTEM_PROMPT },

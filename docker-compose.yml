@@ -8,6 +8,10 @@ services:
     restart: unless-stopped
     ports:
       - "11434:11434"
+    environment:
+      - OLLAMA_MAX_LOADED_MODELS=2
+      - OLLAMA_KEEP_ALIVE=30m
+      - OLLAMA_FLASH_ATTENTION=1
     volumes:
       - ollama_models:/root/.ollama
     # Se o servidor possuir placa de vídeo dedicada NVIDIA, descomente o bloco abaixo para acelerar por GPU:
