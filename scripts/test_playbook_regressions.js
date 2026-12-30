@@ -769,6 +769,25 @@ export async function runRegressionTests() {
       expectedSufficiency: "completo",
       preventedPlaybooks: ["PB-UNI-09", "PB-UNI-12", "PB-UNI-18", "PB-UNI-29", "PB-UNI-70"],
     },
+    {
+      id: "TEST-46-PB-UNI-94",
+      name: "Sistema de Agendamento Cirúrgico — Bloqueio de dias e remoção de Anestesista/Auxiliares na Pequena Cirurgia (#46074)",
+      ticket: {
+        id: 46074,
+        title: "Desenvolvimento e Qualidade > Ajustes em layout/interface > Ajuste no agendamento cirúrgico",
+        content: "1) Tipo de Solicitação: Ajustes em layout/interface\n2) Setor Solicitante: H Centro Cirúrgico\n5) Localização: Centro Cirurgico\n6) Sistema: agendamento cirúrgico\n7) Descrição: Devido a escala nova dos colaboradores precisamos fazer alguns ajustes na agenda, bloquear agendamento cirúrgico na pequena cirurgia nos dias de sexta, sábado, domingo e segunda. No agendamento de pequena cirurgia retirar a opção de colocar anestesista, primeiro auxiliar e segundo auxiliar, pois existem médicos agendando cirurgias nesta sala. Dr. Claudio ciente.",
+        category: "T.I > DV > Desenvolvimento > Ajustes em layout/interface",
+        urgency: 2,
+        urgency_label: "Baixa",
+        requester: "Fernanda Cristina da Costa Padua",
+        requester_login: "fpadua",
+        requester_department: "Hospital > Centro Cirurgico",
+        has_attachments: false,
+      },
+      expectedPlaybook: "PB-UNI-94",
+      expectedSufficiency: "completo",
+      preventedPlaybooks: ["PB-UNI-18", "PB-UNI-30", "PB-UNI-20", "PB-UNI-12", "PB-UNI-70"],
+    },
   ];
 
   const results = [];

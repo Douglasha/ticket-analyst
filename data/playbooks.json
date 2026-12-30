@@ -3457,5 +3457,33 @@
       "[PB-UNI-93 / KB #115] Atenção à Especialidade: confirmar se a especialidade cadastrada do profissional permite a visibilidade dos questionários marcados (questionários restritos a outra especialidade não aparecem mesmo como preferenciais)."
     ],
     "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação referente à configuração e padronização dos **formulários/questionários no PEP Prontu+**.\n\nNo PEP Prontu+, os questionários automáticos de atendimento são definidos em **Questionários > Preferenciais** (documentado com passo a passo ilustrado na **Base de Conhecimento do GLPI — Artigo #115**):\n- **Pela equipe de T.I. / ADM de Convênio:** já estamos conferindo os questionários preferenciais do usuário de referência e aplicando a mesma configuração no seu perfil via *Ferramenta > Configurações > Segurança > Usuários > Contrato > Questionários > Preferenciais* (validando também a especialidade cadastrada).\n- **Pelo seu próprio acesso (autonomia):** você também pode ajustar ou adicionar novos questionários preferenciais a qualquer momento em **Menu de Perfil (canto superior direito) > Preferências > Gerais > Questionários > Preferenciais** e clicar no ícone de disquete para salvar.\n\nAssim que a configuração for concluída, confirmaremos por aqui!\n\nPermanecemos à disposição!"
+  },
+  {
+    "id": "PB-UNI-94",
+    "domain": "Desenvolvimento e Sistemas Internos (Sistema de Agendamento Cirúrgico — Centro Cirúrgico / Pequena Cirurgia)",
+    "title": "Ajustes de Regras, Bloqueios de Dias e Campos no Sistema de Agendamento Cirúrgico (Centro Cirúrgico)",
+    "keywords": [
+      "agendamento cirurgico",
+      "agendamento cirúrgico",
+      "pequena cirurgia",
+      "centro cirurgico",
+      "centro cirúrgico",
+      "bloquear agendamento",
+      "anestesista",
+      "primeiro auxiliar",
+      "segundo auxiliar",
+      "sala cirurgica",
+      "escala cirurgica",
+      "ajustes em layout/interface"
+    ],
+    "symptoms": "Coordenação ou equipe do Centro Cirúrgico (H Centro Cirúrgico, ex.: chamado #46074) solicita ajustes funcionais, regras de bloqueio de dias/horários por sala (ex.: bloquear agendamento cirúrgico na Pequena Cirurgia em determinados dias da semana) ou ocultação/alteração de campos de equipe médica (ex.: retirar opções de anestesista, 1º auxiliar e 2º auxiliar na sala de Pequena Cirurgia) no Sistema de Agendamento Cirúrgico.",
+    "required_info": [],
+    "resolution_steps": [
+      "[PB-UNI-94] Manter a categoria do chamado no GLPI em 'T.I > DV > Desenvolvimento > Ajustes em layout/interface' (atribuído ao grupo T.I > DV - Desenvolvimento).",
+      "[PB-UNI-94] Levantar no código/regras do Sistema de Agendamento Cirúrgico as parametrizações solicitadas para a sala informada (ex.: bloqueio de agendamento na Pequena Cirurgia nos dias sexta, sábado, domingo e segunda).",
+      "[PB-UNI-94] Ajustar a interface/validação do formulário de agendamento da sala (ex.: ocultar/desabilitar os campos de Anestesista, 1º Auxiliar e 2º Auxiliar no agendamento de Pequena Cirurgia para impedir marcações indevidas de cirurgias de maior porte).",
+      "[PB-UNI-94] Validar em homologação/teste se agendamentos já existentes não sofrem impacto indevido, publicar em produção e solicitar validação final junto ao Centro Cirúrgico."
+    ],
+    "reply_template": "Olá, {solicitante}! Tudo bem?\n\nRecebemos a sua solicitação de ajustes no **Sistema de Agendamento Cirúrgico**.\n\nOs requisitos informados já foram validados na triagem e encaminhados à nossa equipe de **Desenvolvimento** para implementação das novas regras de bloqueio de agenda e ajustes dos campos na interface do sistema.\n\nAssim que os ajustes forem implementados e liberados para validação da equipe do Centro Cirúrgico, avisaremos por aqui!\n\nPermanecemos à disposição!"
   }
 ]

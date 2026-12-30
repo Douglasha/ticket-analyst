@@ -3056,6 +3056,57 @@ export class AIAnalyst {
         `[PB-UNI-93 / KB #115] Confirmar com ${formattedRequester} que os questionários já carregam automaticamente ao iniciar um novo atendimento e encerrar o chamado.`
       ];
     } else if (
+      /\b(agendamento\s+cir[uú]rgico|agenda\s+cir[uú]rgica|pequena\s+cirurgia)\b/i.test(normAll) &&
+      /\b(ajuste|ajustes|bloquear\s+agendamento|bloquear\s+agenda|retirar\s+a\s+op[cç][aã]o|anestesista|auxiliar|layout|interface|escala|sala|dias)\b/i.test(
+        normAll
+      ) &&
+      !/\b(oncologia|prontu\+|quimioterapia)\b/i.test(normAll)
+    ) {
+      detectedDomain =
+        "Desenvolvimento e Sistemas Internos (Sistema de Agendamento Cirúrgico — Centro Cirúrgico)";
+      suggestedCategory = "T.I > DV > Desenvolvimento > Ajustes em layout/interface";
+      realUrgency = ticket.urgency_label || "Média";
+      urgencyReason =
+        "Demanda evolutiva no Sistema de Agendamento Cirúrgico para adequação de regras de bloqueio de dias e campos de equipe médica na sala de Pequena Cirurgia.";
+
+      const mentionsBlockDays = /\b(bloquear\s+agendamento|sexta|s[aá]bado|domingo|segunda)\b/i.test(normAll);
+      const mentionsRemoveTeam = /\b(anestesista|primeiro\s+auxiliar|segundo\s+auxiliar|retirar\s+a\s+op[cç][aã]o)\b/i.test(normAll);
+      const mentionsApproval = /\b(dr\.?\s+[a-zà-öø-ÿ]+\s+ciente|ciente|aprovad[oa])\b/i.test(normAll);
+
+      const scopeItems = [];
+      if (mentionsBlockDays) {
+        scopeItems.push("bloqueio do agendamento na sala de **Pequena Cirurgia** nos dias informados (sexta, sábado, domingo e segunda)");
+      }
+      if (mentionsRemoveTeam) {
+        scopeItems.push("remoção/ocultação das opções de **Anestesista, 1º Auxiliar e 2º Auxiliar** no agendamento da Pequena Cirurgia");
+      }
+      const scopeSummary =
+        scopeItems.length > 0
+          ? scopeItems.join(" e ")
+          : "ajustes funcionais e de layout/regras de agenda solicitados pelo Centro Cirúrgico";
+
+      translatedIntent =
+        `${solPrefix} **${formattedRequester}** (${sectorName}) solicita ajustes no **Sistema de Agendamento Cirúrgico** (${scopeSummary})` +
+        (mentionsApproval ? ", já com ciência/alinhamento da coordenação médica." : ".") +
+        ` Trata-se de manutenção evolutiva de sistema interno sob responsabilidade da equipe de **Desenvolvimento (T.I > DV)** — não é bloqueio de conta de usuário nem agenda do Prontu+.`;
+
+      sufficiencyStatus = "completo";
+      missingInfo = [];
+
+      customPublicReply =
+        `Olá, ${firstName}! Tudo bem?\n\n` +
+        `Recebemos a sua solicitação de ajustes no **Sistema de Agendamento Cirúrgico** (${scopeSummary}).\n\n` +
+        `Todos os requisitos já foram validados na triagem e encaminhados à nossa equipe de **Desenvolvimento** para aplicação das regras de bloqueio de dias e adequação dos campos na interface da sala de Pequena Cirurgia.\n\n` +
+        `Assim que as alterações estiverem implementadas e liberadas para conferência da equipe do Centro Cirúrgico, avisaremos por aqui!\n\n` +
+        `Permanecemos à disposição!`;
+
+      customResolutionSteps = [
+        `[PB-UNI-94] Manter a categoria do chamado em 'T.I > DV > Desenvolvimento > Ajustes em layout/interface' (grupo T.I > DV - Desenvolvimento).`,
+        `[PB-UNI-94] No Sistema de Agendamento Cirúrgico, aplicar a regra de bloqueio de agendamento na sala 'Pequena Cirurgia' para os dias solicitados (sexta, sábado, domingo e segunda), garantindo que agendamentos já existentes não sejam corrompidos.`,
+        `[PB-UNI-94] Ajustar o formulário/validação da sala 'Pequena Cirurgia' para ocultar/desabilitar os campos de Anestesista, 1º Auxiliar e 2º Auxiliar (impedindo agendamento de cirurgias de maior porte nessa sala).`,
+        `[PB-UNI-94] Testar os dois cenários (dias permitidos vs. bloqueados e submissão sem equipe anestésica/auxiliar), publicar em produção e solicitar validação final de ${formattedRequester} (${sectorName}).`
+      ];
+    } else if (
       /\b(vpn|scpiumhi)\b/i.test(normAll) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normAll) &&
       /\b(instalar|reinstalar|instala[cç][aã]o|reinstala[cç][aã]o|configurar|configura[cç][aã]o|novo\s+dom[íi]nio|auditoria\s+remota)\b/i.test(
@@ -3976,7 +4027,7 @@ export class AIAnalyst {
         `Assim que o desbloqueio for concluído no sistema, avisaremos por aqui para que você possa efetuar o login!\n\n` +
         `Permanecemos à disposição!`;
     } else if (
-      !/\b(desbloque|desbloquear|desbloqueio)\b/i.test(normAll) &&
+      !/\b(desbloque|desbloquear|desbloqueio|bloquear\s+(?:o\s+)?agendamento|bloquear\s+(?:a\s+)?agenda|bloquear\s+(?:a\s+)?sala|bloquear\s+(?:os?\s+)?dias?|agendamento\s+cir[uú]rgico)\b/i.test(normAll) &&
       (normAll.includes("bloqueio de conta") ||
       normAll.includes("bloqueio de acesso") ||
       normAll.includes("desligamento") ||

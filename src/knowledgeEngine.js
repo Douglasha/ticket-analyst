@@ -685,6 +685,13 @@ export class KnowledgeEngine {
         normTicket
       );
 
+    const isSurgicalSchedulingAdjustment =
+      /\b(agendamento\s+cir[uú]rgico|agenda\s+cir[uú]rgica|pequena\s+cirurgia)\b/i.test(normTicket) &&
+      /\b(ajuste|ajustes|bloquear\s+agendamento|bloquear\s+agenda|retirar\s+a\s+op[cç][aã]o|anestesista|auxiliar|layout|interface|escala|sala|dias)\b/i.test(
+        normTicket
+      ) &&
+      !/\b(oncologia|prontu\+|quimioterapia)\b/i.test(normTicket);
+
     const isVpnScPiumhiInstallConfig =
       /\b(vpn|scpiumhi)\b/i.test(normTicket) &&
       /\b(piumhi|scpiumhi|187\.94\.253\.247|192\.168\.1\.242)\b/i.test(normTicket) &&
@@ -1511,6 +1518,17 @@ export class KnowledgeEngine {
         ) {
           continue;
         }
+        // Evita parear PB-UNI-94 (Sistema de Agendamento Cirúrgico) quando não trata disso
+        if (pb.id === "PB-UNI-94" && !isSurgicalSchedulingAdjustment) {
+          continue;
+        }
+        // Evita colisões de PB-UNI-18 (Prontu+ PEP), PB-UNI-30 (Agenda Oncologia), PB-UNI-20 (Remanejamento), PB-UNI-12 (Acesso) quando trata do Agendamento Cirúrgico (PB-UNI-94)
+        if (
+          (pb.id === "PB-UNI-18" || pb.id === "PB-UNI-30" || pb.id === "PB-UNI-20" || pb.id === "PB-UNI-12" || pb.id === "PB-UNI-70") &&
+          isSurgicalSchedulingAdjustment
+        ) {
+          continue;
+        }
         // Evita colisões de PB-UNI-12, PB-UNI-25, PB-UNI-27, PB-UNI-43 e PB-UNI-51 quando o chamado trata de permissão interna de menu/processo no HRP (PB-UNI-86)
         if (
           (pb.id === "PB-UNI-12" || pb.id === "PB-UNI-25" || pb.id === "PB-UNI-27" || pb.id === "PB-UNI-43" || pb.id === "PB-UNI-51") &&
@@ -1911,6 +1929,12 @@ export class KnowledgeEngine {
         if (
           pb.id === "PB-UNI-93" &&
           isPepProntuPreferredQuestionnaires
+        ) {
+          score = Math.max(score, 0.99);
+        }
+        if (
+          pb.id === "PB-UNI-94" &&
+          isSurgicalSchedulingAdjustment
         ) {
           score = Math.max(score, 0.99);
         }
@@ -2663,7 +2687,7 @@ export class KnowledgeEngine {
         }
         // Evita parear memórias de outros chamados quando o chamado trata de mudança de acomodação no HRP (PB-UNI-74), permissão de acesso/menu no HRP (PB-UNI-86), criação/compartilhamento de pasta no Nextcloud (PB-UNI-87), emissão de conta SGH Mat./Med. (PB-UNI-88), ajuste PTU A500 pessoacontrato (PB-UNI-89), acesso/observador em chamado GLPI (PB-UNI-90), melhoria em aplicação/plugin do GLPI (PB-UNI-91) ou acesso/senha ASCSAC (PB-UNI-92)
         if (
-          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement || isAscsacAccessOrPassword || isPepProntuPreferredQuestionnaires) &&
+          (isHrpAccommodationChange || isHrpMenuOrProcessPermission || isNextcloudFolderCreationOrShare || isSghAccountEmissionMatMed || isHrpPtuA500PessoaContratoDb || isGlpiTicketAccessOrObserver || isGlpiInternalAppEnhancement || isAscsacAccessOrPassword || isPepProntuPreferredQuestionnaires || isSurgicalSchedulingAdjustment) &&
           mem.ticket_id !== ticket.id
         ) {
           continue;
