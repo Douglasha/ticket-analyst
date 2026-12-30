@@ -334,11 +334,30 @@ function showToast(message, type = "success") {
   }, 4000);
 }
 
+function autoResizeTextarea(el, minHeight = 160) {
+  if (!el || el.classList.contains("hidden")) return;
+  el.style.height = "auto";
+  if (el.scrollHeight > 0) {
+    el.style.height = `${Math.max(minHeight, el.scrollHeight + 4)}px`;
+  } else {
+    el.style.height = `${minHeight}px`;
+  }
+}
+
+window.addEventListener("resize", () => {
+  autoResizeTextarea(document.getElementById("draft-textarea"), 160);
+  autoResizeTextarea(document.getElementById("custom-instruction-input"), 44);
+});
+
 function toggleCustomPrompt() {
   const bar = document.getElementById("custom-instruction-bar");
   bar.classList.toggle("hidden");
   if (!bar.classList.contains("hidden")) {
-    document.getElementById("custom-instruction-input").focus();
+    const input = document.getElementById("custom-instruction-input");
+    if (input) {
+      input.focus();
+      requestAnimationFrame(() => autoResizeTextarea(input, 44));
+    }
   }
 }
 
@@ -709,6 +728,9 @@ function switchFocusActionTab(tab) {
       btnSteps.classList.remove("btn-counters-primary", "font-semibold");
       btnSteps.style.color = "var(--text-secondary)";
     }
+    requestAnimationFrame(() => {
+      autoResizeTextarea(document.getElementById("draft-textarea"), 160);
+    });
   } else {
     if (panelReply) panelReply.classList.add("hidden");
     if (panelSteps) panelSteps.classList.remove("hidden");
@@ -818,7 +840,7 @@ function renderTicketWorkspace(ticket) {
           </span>
           <span>${escapeHtml(f.date)}</span>
         </div>
-        <div class="whitespace-pre-line leading-relaxed">${escapeHtml(f.content)}</div>
+        <div class="whitespace-pre-line break-words leading-relaxed">${escapeHtml(f.content)}</div>
       </div>`
       )
       .join("");
@@ -1686,6 +1708,7 @@ function toggleDraftPreview(forceMode) {
     ta.classList.remove("hidden");
     if (icon) icon.textContent = "visibility";
     if (label) label.textContent = "Pré-visualizar GLPI";
+    requestAnimationFrame(() => autoResizeTextarea(ta, 160));
   }
 }
 
@@ -1712,6 +1735,7 @@ function switchDraftMode(mode) {
       "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium";
     textarea.value = analysis.private_note_draft || "";
   }
+  requestAnimationFrame(() => autoResizeTextarea(textarea, 160));
   if (previewBox && !previewBox.classList.contains("hidden")) {
     previewBox.innerHTML = formatDraftPreviewHtml(
       textarea.value,

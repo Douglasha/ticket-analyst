@@ -493,10 +493,11 @@
                 <span class="material-symbols-outlined icon-sm mt-1 shrink-0" style="color: var(--brand-soft-text);">edit_note</span>
                 <textarea
                   id="custom-instruction-input"
-                  rows="2"
+                  rows="1"
+                  oninput="autoResizeTextarea(this, 44)"
                   placeholder="Instrução adicional para o Copiloto (ex: Classifique como COMPLETO, informe que faremos vistoria presencial)..."
-                  class="flex-1 bg-transparent text-xs focus:outline-none resize-none leading-relaxed"
-                  style="color: var(--text-main);"
+                  class="flex-1 bg-transparent text-xs focus:outline-none resize-none overflow-hidden leading-relaxed"
+                  style="color: var(--text-main); min-height: 44px;"
                 ></textarea>
                 <button onclick="analyzeCurrentTicket(true)" class="btn-counters-primary px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 mt-0.5">
                   Aplicar
@@ -516,7 +517,7 @@
                     <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">article</span>
                     <span>RELATO DO SOLICITANTE</span>
                   </div>
-                  <p id="detail-content" class="text-xs whitespace-pre-line leading-relaxed max-h-[340px] overflow-y-auto pr-1" style="color: var(--text-main);"></p>
+                  <p id="detail-content" class="text-xs whitespace-pre-line break-words leading-relaxed" style="color: var(--text-main);"></p>
                 </div>
 
                 <!-- Anexos e Evidências Visuais -->
@@ -562,7 +563,7 @@
                     <span class="material-symbols-outlined icon-sm" style="color: var(--brand-soft-text);">forum</span>
                     <span>ACOMPANHAMENTOS NO GLPI</span>
                   </div>
-                  <div id="detail-followups-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                  <div id="detail-followups-list" class="space-y-2.5"></div>
                 </div>
               </div>
 
@@ -697,15 +698,16 @@
 
                     <textarea
                       id="draft-textarea"
-                      rows="7"
-                      class="w-full surface-sub rounded-xl p-3.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-700/30"
-                      style="color: var(--text-main);"
+                      rows="4"
+                      oninput="autoResizeTextarea(this, 160)"
+                      class="w-full surface-sub rounded-xl p-3.5 text-xs leading-relaxed resize-none overflow-hidden focus:outline-none focus:ring-2 focus:ring-teal-700/30"
+                      style="color: var(--text-main); min-height: 160px;"
                     ></textarea>
 
                     <div
                       id="draft-preview-box"
-                      class="hidden w-full rounded-xl p-4 text-xs leading-relaxed border overflow-y-auto"
-                      style="background: #ffffff; color: #1e293b; border-color: var(--border-main); min-height: 170px; max-height: 340px;"
+                      class="hidden w-full rounded-xl p-4 text-xs leading-relaxed border"
+                      style="background: #ffffff; color: #1e293b; border-color: var(--border-main); min-height: 160px;"
                     ></div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -1421,6 +1423,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=15"></script>
+  <script src="/static/app.js?v=16"></script>
 </body>
 </html>
