@@ -443,6 +443,17 @@ Este arquivo garante que qualquer sessão do **Antigravity** (seja no Desktop ou
    - **Reclassificação Automática Segura (`evaluateSafeReclassification`):** opt-in explícito (`auto_reclassify_enabled`), atuando **exclusivamente** quando a categoria atual é genérica (`Solicitação Diversa`, `Sistemas Operacionais`, `Aplicativos`, etc.) e há alta confiança comprovada (`local_playbook >= 0.85` ou heurística especializada não-vaga), registrando tudo na trilha de auditoria e na Nota Privada.
    - **Auto-Aprendizado Contínuo (`runAutoRagSync` + `detectPlaybookSuggestions`):** agenda sincronização incremental do RAG (`bge-m3`) a cada 6h e detecta temas recorrentes (`>= 3` chamados resolvidos sem Playbook dedicado) exibindo sugestões com criação em 1 clique na aba *3ª • Playbooks*. Endpoints: `GET /api/autonomy/status`, `POST /api/autonomy/run-now`, `POST /api/autonomy/sync-rag` e `GET /api/autonomy/suggestions`.
 
+## 4. Roadmap Pendente — Próximas Evoluções de Autonomia (Lembrete)
+- [ ] **Fase 5 — Semáforo de Autonomia nas Respostas Públicas (Whitelist Segura 🟢 / 🟡 / 🔴):**
+  - Configurar nível de autonomia individual por Playbook/Regra:
+    - 🟢 **Verde (Auto-Envio Autorizado — Whitelist explícita):** fluxos 100% determinísticos e de risco zero aprovados pela T.I. (ex.: relato vago `PB-UNI-53` mudando para Pendente, dúvidas com KB oficial exata como `KB #12`, `KB #111`, `KB #112`, `KB #115`, `PB-UNI-92` Painel Clássico ASCSAC, e alerta LGPD imediato quando OCR detectar senha visível em print).
+    - 🟡 **Amarelo (Fila de Aprovação em 1 Clique):** prontos para revisão e disparo rápido em lote pelo analista.
+    - 🔴 **Vermelho (Sempre Humano):** ajustes via banco (`IDE Engine` / HRP), estornos de faturamento, acessos sensíveis e demandas críticas hospitalares/UTI — **nunca** envia resposta automática, apenas prepara Nota Privada.
+- [ ] **Fase 6 — Agente Investigador (Ferramentas *Read-Only* em Tempo Real) + Painel de ROI & Acurácia:**
+  - **Consulta automática ao Inventário do GLPI:** recuperar computador, patrimônio, modelo e impressoras vinculados ao solicitante/localização para enriquecer a triagem sem perguntar ao usuário.
+  - **Sondagem de conectividade *read-only*:** testar disponibilidade (`ping`/porta TCP) de impressoras ou serviços internos citados no chamado e registrar status `ONLINE/OFFLINE` na Nota Privada.
+  - **Painel de ROI & Acurácia da IA:** medir taxa de respostas enviadas sem edição vs. editadas, tempo economizado pela equipe de T.I. e top temas recorrentes do mês.
+
 
 
 
